@@ -1,0 +1,14 @@
+// The curated list of tags a video can carry. Adding a tag means adding it
+// here, with a label and a one-line description for its tag page; the type
+// checker rejects any tag a video uses that isn't listed.
+
+export const TAGS = {
+  game: {label: 'Game', description: 'Footage in the style of a video game.'},
+  'side-scroller': {label: 'Side-scroller', description: 'Seen from the side, with the action moving across the screen.'},
+  'top-down': {label: 'Top-down', description: 'Seen from directly above.'},
+  simulation: {label: 'Simulation', description: 'The action is played out by a small game simulation rather than animated by hand.'},
+  scripted: {label: 'Scripted', description: 'The action is choreographed by hand, shot by shot.'},
+  'synth-music': {label: 'Synth music', description: 'The score is synthesized in code.'},
+} as const satisfies Record<string, {label: string; description: string}>;
+
+export type Tag = keyof typeof TAGS;

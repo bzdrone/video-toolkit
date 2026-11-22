@@ -49,10 +49,12 @@ npm run render -- --scale 0.5                    # half-resolution draft
 npm run render -- --blur 1                       # no motion blur (faster)
 npm run frame -- battle-victory 360,780 vertical # PNGs of single frames
 npm run audio -- battle-victory                  # soundtrack only
+npm run site                                     # build the video log -> out/site/
+npm run site:serve                               # preview it at http://localhost:4173/
 npm run typecheck
 ```
 
-Output goes to `renders/<video>/<format>.mp4`, frames to `renders/<video>/frames/`, and soundtracks to `out/<video>/soundtrack.wav`. Rendered output is not committed.
+Output goes to `renders/<video>/<format>.mp4`, frames to `renders/<video>/frames/`, soundtracks to `out/<video>/soundtrack.wav`, and the video log to `out/site/`. Rendered output is not committed.
 
 ## How it works
 
@@ -68,6 +70,7 @@ React components ──renderToStaticMarkup──▶ SVG ──resvg──▶ RG
 - **ffmpeg** (installed system-wide; LGPL/GPL) encodes H.264 + AAC.
 - **Audio** is synthesized in TypeScript (oscillators and seeded noise) and mixed from the same event data that drives the picture, so sound and image stay in sync.
 - **tsx** runs the TypeScript scripts.
+- **marked** (MIT) turns the video summaries' Markdown into HTML for the video log.
 
 Everything is deterministic: rendering the same frame twice gives the same pixels. Frames render in parallel on worker threads, and each frame averages 4 sub-frames across half a frame interval for motion blur.
 
@@ -76,14 +79,32 @@ lib/                     the toolkit, shared by every video
   video.ts               the Video contract and common formats
   anim.ts path.ts        easing, interpolation, springs, smooth keyframe paths
   random.ts              seeded hash noise and PRNG
+  tags.ts                the curated tags videos can carry
+  videos.ts              finding and loading the videos in videos/
   audio/dsp.ts           oscillators (sine, saw, pulse), noise, filters, reverb, mixing, limiter, WAV
   audio/instruments.ts   synthesized drums, bass, pad, brass
   audio/sfx.ts           sound effects used by several videos (explosion)
   text.tsx               font stack and shadowed text label
   render/                CLI, worker pool, SVG cleanup and rasterizing
+site/                    the video log: a static website built from the videos
 videos/
   <date>-<slug>/         one video: video.tsx, its scenes, art, sound, README, preview.jpg
 ```
+
+## Video log
+
+`npm run site` builds a small static website from the videos: no server code, just files that any static host can serve.
+
+- **Home page:** every video, newest first, with its thumbnail, date, length, short summary and tags, and a search box that filters as you type (titles, summaries and tags).
+- **A page per video:** a player that loads nothing until you press play, a switch between the formats (vertical by default on phones), and download links.
+- **A page per tag**, an index of tags, and an Atom feed (`feed.xml`) so people can follow new videos.
+- **Share previews:** each page has Open Graph tags, so a shared link shows the thumbnail and title.
+
+Render the videos first; the build copies the renders and pulls a poster image for each format at the video's `posterFrame`. Each video's summary (Markdown), tags and poster frame live in its `video.tsx`; tags must come from the curated list in `lib/tags.ts`.
+
+Links between pages are relative and point at `index.html` files directly, so the site works from any folder of a static host. Pass the site's public address with `npm run site -- --base-url https://example.com/videos/` so the feed and share previews use absolute links.
+
+The look is a plain blog style in `site/static/theme.css`. Colours and fonts are variables at the top of that file (with a dark mode), so re-skinning the site means changing them; site-wide settings such as the title are in `site/config.ts`.
 
 ## How videos are made
 
@@ -118,7 +139,7 @@ Text uses Arial Black and Arial, which are not bundled. `lib/render/rasterize.ts
 
 ## Where this is going
 
-- **Publishing the series:** the videos are meant to be published online, in the formats each platform needs.
+- **Publishing the series:** the [video log](#video-log) is ready to build; it goes online once the hosting for it exists. The videos may also be posted elsewhere, in the formats each platform needs.
 - **Other kinds of video:** explainers for technical concepts, animated diagrams, devlogs and portfolio material from other projects, and previs (camera blockouts, animatics).
 - **Audio-only episodes:** podcasts are a possibility. The audio half of the toolkit (synthesized music, effects, mixing and mastering) would carry over; spoken voice would need recording or a text-to-speech service.
 

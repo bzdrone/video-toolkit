@@ -11,4 +11,8 @@ export default defineVideo({
   formats: {square: FORMATS.square, wide: FORMATS.wide, vertical: FORMATS.vertical},
   Frame: TownFrame,
   soundtrack,
+  summary:
+    'A top-down arcade level in a gridded town. Five waves of enemies drive in from three sides; the player clears them all and grabs power-ups near the fountain. The level is played out by a small game simulation, not animated by hand.',
+  tags: ['game', 'top-down', 'simulation', 'synth-music'],
+  posterFrame: 330,
 });

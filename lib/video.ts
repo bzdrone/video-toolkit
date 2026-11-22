@@ -2,6 +2,7 @@
 // has a `video.tsx` whose default export is a `Video`.
 
 import type {FC} from 'react';
+import type {Tag} from './tags';
 
 /** Output size of one format, in pixels. Keep both even for H.264. */
 export type Format = {width: number; height: number};
@@ -25,6 +26,15 @@ export type Video = {
   Frame: FC<FrameProps>;
   /** Optional mono soundtrack at `SAMPLE_RATE` (lib/audio/dsp.ts), covering the whole video. */
   soundtrack?: () => Float32Array;
+
+  /* For the video log (site/). The date comes from the folder name. */
+
+  /** One to three sentences of Markdown for the video log entry. */
+  summary: string;
+  /** Curated tags from lib/tags.ts. */
+  tags: Tag[];
+  /** Frame used for the poster image shown before the video plays. */
+  posterFrame: number;
 };
 
 /** Common output sizes. */

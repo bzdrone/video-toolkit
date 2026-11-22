@@ -17,47 +17,17 @@
 //   npm run videos                               list videos
 
 import {spawn} from 'node:child_process';
-import {existsSync, mkdirSync, readdirSync, writeFileSync} from 'node:fs';
+import {mkdirSync, writeFileSync} from 'node:fs';
 import {availableParallelism} from 'node:os';
-import {join, resolve} from 'node:path';
-import {pathToFileURL} from 'node:url';
 import {Worker} from 'node:worker_threads';
 import {writeWav} from '../audio/dsp';
-import type {Video} from '../video';
+import {findVideo, listVideos, loadVideo, type Loaded} from '../videos';
 import type {FrameJob, FrameResult, WorkerData} from './frame-worker';
 import {rasterize} from './rasterize';
 
-const VIDEOS_DIR = resolve('videos');
 const FFMPEG = process.env.FFMPEG ?? 'ffmpeg';
 /** Fraction of a frame the virtual shutter stays open for motion blur. */
 const SHUTTER = 0.5;
-
-type Loaded = {name: string; file: string; video: Video};
-
-function listVideos(): string[] {
-  return readdirSync(VIDEOS_DIR, {withFileTypes: true})
-    .filter((d) => d.isDirectory() && existsSync(join(VIDEOS_DIR, d.name, 'video.tsx')))
-    .map((d) => d.name)
-    .sort();
-}
-
-/** Finds a video folder by its full name or its ending after the date prefix. */
-function findVideo(arg: string | undefined): string {
-  const all = listVideos();
-  if (all.length === 0) throw new Error('No videos found in videos/.');
-  if (!arg) return all[all.length - 1];
-  const matches = all.filter((n) => n === arg || n.endsWith(`-${arg}`));
-  if (matches.length === 1) return matches[0];
-  throw new Error(
-    matches.length ? `"${arg}" matches several videos: ${matches.join(', ')}` : `No video "${arg}". Videos: ${all.join(', ')}`,
-  );
-}
-
-async function loadVideo(name: string): Promise<Loaded> {
-  const file = join(VIDEOS_DIR, name, 'video.tsx');
-  const video: Video = (await import(pathToFileURL(file).href)).default;
-  return {name, file, video};
-}
 
 /** Renders every frame on a pool of worker threads and yields them in order. */
 async function* renderFrames(v: Loaded, width: number, height: number, samples: number): AsyncGenerator<Uint8Array> {

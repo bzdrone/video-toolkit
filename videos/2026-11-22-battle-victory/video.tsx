@@ -10,4 +10,8 @@ export default defineVideo({
   formats: {wide: FORMATS.wide, vertical: FORMATS.vertical},
   Frame: BattleFrame,
   soundtrack,
+  summary:
+    'A side-scrolling war game at dusk: the base builds a tank and a squad, the gunship flies to the front, the enemy fights back with bunkers, a tank and a missile, and the final assault brings the base down in slow motion.',
+  tags: ['game', 'side-scroller', 'scripted', 'synth-music'],
+  posterFrame: 700,
 });

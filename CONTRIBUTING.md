@@ -24,8 +24,13 @@ The two current briefs are good examples; each video's README quotes its own. Th
 The steps, whether an agent or a person does them:
 
 1. Create `videos/<date>-<slug>/`, dated the day the video is started (e.g. `2026-12-03-orbit-explainer`). The date keeps folders in order; the CLI also accepts just the slug.
-2. Add `video.tsx` whose default export is `defineVideo({...})` from `lib/video.ts`: title, fps, length, formats, a `Frame` component that returns one `<svg>` frame, and optionally a `soundtrack()` returning a mono buffer. The existing videos' `video.tsx` files are short templates to start from.
+2. Add `video.tsx` whose default export is `defineVideo({...})` from `lib/video.ts`: title, fps, length, formats, a `Frame` component that returns one `<svg>` frame, and optionally a `soundtrack()` returning a mono buffer. For the video log it also gives a `summary` (one to three sentences of Markdown), `tags` from `lib/tags.ts`, and a `posterFrame`. The existing videos' `video.tsx` files are short templates to start from.
 3. Render, check the output, then add a `README.md` (the brief, what it shows, its files, the shared code it uses or adds, assets and licenses), a `preview.jpg` contact sheet and a 480x270 `thumb.jpg`, and add a row with the thumbnail to the videos table in the [README](README.md).
+4. Run `npm run site` and check the video's entry and page in the preview (`npm run site:serve`).
+
+## Tags
+
+Tags are a curated list in `lib/tags.ts`, so they stay consistent and every tag page has a description. Prefer an existing tag. Add a new one only when it describes something a viewer would browse by (a kind of video, a viewpoint, a technique), and give it a label and a one-line description. Formats are not tags; the site lists them on each video's page.
 
 ## Sharing code between videos
 
