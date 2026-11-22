@@ -46,6 +46,21 @@ Choices left to the agent: the dusk setting, the camera following the gunship, t
 
 To retime the action, edit keyframes and event lists in `world.ts`; the sound follows automatically. The music is 120 BPM: the main groove starts as the gunship lifts off (beat 12), the assault starts on bar 8 (beat 32), and the big hit lands on beat 52 (frame 780). Keep those moments in `timeline.ts` on beats if you move them.
 
+## Shared code
+
+The first video; the toolkit in `lib/` was split out of it. It uses `lib/` for the renderer, animation helpers and keyframe paths, seeded randomness, audio building blocks (including `mixLoop` for the rotor sound) and instruments.
+
+Promoted from here when the town sweep video needed them:
+
+- `lib/audio/sfx.ts`: the explosion sound
+- `lib/text.tsx`: the font stack and shadowed label
+
+Likely candidates for `lib/` if another video needs them:
+
+- the slow-motion time mapping in `timeline.ts`
+- the side-view tanks, soldiers and helicopter in `art/`, for another side-scrolling video
+- the side-view explosion, smoke and fire effects in `art/Effects.tsx`
+
 ## Assets and licenses
 
-No external assets. All art is drawn in code and all sound and music is synthesized. Text uses Arial Black; see the root README for how fonts are found.
+No external assets. All art is drawn in code and all sound and music is synthesized. Text uses Arial Black; see the root README for how fonts are found. The rendered video and its images are licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); the code is [MIT](../../LICENSE).

@@ -56,4 +56,4 @@ The road graph and game simulation are the next likely candidates for `lib/`, if
 
 ## Assets and licenses
 
-No external assets. All art is drawn in code and all sound and music is synthesized.
+No external assets. All art is drawn in code and all sound and music is synthesized. The rendered video and its images are licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); the code is [MIT](../../LICENSE).

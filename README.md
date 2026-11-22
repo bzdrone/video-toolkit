@@ -7,14 +7,12 @@ A toolkit for making videos with code, and the series of videos made with it.
 
 The videos are not made by a text-to-video model. Each one is ordinary code, usually written by an AI coding agent from a short brief and reviewed by a person (see [How videos are made](#how-videos-are-made)). Because the result is code, every video is reproducible, editable and versionable: change a line, re-render.
 
-![Frames from the battle victory video](videos/2026-11-22-battle-victory/preview.jpg)
-
 ## Videos
 
-| Date | Video | Formats |
+| | Video | Formats |
 |---|---|---|
-| 2026-11-22 | [Battle victory](videos/2026-11-22-battle-victory/) — a gunship-and-tanks assault on an enemy base | wide, vertical |
-| 2026-11-22 | [Town sweep](videos/2026-11-22-town-sweep/) — a top-down arcade level played by a small game simulation | square, wide, vertical |
+| <a href="videos/2026-11-22-battle-victory/"><img src="videos/2026-11-22-battle-victory/thumb.jpg" width="240" alt="Battle victory: a gunship over a burning enemy base at dusk"></a> | **[Battle victory](videos/2026-11-22-battle-victory/)** (2026-11-22)<br>A gunship-and-tanks assault on an enemy base, from base building to the final explosion | wide, vertical |
+| <a href="videos/2026-11-22-town-sweep/"><img src="videos/2026-11-22-town-sweep/thumb.jpg" width="240" alt="Town sweep: a top-down town map with the score panel"></a> | **[Town sweep](videos/2026-11-22-town-sweep/)** (2026-11-22)<br>A top-down arcade level, played by a small game simulation | square, wide, vertical |
 
 ## Getting started
 
@@ -114,7 +112,7 @@ Writing a video by hand works the same way without the agent; the toolkit doesn'
 
 ## Assets and licenses
 
-Each video's README records the source and license of any asset it uses. So far no video uses external assets: art is drawn in code and sound is synthesized.
+Each video's README records the source and license of any asset it uses, and the license of the video itself (CC BY 4.0, see [License](#license)). So far no video uses external assets: art is drawn in code and sound is synthesized.
 
 Text uses Arial Black and Arial, which are not bundled. `lib/render/rasterize.tsx` looks for them where Windows and macOS install them, and where Debian/Ubuntu's `ttf-mscorefonts-installer` package puts them. If they aren't found, resvg uses the installed system fonts and titles render in a substitute bold sans-serif (Liberation Sans or DejaVu Sans), so they will look different from the previews.
 
@@ -136,4 +134,5 @@ Other tools could join the toolkit as real videos call for them:
 
 ## License
 
-[MIT](LICENSE)
+- **Code** (everything you can run or edit, including each video's source): [MIT](LICENSE).
+- **The videos themselves** (rendered video and audio, and the `preview.jpg` and `thumb.jpg` images in this repository): [Creative Commons Attribution 4.0 (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/). You can reuse, remix and repost them, including commercially, as long as you credit bzdrone and link back to this repository.

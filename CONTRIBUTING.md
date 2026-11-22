@@ -25,7 +25,7 @@ The steps, whether an agent or a person does them:
 
 1. Create `videos/<date>-<slug>/`, dated the day the video is started (e.g. `2026-12-03-orbit-explainer`). The date keeps folders in order; the CLI also accepts just the slug.
 2. Add `video.tsx` whose default export is `defineVideo({...})` from `lib/video.ts`: title, fps, length, formats, a `Frame` component that returns one `<svg>` frame, and optionally a `soundtrack()` returning a mono buffer. The existing videos' `video.tsx` files are short templates to start from.
-3. Render, check the output, then add a `README.md` (the brief, what it shows, its files, the shared code it uses or adds, assets and licenses) and a `preview.jpg`, and add a row to the videos table in the [README](README.md).
+3. Render, check the output, then add a `README.md` (the brief, what it shows, its files, the shared code it uses or adds, assets and licenses), a `preview.jpg` contact sheet and a 480x270 `thumb.jpg`, and add a row with the thumbnail to the videos table in the [README](README.md).
 
 ## Sharing code between videos
 
