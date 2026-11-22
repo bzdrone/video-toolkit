@@ -4,7 +4,7 @@
 // the average of several sub-frames.
 //
 // The video is the first argument: a folder name in videos/ or its ending
-// (`battle-victory` finds `2026-w47-battle-victory`). Without one, the newest
+// (`battle-victory` finds `2026-11-22-battle-victory`). Without one, the newest
 // video is used.
 //
 // Usage:
@@ -41,7 +41,7 @@ function listVideos(): string[] {
     .sort();
 }
 
-/** Finds a video folder by its full name or its ending after the week prefix. */
+/** Finds a video folder by its full name or its ending after the date prefix. */
 function findVideo(arg: string | undefined): string {
   const all = listVideos();
   if (all.length === 0) throw new Error('No videos found in videos/.');

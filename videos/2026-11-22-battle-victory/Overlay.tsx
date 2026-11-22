@@ -1,8 +1,9 @@
 // Screen-space overlays drawn in pixels on top of the world: HUD, flash,
 // vignette and the victory card. `u` scales everything with the frame size.
 
-import type {FC, ReactNode} from 'react';
+import type {FC} from 'react';
 import {ease, interpolate, spring} from '../../lib/anim';
+import {FONT, FONT_WEIGHT as WEIGHT, Label as SharedLabel, type LabelProps} from '../../lib/text';
 import {BASE_DESTROYED, FPS, VICTORY_CARD, simTime} from './timeline';
 import {
   ALLY_BASE_X,
@@ -32,10 +33,6 @@ import {
   tankX,
 } from './world';
 
-// System fonts, no font files bundled. Arial Black is the intended face; the
-// rest are fallbacks for systems without it.
-export const FONT = 'Arial Black, Arial, Helvetica, Liberation Sans, DejaVu Sans, sans-serif';
-const WEIGHT = 900;
 const BLUE = '#49a6e8';
 const RED = '#e5483f';
 const GOLD = '#ffd36b';
@@ -67,28 +64,8 @@ export const OverlayDefs: FC = () => (
   </>
 );
 
-/** Text with a soft drop shadow. */
-const Label: FC<{
-  x: number;
-  y: number;
-  size: number;
-  fill?: string;
-  anchor?: 'start' | 'middle' | 'end';
-  spacing?: number;
-  children: ReactNode;
-}> = ({x, y, size, fill = TEXT, anchor = 'start', spacing = 0.16, children}) => {
-  const common = {fontFamily: FONT, fontWeight: WEIGHT, fontSize: size, letterSpacing: size * spacing, textAnchor: anchor};
-  return (
-    <>
-      <text x={x + size * 0.06} y={y + size * 0.1} fill="#000" opacity={0.6} {...common}>
-        {children}
-      </text>
-      <text x={x} y={y} fill={fill} {...common}>
-        {children}
-      </text>
-    </>
-  );
-};
+/** Text with a soft drop shadow, in this video's off-white by default. */
+const Label: FC<LabelProps> = ({fill = TEXT, ...props}) => <SharedLabel fill={fill} {...props} />;
 
 /* --------------------------------------------------------------------- HUD */
 

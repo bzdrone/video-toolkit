@@ -6,11 +6,16 @@ import type {FC} from 'react';
 /** Output size of one format, in pixels. Keep both even for H.264. */
 export type Format = {width: number; height: number};
 
-/** What the renderer passes to a frame component. `frame` may be fractional (motion blur sub-frames). */
+/**
+ * What the renderer passes to a frame component. `frame` may be fractional:
+ * motion blur averages sub-frames a fraction of a frame apart. Sample discrete
+ * things such as counters and on-screen numbers at `Math.round(frame)`, or the
+ * blur will mix two values into a ghosted image.
+ */
 export type FrameProps = {frame: number; width: number; height: number};
 
 export type Video = {
-  /** Shown by the CLI; usually the same as the folder name without the week prefix. */
+  /** Shown by the CLI; usually the same as the folder name without the date prefix. */
   title: string;
   fps: number;
   durationFrames: number;

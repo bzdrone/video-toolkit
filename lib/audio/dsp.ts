@@ -65,6 +65,17 @@ export function saw(sec: number, freq: Curve, phase0 = 0): Buf {
   return out;
 }
 
+/**
+ * Band-limited pulse wave (the classic chiptune square), made from two saws.
+ * `width` is the duty cycle: 0.5 is a square, 0.25 and 0.125 sound thinner.
+ */
+export function pulse(sec: number, freq: Curve, width = 0.5, phase0 = 0): Buf {
+  const a = saw(sec, freq, phase0);
+  const b = saw(sec, freq, (phase0 + width) % 1);
+  for (let i = 0; i < a.length; i++) a[i] = (a[i] - b[i]) * 0.5;
+  return a;
+}
+
 /** Sparse random clicks (crackle, debris) between two times. */
 export function crackle(n: number, seed: number, from: number, to: number, count: number, decay: number): Buf {
   const r = mulberry32(seed);

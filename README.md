@@ -1,16 +1,17 @@
 # Video Toolkit
 
-A new video each week, built from code. Each video lives in its own folder under `videos/`; code that more than one video needs lives in `lib/`.
+A growing collection of videos built from code. Each video lives in its own folder under `videos/`; code that more than one video needs lives in `lib/`.
 
 Videos here are built from code, not generated from text prompts. That makes them reproducible, editable, and versionable: change a line, re-render.
 
-![Frames from the week 47 battle victory video](videos/2026-w47-battle-victory/preview.jpg)
+![Frames from the battle victory video](videos/2026-11-22-battle-victory/preview.jpg)
 
 ## Videos
 
-| Week | Video | Formats |
+| Date | Video | Formats |
 |---|---|---|
-| 2026-w47 | [Battle victory](videos/2026-w47-battle-victory/) — a gunship-and-tanks assault on an enemy base | wide, vertical |
+| 2026-11-22 | [Battle victory](videos/2026-11-22-battle-victory/) — a gunship-and-tanks assault on an enemy base | wide, vertical |
+| 2026-11-22 | [Town sweep](videos/2026-11-22-town-sweep/) — a top-down arcade level played by a small game simulation | square, wide, vertical |
 
 ## Layout
 
@@ -19,22 +20,26 @@ lib/                     shared by every video
   video.ts               the Video contract and common formats
   anim.ts path.ts        easing, interpolation, springs, smooth keyframe paths
   random.ts              seeded hash noise and PRNG
-  audio/dsp.ts           oscillators, noise, filters, reverb, mixing, limiter, WAV
+  audio/dsp.ts           oscillators (sine, saw, pulse), noise, filters, reverb, mixing, limiter, WAV
   audio/instruments.ts   synthesized drums, bass, pad, brass
+  audio/sfx.ts           sound effects used by several videos (explosion)
+  text.tsx               font stack and shadowed text label
   render/                CLI, worker pool, SVG cleanup and rasterizing
 videos/
-  <year>-w<week>-<slug>/ one video: video.tsx, its scenes, art, sound, README, preview.jpg
+  <date>-<slug>/         one video: video.tsx, its scenes, art, sound, README, preview.jpg
 ```
 
-### Adding this week's video
+### Adding a video
 
-1. Create `videos/<year>-w<week>-<slug>/` (ISO week, e.g. `2026-w48-orbit-explainer`).
+1. Create `videos/<date>-<slug>/`, dated the day the video is started (e.g. `2026-12-03-orbit-explainer`). The date keeps folders in order; the CLI also accepts just the slug.
 2. Add `video.tsx` whose default export is `defineVideo({...})` from `lib/video.ts`: title, fps, length, formats, a `Frame` component that returns one `<svg>` frame, and optionally a `soundtrack()` returning a mono buffer.
 3. Render, check the output, then add a `README.md` (what it shows, its files, assets and licenses) and a `preview.jpg`, and add a row to the table above.
 
 ### Sharing code between videos
 
+- Each new video should look for ways to grow the shared code and assets: reuse what's in `lib/`, extend it where the new video needs a bit more, and promote pieces from earlier videos that it can use. Don't force it. A video that shares nothing is fine, and an abstraction made to share one thing is worse than a little duplication.
 - Code starts in the video that needs it. Move it to `lib/` when a second video wants it, generalizing only as far as both need.
+- Each video's README lists what it took from, added to or promoted into `lib/`, and names likely candidates for promotion.
 - Shared code is used by finished videos. After changing anything in `lib/`, run `npm run typecheck` and re-render the affected older videos (or at least key frames with `npm run frame`) to check they still work. If a change would alter how a finished video looks or sounds, prefer an option with the old behaviour as the default.
 - A video never imports from another video's folder. Copy it, or promote it to `lib/`.
 

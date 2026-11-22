@@ -1,4 +1,4 @@
-# Battle victory (2026, week 47)
+# Battle victory (2026-11-22)
 
 A 30-second shot of a side-scrolling war game: the player's base builds units, their gunship flies to the front, the enemy base defends itself, and the final assault destroys it. Formats: `wide` (1920x1080) and `vertical` (1080x1920).
 

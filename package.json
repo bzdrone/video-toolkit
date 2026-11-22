@@ -1,6 +1,6 @@
 {
   "name": "video-toolkit",
-  "description": "A new video each week, built from code: React to SVG frames, rasterized with resvg and encoded with ffmpeg.",
+  "description": "Videos built from code: React to SVG frames, rasterized with resvg and encoded with ffmpeg.",
   "private": true,
   "license": "MIT",
   "type": "module",
