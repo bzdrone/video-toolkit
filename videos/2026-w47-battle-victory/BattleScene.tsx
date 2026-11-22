@@ -18,7 +18,7 @@ import {HeliDefs, Helicopter} from './art/Helicopter';
 import {AllyBaseBack, AllyFactoryFront, EnemyBaseBack, EnemyBaseFront, StructureDefs, Turret} from './art/Structures';
 import {Soldier, Tank, UnitDefs} from './art/Units';
 import {Flash, Hud, OverlayDefs, TitleCard, VictoryCard, Vignette, type Screen} from './Overlay';
-import {noise} from './random';
+import {noise} from '../../lib/random';
 import {simTime} from './timeline';
 import {
   ALLY,

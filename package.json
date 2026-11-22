@@ -1,6 +1,6 @@
 {
   "name": "video-toolkit",
-  "description": "Build videos from code: React to SVG frames, rasterized with resvg and encoded with ffmpeg.",
+  "description": "A new video each week, built from code: React to SVG frames, rasterized with resvg and encoded with ffmpeg.",
   "private": true,
   "license": "MIT",
   "type": "module",
@@ -8,10 +8,11 @@
     "node": ">=24"
   },
   "scripts": {
-    "audio": "tsx scripts/render.tsx --audio-only",
-    "frame": "tsx scripts/render.tsx --frame",
-    "render": "tsx scripts/render.tsx",
-    "typecheck": "tsc --noEmit"
+    "audio": "tsx lib/render/cli.tsx --audio-only",
+    "frame": "tsx lib/render/cli.tsx --frame",
+    "render": "tsx lib/render/cli.tsx",
+    "typecheck": "tsc --noEmit",
+    "videos": "tsx lib/render/cli.tsx --list"
   },
   "dependencies": {
     "@resvg/resvg-js": "2.6.2",

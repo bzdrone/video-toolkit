@@ -1,5 +1,5 @@
 import type {FC} from 'react';
-import {noise, range} from '../random';
+import {noise, range} from '../../../lib/random';
 import {TANKS, tankX} from '../world';
 import {SmokeColumn} from './Effects';
 import {Tank} from './Units';

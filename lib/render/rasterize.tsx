@@ -1,9 +1,9 @@
-// One frame of the battle: React -> SVG string -> resvg -> pixels.
+// One frame of a video: React -> SVG string -> resvg -> pixels.
 
 import {existsSync} from 'node:fs';
 import {Resvg, type ResvgRenderOptions} from '@resvg/resvg-js';
 import {renderToStaticMarkup} from 'react-dom/server';
-import {BattleFrame} from '../src/battle/BattleScene';
+import type {Video} from '../video';
 
 // Load only the fonts the overlay uses; scanning every system font per frame is
 // slow. Arial Black and Arial are looked for in the usual places on Windows,
@@ -53,12 +53,13 @@ export function sanitize(svg: string): string {
     .replace(/<g\b[^>]*\sopacity="[^"]*"[^>]*>/g, (tag) => `${tag}${LAYER_ANCHOR}`);
 }
 
-export function frameSvg(frame: number, width: number, height: number): string {
-  return sanitize(renderToStaticMarkup(<BattleFrame frame={frame} width={width} height={height} />));
+export function frameSvg(video: Video, frame: number, width: number, height: number): string {
+  const {Frame} = video;
+  return sanitize(renderToStaticMarkup(<Frame frame={frame} width={width} height={height} />));
 }
 
-export function rasterize(frame: number, width: number, height: number) {
-  const svg = frameSvg(frame, width, height);
+export function rasterize(video: Video, frame: number, width: number, height: number) {
+  const svg = frameSvg(video, frame, width, height);
   return new Resvg(svg, {font: fontOptions, fitTo: {mode: 'original'}}).render();
 }
 

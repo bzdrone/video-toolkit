@@ -1,225 +1,32 @@
-// Synthesizes every sound effect and the music, then mixes them into one
-// soundtrack using the cue list from src/battle/sounds.ts. No samples or
-// external assets: everything is built from oscillators and seeded noise, so
-// the output is identical on every run.
+// This video's sound: synthesized effects, the 30-second score, and the mix,
+// using the cue list from sounds.ts. No samples or external assets.
 
-import {mkdirSync, writeFileSync} from 'node:fs';
-import {dirname} from 'node:path';
-import {mulberry32} from '../src/battle/random';
-import {CUES, rotorMix, type SoundName} from '../src/battle/sounds';
-import {BPM, DURATION_FRAMES, FPS} from '../src/battle/timeline';
+import {
+  SAMPLE_RATE,
+  TAU,
+  crackle,
+  env,
+  master,
+  mixInto,
+  mixLoop,
+  normalize,
+  peak,
+  reverb,
+  samples,
+  saw,
+  shape,
+  sine,
+  softClip,
+  svf,
+  whiteNoise,
+  type Buf,
+} from '../../lib/audio/dsp';
+import {bass, brass, crash, hat, kick, pad, riser, snare, tom} from '../../lib/audio/instruments';
+import {mulberry32} from '../../lib/random';
+import {CUES, rotorMix, type SoundName} from './sounds';
+import {BPM, DURATION_FRAMES, FPS} from './timeline';
 
-const SR = 44100;
-const TAU = Math.PI * 2;
-
-type Buf = Float32Array;
-type Curve = number | ((t: number) => number);
-
-const samples = (sec: number) => Math.round(sec * SR);
-const at = (c: Curve, t: number) => (typeof c === 'number' ? c : c(t));
-
-/* -------------------------------------------------------------- Building blocks */
-
-function whiteNoise(n: number, seed: number): Buf {
-  const r = mulberry32(seed);
-  const out = new Float32Array(n);
-  for (let i = 0; i < n; i++) out[i] = r() * 2 - 1;
-  return out;
-}
-
-/** Topology-preserving state-variable filter with a time-varying cutoff. */
-function svf(input: Buf, cutoff: Curve, q: number, mode: 'low' | 'band' | 'high'): Buf {
-  const out = new Float32Array(input.length);
-  const k = 1 / q;
-  let ic1 = 0;
-  let ic2 = 0;
-  for (let i = 0; i < input.length; i++) {
-    const fc = Math.min(at(cutoff, i / SR), SR * 0.45);
-    const g = Math.tan((Math.PI * fc) / SR);
-    const a1 = 1 / (1 + g * (g + k));
-    const a2 = g * a1;
-    const a3 = g * a2;
-    const v3 = input[i] - ic2;
-    const v1 = a1 * ic1 + a2 * v3;
-    const v2 = ic2 + a2 * ic1 + a3 * v3;
-    ic1 = 2 * v1 - ic1;
-    ic2 = 2 * v2 - ic2;
-    out[i] = mode === 'low' ? v2 : mode === 'band' ? v1 : input[i] - k * v1 - v2;
-  }
-  return out;
-}
-
-/** Linear attack, then exponential decay. */
-function env(t: number, attack: number, decay: number): number {
-  if (t < 0) return 0;
-  return t < attack ? t / attack : Math.exp(-(t - attack) / decay);
-}
-
-/** Sine with a time-varying frequency and amplitude. */
-function sine(sec: number, freq: Curve, amp: Curve = 1): Buf {
-  const n = samples(sec);
-  const out = new Float32Array(n);
-  let phase = 0;
-  for (let i = 0; i < n; i++) {
-    const t = i / SR;
-    phase += (TAU * at(freq, t)) / SR;
-    out[i] = Math.sin(phase) * at(amp, t);
-  }
-  return out;
-}
-
-function polyBlep(p: number, dt: number): number {
-  if (p < dt) {
-    const x = p / dt;
-    return x + x - x * x - 1;
-  }
-  if (p > 1 - dt) {
-    const x = (p - 1) / dt;
-    return x * x + x + x + 1;
-  }
-  return 0;
-}
-
-/** Band-limited sawtooth with a time-varying frequency. */
-function saw(sec: number, freq: Curve, phase0 = 0): Buf {
-  const n = samples(sec);
-  const out = new Float32Array(n);
-  let p = phase0;
-  for (let i = 0; i < n; i++) {
-    const dt = at(freq, i / SR) / SR;
-    out[i] = 2 * p - 1 - polyBlep(p, dt);
-    p += dt;
-    if (p >= 1) p -= 1;
-  }
-  return out;
-}
-
-/** Multiply a buffer by an envelope function of time (in place). */
-function shape(buf: Buf, amp: (t: number) => number): Buf {
-  for (let i = 0; i < buf.length; i++) buf[i] *= amp(i / SR);
-  return buf;
-}
-
-function mixInto(dst: Buf, src: Buf, atSec: number, gain = 1): void {
-  const off = samples(atSec);
-  for (let i = 0; i < src.length; i++) {
-    const j = off + i;
-    if (j >= 0 && j < dst.length) dst[j] += src[i] * gain;
-  }
-}
-
-function peak(buf: Buf): number {
-  let p = 0;
-  for (const v of buf) p = Math.max(p, Math.abs(v));
-  return p;
-}
-
-function normalize(buf: Buf, target = 0.89): Buf {
-  const p = peak(buf);
-  if (p > 0) for (let i = 0; i < buf.length; i++) buf[i] *= target / p;
-  return buf;
-}
-
-/** Scales the buffer so its overall RMS level is `db` dBFS. */
-function setLoudness(buf: Buf, db: number): Buf {
-  let sum = 0;
-  for (const v of buf) sum += v * v;
-  const rms = Math.sqrt(sum / buf.length);
-  const gain = 10 ** (db / 20) / Math.max(1e-9, rms);
-  for (let i = 0; i < buf.length; i++) buf[i] *= gain;
-  return buf;
-}
-
-/**
- * Peak limiter: an envelope follower with instant attack (using a short
- * look-ahead) and a 120 ms release, reducing gain wherever the envelope would
- * exceed the ceiling.
- */
-function limit(buf: Buf, ceiling: number): Buf {
-  const look = samples(0.005);
-  const release = Math.exp(-1 / (0.12 * SR));
-  const out = new Float32Array(buf.length);
-  let env = 0;
-  for (let i = 0; i < buf.length; i++) {
-    let ahead = 0;
-    for (let j = i; j < Math.min(buf.length, i + look); j += 8) ahead = Math.max(ahead, Math.abs(buf[j]));
-    env = Math.max(ahead, env * release);
-    out[i] = buf[i] * Math.min(1, ceiling / Math.max(env, 1e-9));
-  }
-  return out;
-}
-
-function softClip(buf: Buf, drive: number): Buf {
-  const norm = Math.tanh(drive);
-  for (let i = 0; i < buf.length; i++) buf[i] = Math.tanh(buf[i] * drive) / norm;
-  return buf;
-}
-
-/** Freeverb-style reverb: parallel damped combs into series allpasses. */
-function reverb(input: Buf, room = 0.84, damp = 0.25): Buf {
-  const out = new Float32Array(input.length);
-  for (const len of [1557, 1617, 1491, 1422, 1277, 1356, 1188, 1116]) {
-    const buf = new Float32Array(len);
-    let idx = 0;
-    let store = 0;
-    for (let i = 0; i < input.length; i++) {
-      const y = buf[idx];
-      store = y * (1 - damp) + store * damp;
-      buf[idx] = input[i] * 0.015 + store * room;
-      out[i] += y;
-      idx = (idx + 1) % len;
-    }
-  }
-  for (const len of [556, 441, 341, 225]) {
-    const buf = new Float32Array(len);
-    let idx = 0;
-    for (let i = 0; i < out.length; i++) {
-      const b = buf[idx];
-      const x = out[i];
-      out[i] = -x + b;
-      buf[idx] = x + b * 0.5;
-      idx = (idx + 1) % len;
-    }
-  }
-  return out;
-}
-
-/** Sparse random clicks (crackle, debris) between two times. */
-function crackle(n: number, seed: number, from: number, to: number, count: number, decay: number): Buf {
-  const r = mulberry32(seed);
-  const out = new Float32Array(n);
-  for (let k = 0; k < count; k++) {
-    const t0 = from + r() * (to - from);
-    const amp = (0.3 + r() * 0.7) * Math.exp(-(t0 - from) / decay);
-    const start = samples(t0);
-    const len = samples(0.002 + r() * 0.006);
-    for (let i = 0; i < len && start + i < n; i++) out[start + i] += (r() * 2 - 1) * amp * (1 - i / len);
-  }
-  return out;
-}
-
-function writeWav(path: string, buf: Buf): void {
-  const data = Buffer.alloc(buf.length * 2);
-  for (let i = 0; i < buf.length; i++) {
-    data.writeInt16LE(Math.round(Math.max(-1, Math.min(1, buf[i])) * 32767), i * 2);
-  }
-  const header = Buffer.alloc(44);
-  header.write('RIFF', 0);
-  header.writeUInt32LE(36 + data.length, 4);
-  header.write('WAVE', 8);
-  header.write('fmt ', 12);
-  header.writeUInt32LE(16, 16);
-  header.writeUInt16LE(1, 20); // PCM
-  header.writeUInt16LE(1, 22); // mono
-  header.writeUInt32LE(SR, 24);
-  header.writeUInt32LE(SR * 2, 28);
-  header.writeUInt16LE(2, 32);
-  header.writeUInt16LE(16, 34);
-  header.write('data', 36);
-  header.writeUInt32LE(data.length, 40);
-  mkdirSync(dirname(path), {recursive: true});
-  writeFileSync(path, Buffer.concat([header, data]));
-}
+const SR = SAMPLE_RATE;
 
 /* ------------------------------------------------------------- Sound effects */
 
@@ -443,93 +250,6 @@ function rifle(): Buf {
 /* --------------------------------------------------------------------- Music */
 
 const BEAT = 60 / BPM;
-const midiHz = (m: number) => 440 * 2 ** ((m - 69) / 12);
-
-function kick(mix: Buf, t0: number, gain = 1): void {
-  const body = sine(0.45, (t) => 45 + 110 * Math.exp(-t / 0.035), (t) => env(t, 0.001, 0.16));
-  const click = svf(whiteNoise(body.length, Math.round(t0 * 997)), 3000, 0.7, 'low');
-  for (let i = 0; i < body.length; i++) body[i] += click[i] * env(i / SR, 0.0005, 0.006) * 0.4;
-  mixInto(mix, body, t0, gain);
-}
-
-function snare(mix: Buf, t0: number, gain = 1): void {
-  const n = samples(0.3);
-  const tone = sine(0.3, 185, (t) => env(t, 0.001, 0.07));
-  const rattle = svf(whiteNoise(n, Math.round(t0 * 991)), 1200, 0.7, 'high');
-  for (let i = 0; i < n; i++) tone[i] = tone[i] * 0.6 + rattle[i] * env(i / SR, 0.001, 0.12) * 0.9;
-  mixInto(mix, tone, t0, gain);
-}
-
-function hat(mix: Buf, t0: number, gain = 1): void {
-  const n = samples(0.1);
-  const h = svf(whiteNoise(n, Math.round(t0 * 983)), 7000, 0.7, 'high');
-  mixInto(mix, shape(h, (t) => env(t, 0.001, 0.035) * 0.5), t0, gain);
-}
-
-function tom(mix: Buf, t0: number, freq: number, gain = 1): void {
-  const body = sine(0.6, (t) => freq * (1 + 0.45 * Math.exp(-t / 0.04)), (t) => env(t, 0.002, 0.3));
-  const skin = svf(whiteNoise(body.length, Math.round(t0 * 977)), 400, 0.7, 'low');
-  for (let i = 0; i < body.length; i++) body[i] += skin[i] * env(i / SR, 0.001, 0.05) * 1.5;
-  mixInto(mix, body, t0, gain);
-}
-
-function crash(mix: Buf, t0: number, gain = 1): void {
-  const n = samples(2.2);
-  const hi = svf(whiteNoise(n, Math.round(t0 * 971)), 3500, 0.7, 'high');
-  const ring = svf(whiteNoise(n, Math.round(t0 * 967)), 5000, 2, 'band');
-  for (let i = 0; i < n; i++) {
-    const t = i / SR;
-    hi[i] = hi[i] * env(t, 0.002, 1.4) * 0.5 + ring[i] * env(t, 0.002, 0.8) * 0.6;
-  }
-  mixInto(mix, hi, t0, gain);
-}
-
-function riser(mix: Buf, t0: number, dur: number, gain = 1): void {
-  const n = samples(dur);
-  const r = svf(whiteNoise(n, Math.round(t0 * 953)), (t) => 300 * (5000 / 300) ** (t / dur), 2, 'band');
-  mixInto(mix, shape(r, (t) => (t / dur) ** 2 * 2), t0, gain);
-}
-
-function bass(mix: Buf, t0: number, dur: number, midi: number, gain = 1): void {
-  const sec = dur + 0.08;
-  const hz = midiHz(midi);
-  const osc = saw(sec, hz);
-  const sub = sine(sec, hz);
-  for (let i = 0; i < osc.length; i++) osc[i] = osc[i] * 0.7 + sub[i] * 0.6;
-  const f = svf(osc, (t) => 180 + 1400 * Math.exp(-t / 0.07), 0.9, 'low');
-  mixInto(mix, shape(f, (t) => Math.min(1, t / 0.004) * (t < dur ? 1 : Math.max(0, 1 - (t - dur) / 0.06))), t0, gain);
-}
-
-function pad(mix: Buf, t0: number, dur: number, notes: number[], gain = 1): void {
-  const sec = dur + 0.7;
-  const sum = new Float32Array(samples(sec));
-  notes.forEach((m, ni) => {
-    [-8, 0, 8].forEach((cents, vi) => {
-      const v = saw(sec, midiHz(m) * 2 ** (cents / 1200), (ni * 0.37 + vi * 0.21) % 1);
-      for (let i = 0; i < v.length; i++) sum[i] += v[i];
-    });
-  });
-  const f = svf(sum, 1300, 0.7, 'low');
-  const amp = (t: number) => Math.min(1, t / 0.35) * (t < dur ? 1 : Math.max(0, 1 - (t - dur) / 0.7));
-  mixInto(mix, shape(f, amp), t0, gain / (notes.length * 3));
-}
-
-function brass(mix: Buf, t0: number, dur: number, notes: number[], gain = 1): void {
-  const sec = dur + 0.25;
-  const sum = new Float32Array(samples(sec));
-  notes.forEach((m, ni) => {
-    [-5, 5].forEach((cents, vi) => {
-      const hz = midiHz(m) * 2 ** (cents / 1200);
-      const vib = (t: number) => hz * (1 + 0.004 * Math.sin(TAU * 5.5 * t) * Math.min(1, Math.max(0, (t - 0.25) / 0.3)));
-      const v = saw(sec, vib, (ni * 0.29 + vi * 0.5) % 1);
-      for (let i = 0; i < v.length; i++) sum[i] += v[i];
-    });
-  });
-  const cutoff = (t: number) => 500 + 2700 * (t < 0.06 ? t / 0.06 : 0.65 + 0.35 * Math.exp(-(t - 0.06) / 0.2));
-  const f = svf(sum, cutoff, 0.8, 'low');
-  const amp = (t: number) => Math.min(1, t / 0.03) * (t < dur ? 1 : Math.max(0, 1 - (t - dur) / 0.25));
-  mixInto(mix, shape(f, amp), t0, gain / Math.sqrt(notes.length * 2));
-}
 
 /**
  * 30 seconds at 120 BPM (15 bars of 4/4):
@@ -646,8 +366,8 @@ function music(): Buf {
 
 const MUSIC_GAIN = 2.2;
 
-/** Synthesizes and mixes the full soundtrack, writing a mono 16-bit WAV. */
-export function writeSoundtrack(path: string): void {
+/** Synthesizes and mixes the full soundtrack. */
+export function soundtrack(): Buf {
   const total = DURATION_FRAMES / FPS;
   const mix = new Float32Array(samples(total));
 
@@ -655,19 +375,7 @@ export function writeSoundtrack(path: string): void {
 
   // Rotor loop, played faster as it spools up (pitch rises with it), with its
   // volume following the gunship relative to the camera.
-  const loop = rotor();
-  let pos = 0;
-  for (let i = 0; i < mix.length; i++) {
-    const {volume, rate} = rotorMix((i / SR) * FPS);
-    if (volume > 0) {
-      const j = Math.floor(pos);
-      const frac = pos - j;
-      const a = loop[j % loop.length];
-      const c = loop[(j + 1) % loop.length];
-      mix[i] += (a + (c - a) * frac) * volume;
-    }
-    pos += rate;
-  }
+  mixLoop(mix, rotor(), (sec) => rotorMix(sec * FPS));
 
   const effects: Record<SoundName, Buf> = {
     cannon: cannon(),
@@ -686,7 +394,5 @@ export function writeSoundtrack(path: string): void {
   };
   for (const cue of CUES) mixInto(mix, effects[cue.sound], cue.frame / FPS, cue.volume);
 
-  // Bring the whole mix up to a steady loudness, then let the limiter catch the
-  // explosion peaks instead of turning everything down to fit them.
-  writeWav(path, softClip(limit(setLoudness(mix, -17), 0.9), 1.1));
+  return master(mix);
 }

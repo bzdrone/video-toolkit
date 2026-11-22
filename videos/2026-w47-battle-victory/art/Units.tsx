@@ -1,5 +1,5 @@
 import type {FC, ReactElement} from 'react';
-import {noise, range} from '../random';
+import {noise, range} from '../../../lib/random';
 
 export const TEAM_BLUE = '#49a6e8';
 export const TEAM_RED = '#d6453d';

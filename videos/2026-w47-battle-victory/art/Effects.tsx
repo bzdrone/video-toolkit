@@ -1,6 +1,6 @@
 import type {FC} from 'react';
-import {interpolateColors} from '../anim';
-import {noise, range} from '../random';
+import {interpolateColors} from '../../../lib/anim';
+import {noise, range} from '../../../lib/random';
 import {BASE_DESTROYED} from '../timeline';
 import {FLARES, LIFTOFF, SAM, flarePos, heliPos, samMissile, type Shot} from '../world';
 

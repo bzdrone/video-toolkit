@@ -6,8 +6,8 @@
 // with the ground line at 0 and the sky at negative y. Units stand on "lanes"
 // slightly below 0 to fake depth.
 
-import {smoothPath} from './path';
-import {hash, range} from './random';
+import {smoothPath} from '../../lib/path';
+import {hash, range} from '../../lib/random';
 import {ASSAULT_START, BASE_DESTROYED} from './timeline';
 
 export type Point = {x: number; y: number};

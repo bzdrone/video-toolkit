@@ -2,7 +2,7 @@
 // vignette and the victory card. `u` scales everything with the frame size.
 
 import type {FC, ReactNode} from 'react';
-import {ease, interpolate, spring} from './anim';
+import {ease, interpolate, spring} from '../../lib/anim';
 import {BASE_DESTROYED, FPS, VICTORY_CARD, simTime} from './timeline';
 import {
   ALLY_BASE_X,

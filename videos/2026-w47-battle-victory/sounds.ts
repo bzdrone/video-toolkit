@@ -1,7 +1,7 @@
 // When each sound effect plays, derived from the same battle data as the
 // picture. Volume falls off with distance from the camera.
 
-import {interpolate} from './anim';
+import {interpolate} from '../../lib/anim';
 import {BASE_DESTROYED, simTime} from './timeline';
 import {
   ALARM,

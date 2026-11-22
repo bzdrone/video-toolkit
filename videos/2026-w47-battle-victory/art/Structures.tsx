@@ -1,6 +1,6 @@
 import type {FC} from 'react';
-import {interpolate} from '../anim';
-import {hash, range} from '../random';
+import {interpolate} from '../../../lib/anim';
+import {hash, range} from '../../../lib/random';
 import {BASE_DESTROYED} from '../timeline';
 import {
   ALARM,
