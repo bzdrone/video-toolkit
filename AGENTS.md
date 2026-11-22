@@ -1,6 +1,6 @@
 # Video Toolkit
 
-Read README.md before changing the project. It describes the purpose and the candidate tools.
+Read README.md and CONTRIBUTING.md before changing the project. The README describes what the project is and how it works; CONTRIBUTING.md covers adding videos, sharing code, and writing frame components.
 
 - Build videos from code and reproducible steps. Keep source (scripts, templates, compositions) in the repository; keep rendered output out of Git unless it is a deliberate example.
 - Prefer one working template rendered end to end over broad scaffolding.
