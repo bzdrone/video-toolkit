@@ -5,7 +5,7 @@ A toolkit for making videos with code, and the series of videos made with it.
 - **The toolkit** (`lib/`) turns code into finished video: frames drawn as SVG, sound and music synthesized in TypeScript, encoded to MP4 in several aspect ratios.
 - **The videos** (`videos/`) are a growing series, each in its own folder, made to be published. Each new video reuses the toolkit and adds to it.
 
-Nothing here is generated from text prompts. Every video is reproducible, editable and versionable: change a line, re-render.
+The videos are not made by a text-to-video model. Each one is ordinary code, usually written by an AI coding agent from a short brief and reviewed by a person (see [How videos are made](#how-videos-are-made)). Because the result is code, every video is reproducible, editable and versionable: change a line, re-render.
 
 ![Frames from the battle victory video](videos/2026-11-22-battle-victory/preview.jpg)
 
@@ -18,7 +18,20 @@ Nothing here is generated from text prompts. Every video is reproducible, editab
 
 ## Getting started
 
-Requires Node 24+ and ffmpeg on `PATH`:
+### Try it
+
+Rendering a single frame needs only Node 24+ (no ffmpeg) and takes a few seconds:
+
+```sh
+npm install
+npm run frame -- town-sweep 330 wide
+```
+
+Open `renders/2026-11-22-town-sweep/frames/wide-330.png`: a frame from the middle of the town sweep level. Try other frame numbers, comma-separated, or `vertical` and `square` instead of `wide`.
+
+### Full setup
+
+Rendering whole videos also needs ffmpeg on `PATH`. A full render takes about a minute per format.
 
 | Platform | Install ffmpeg |
 |---|---|
@@ -74,7 +87,30 @@ videos/
   <date>-<slug>/         one video: video.tsx, its scenes, art, sound, README, preview.jpg
 ```
 
-To make a new video, or to change the toolkit, see [CONTRIBUTING.md](CONTRIBUTING.md).
+## How videos are made
+
+The expected workflow is a person directing an AI coding agent (such as Claude Code) that can edit files, run commands and look at images:
+
+1. **Brief.** Describe the video in a few sentences: what happens, roughly how long, which formats, the style, and whether it has sound or music. Each video's README starts with the brief it was made from.
+2. **Build.** The agent writes the video's code in a new folder under `videos/`, reusing the toolkit in `lib/` and adding to it where that makes sense. It follows the checklist in [AGENTS.md](AGENTS.md).
+3. **Check.** The agent renders sample frames in every format, looks at them, fixes what's wrong, then renders the full video and checks frames taken from the finished files.
+4. **Review.** You watch and listen to the result and ask for changes: "extend the opening", "the models look too basic", "make the enemies fight back". The agent repeats steps 2–3.
+5. **Commit.** When you're happy, commit the code. The rendered videos stay out of Git; anyone can re-render them.
+
+Writing a video by hand works the same way without the agent; the toolkit doesn't depend on one. For the details of adding a video and changing the toolkit, see [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Limitations
+
+- **Look:** flat, illustrated 2D vector art drawn in SVG. No photorealism, 3D rendering, real footage or photos. Lighting, depth and texture are faked with gradients and shapes.
+- **Sound:** everything is synthesized, in mono: game-style effects and music. No recorded or spoken audio yet; narration would need a voice recording or a text-to-speech service.
+- **No captions or subtitles yet.**
+- **The agent can't watch or listen.** It checks still frames and audio levels. Timing, pacing, feel and how the sound actually sounds need a person to watch and listen.
+- **Output needs review.** An agent writes a lot of code quickly (the two current videos are about 3,400 and 2,500 lines on top of a 900-line toolkit). It works and renders reproducibly, but it isn't hand-polished; review it like any generated code.
+- **Briefs should be original.** Videos can be in a genre or use familiar mechanics, but shouldn't recreate a specific existing game, film or character.
+- **Render speed:** CPU only, about a minute per format for a 30-second 1080p video with motion blur on a desktop machine. The videos so far are around 30 seconds; much longer ones are untested.
+- **SVG subset:** resvg supports static SVG well but not CSS, scripts or animation tags, and crashes on some degenerate content (see [lib/render/README.md](lib/render/README.md)).
+- **Fonts:** text uses Arial Black, which isn't bundled; other systems may render titles in a substitute font (see [Assets and licenses](#assets-and-licenses)).
+- **Output format:** H.264 video with AAC audio in MP4.
 
 ## Assets and licenses
 

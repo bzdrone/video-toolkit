@@ -9,6 +9,20 @@ npm run render -- battle-victory
 npm run frame -- battle-victory 360,780 vertical
 ```
 
+## Brief
+
+Made with an AI coding agent. The original brief (lightly edited for typos):
+
+> A side-scrolling game with two bases far apart. The player's team pushes left to right; the base builds tanks and squads of soldiers; the player flies a helicopter. Show the player about to win: tanks on the ground, the gunship in the air, destroying the enemy base.
+>
+> Include sound and possibly music.
+
+Main follow-up request, after the first 20-second version:
+
+> Up the quality a little and extend the video to include building from your base and the enemy defending itself during the final base assault. All of the models look a bit too basic.
+
+Choices left to the agent: the dusk setting, the camera following the gunship, the slow-motion finish timed to the music, the "Operation Duskfall" title, and both formats.
+
 ## Story
 
 1. **0–6 s, allied base.** The factory finishes a tank and rolls it out, a rifle squad leaves the barracks, and the gunship spools up and lifts off. The HUD shows the production queue.

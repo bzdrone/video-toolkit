@@ -2,11 +2,30 @@
 
 How to add a video to the series and how to change the shared toolkit. For setup and commands, see the [README](README.md).
 
+## Making a video with an AI coding agent
+
+This is the expected workflow (see [How videos are made](README.md#how-videos-are-made)). Open the repository in a coding agent that can edit files, run commands and view images, and give it a brief. The agent follows [AGENTS.md](AGENTS.md), including its checklist for a new video.
+
+**A good brief** says what happens and what matters, and leaves the rest to the agent:
+
+- **The action:** the setting, who or what is in it, and how it ends.
+- **Length and formats:** for example "about 30 seconds, wide and vertical".
+- **Style and sound:** for example "detailed models", "include sound and music".
+- **Anything that must be shown:** the moments the video exists for.
+
+The two current briefs are good examples; each video's README quotes its own. The battle video's started as:
+
+> A side-scrolling game with two bases far apart. The player's team pushes left to right; the base builds tanks and squads of soldiers; the player flies a helicopter. Show the player about to win: tanks on the ground, the gunship in the air, destroying the enemy base.
+
+**Reviewing:** look at the frames the agent shows you, then watch and listen to the finished renders yourself; the agent can't judge timing or sound. Ask for changes in plain terms, as you would with an animator. When it's done, check that the video's README records the brief and the main follow-up requests.
+
 ## Adding a video
 
+The steps, whether an agent or a person does them:
+
 1. Create `videos/<date>-<slug>/`, dated the day the video is started (e.g. `2026-12-03-orbit-explainer`). The date keeps folders in order; the CLI also accepts just the slug.
-2. Add `video.tsx` whose default export is `defineVideo({...})` from `lib/video.ts`: title, fps, length, formats, a `Frame` component that returns one `<svg>` frame, and optionally a `soundtrack()` returning a mono buffer.
-3. Render, check the output, then add a `README.md` (what it shows, its files, the shared code it uses or adds, assets and licenses) and a `preview.jpg`, and add a row to the videos table in the [README](README.md).
+2. Add `video.tsx` whose default export is `defineVideo({...})` from `lib/video.ts`: title, fps, length, formats, a `Frame` component that returns one `<svg>` frame, and optionally a `soundtrack()` returning a mono buffer. The existing videos' `video.tsx` files are short templates to start from.
+3. Render, check the output, then add a `README.md` (the brief, what it shows, its files, the shared code it uses or adds, assets and licenses) and a `preview.jpg`, and add a row to the videos table in the [README](README.md).
 
 ## Sharing code between videos
 

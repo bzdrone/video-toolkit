@@ -9,6 +9,14 @@ npm run render -- town-sweep
 npm run frame -- town-sweep 330,900 wide
 ```
 
+## Brief
+
+Made with an AI coding agent, as a second video to test sharing code through the toolkit. The original brief (lightly edited for typos):
+
+> A top-down game with a camera that doesn't move. The player starts each level at the bottom. Enemies come in from the left, right and top. The level looks like a town with a grid of roads. You win by killing every enemy, and you score more by grabbing special items that spawn at random spots near the middle of town.
+
+There were no follow-up requests on the picture. Choices left to the agent: a tank as the player, buggies and tanks as enemies, five waves, the three item types, the roundabout and fountain at the centre, playing the level with a game simulation rather than animating it by hand, "Level 3" as the level shown, the 150 BPM chiptune-style score, and the three formats with their panel layouts.
+
 ## How it works
 
 The level is a small deterministic game, not a hand-animated script. `sim.ts` runs it once when it loads:
