@@ -6,9 +6,8 @@
 import {mkdirSync, writeFileSync} from 'node:fs';
 import {dirname} from 'node:path';
 import {mulberry32} from '../src/battle/random';
-import {CUES, rotorVolume, type SoundName} from '../src/battle/sounds';
+import {CUES, rotorMix, type SoundName} from '../src/battle/sounds';
 import {BPM, DURATION_FRAMES, FPS} from '../src/battle/timeline';
-import {HELI_ENTERS} from '../src/battle/world';
 
 const SR = 44100;
 const TAU = Math.PI * 2;
@@ -119,6 +118,35 @@ function normalize(buf: Buf, target = 0.89): Buf {
   const p = peak(buf);
   if (p > 0) for (let i = 0; i < buf.length; i++) buf[i] *= target / p;
   return buf;
+}
+
+/** Scales the buffer so its overall RMS level is `db` dBFS. */
+function setLoudness(buf: Buf, db: number): Buf {
+  let sum = 0;
+  for (const v of buf) sum += v * v;
+  const rms = Math.sqrt(sum / buf.length);
+  const gain = 10 ** (db / 20) / Math.max(1e-9, rms);
+  for (let i = 0; i < buf.length; i++) buf[i] *= gain;
+  return buf;
+}
+
+/**
+ * Peak limiter: an envelope follower with instant attack (using a short
+ * look-ahead) and a 120 ms release, reducing gain wherever the envelope would
+ * exceed the ceiling.
+ */
+function limit(buf: Buf, ceiling: number): Buf {
+  const look = samples(0.005);
+  const release = Math.exp(-1 / (0.12 * SR));
+  const out = new Float32Array(buf.length);
+  let env = 0;
+  for (let i = 0; i < buf.length; i++) {
+    let ahead = 0;
+    for (let j = i; j < Math.min(buf.length, i + look); j += 8) ahead = Math.max(ahead, Math.abs(buf[j]));
+    env = Math.max(ahead, env * release);
+    out[i] = buf[i] * Math.min(1, ceiling / Math.max(env, 1e-9));
+  }
+  return out;
 }
 
 function softClip(buf: Buf, drive: number): Buf {
@@ -319,6 +347,99 @@ function rotor(): Buf {
   return normalize(out, 0.8);
 }
 
+/** Diesel engine revving up as a tank pulls away. */
+function engine(): Buf {
+  const sec = 2.6;
+  const n = samples(sec);
+  const growl = saw(sec, (t) => 34 + 22 * Math.min(1, t / 0.8));
+  for (let i = 0; i < n; i++) {
+    const t = i / SR;
+    growl[i] *= 0.6 + 0.4 * Math.sin(TAU * (11 + 4 * Math.min(1, t / 0.8)) * t);
+  }
+  const body = svf(growl, 320, 0.9, 'low');
+  const rumble = svf(whiteNoise(n, 110), 380, 0.7, 'low');
+  const clank = svf(crackle(n, 111, 0.2, 2.2, 30, 3), 1800, 2, 'band');
+  const out = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    const t = i / SR;
+    const amp = Math.min(1, t / 0.25) * Math.min(1, (sec - t) / 0.6);
+    out[i] = (body[i] * 1.4 + rumble[i] * 3 + clank[i] * 0.6) * amp;
+  }
+  return normalize(softClip(out, 1.5));
+}
+
+/** A rolling steel shutter: rattling slats over a motor, ending in a clunk. */
+function door(): Buf {
+  const sec = 1.8;
+  const n = samples(sec);
+  const rattle = new Float32Array(n);
+  const r = mulberry32(120);
+  for (let k = 0; k < 34; k++) {
+    const start = samples(0.05 + k * 0.038);
+    const len = samples(0.006);
+    const amp = 0.5 + 0.5 * r();
+    for (let i = 0; i < len && start + i < n; i++) rattle[start + i] += (r() * 2 - 1) * amp * (1 - i / len);
+  }
+  const slats = svf(rattle, 1400, 1.5, 'band');
+  const motor = sine(sec, 92, (t) => (t < 1.35 ? 0.25 : 0));
+  const clunk = sine(sec, (t) => 70 + 60 * Math.exp(-(t - 1.4) / 0.03), (t) => env(t - 1.4, 0.002, 0.12));
+  const out = new Float32Array(n);
+  for (let i = 0; i < n; i++) out[i] = slats[i] * 2.2 + motor[i] + clunk[i] * 1.2;
+  return normalize(out);
+}
+
+/** Two-tone base alarm klaxon. */
+function alarm(): Buf {
+  const sec = 2.0;
+  const tone = saw(sec, (t) => (Math.floor(t / 0.5) % 2 === 0 ? 620 : 480));
+  const f = svf(tone, 1400, 1.2, 'band');
+  return normalize(shape(f, (t) => Math.min(1, t / 0.03) * Math.min(1, (sec - t) / 0.1) * (0.85 + 0.15 * Math.sin(TAU * 6 * t))));
+}
+
+/** Surface-to-air missile: ignition thump, then a long roaring burn. */
+function missile(): Buf {
+  const sec = 2.6;
+  const n = samples(sec);
+  const out = sine(sec, (t) => 50 + 80 * Math.exp(-t / 0.05), (t) => env(t, 0.002, 0.2));
+  const roar = svf(whiteNoise(n, 130), (t) => 700 + 1400 * Math.exp(-t / 0.9), 1.4, 'band');
+  const rumble = svf(whiteNoise(n, 131), 260, 0.7, 'low');
+  for (let i = 0; i < n; i++) {
+    const t = i / SR;
+    const fade = Math.min(1, (sec - t) / 0.8);
+    out[i] += (roar[i] * 3 * env(t, 0.04, 1.4) + rumble[i] * 3 * env(t, 0.02, 0.9)) * fade;
+  }
+  return normalize(softClip(out, 1.4));
+}
+
+/** Decoy flare: a pop, then fizzing. */
+function flare(): Buf {
+  const sec = 0.9;
+  const n = samples(sec);
+  const pop = svf(whiteNoise(n, 140), 1200, 0.7, 'low');
+  const fizz = svf(whiteNoise(n, 141), 3500, 0.7, 'high');
+  const out = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    const t = i / SR;
+    out[i] = pop[i] * env(t, 0.001, 0.04) * 2 + fizz[i] * env(t, 0.02, 0.4) * 0.8;
+  }
+  return normalize(out);
+}
+
+/** A short volley of distant rifle shots. */
+function rifle(): Buf {
+  const sec = 0.7;
+  const n = samples(sec);
+  const out = new Float32Array(n);
+  [0, 0.09, 0.21, 0.27].forEach((t0, k) => {
+    const crack = svf(whiteNoise(samples(0.12), 150 + k), 2600, 0.7, 'low');
+    const shot = shape(crack, (t) => env(t, 0.0005, 0.018));
+    mixInto(out, shot, t0, 1 - k * 0.15);
+  });
+  const tail = svf(whiteNoise(n, 160), 500, 0.7, 'low');
+  for (let i = 0; i < n; i++) out[i] += tail[i] * env(i / SR, 0.01, 0.2) * 1.5;
+  return normalize(out);
+}
+
 /* --------------------------------------------------------------------- Music */
 
 const BEAT = 60 / BPM;
@@ -411,74 +532,107 @@ function brass(mix: Buf, t0: number, dur: number, notes: number[], gain = 1): vo
 }
 
 /**
- * 15 seconds at 120 BPM: six bars of D minor building to a hit on beat 24
- * (the base explodes), then a D major fanfare from beat 26 (the victory card).
+ * 30 seconds at 120 BPM (15 bars of 4/4):
+ * - bars 0-2: quiet build while the base produces units, rising into
+ * - bars 3-7: the main groove as the gunship flies to the front,
+ * - bars 8-12: the assault, heavier with brass stabs, building to
+ * - beat 52: the hit as the base explodes, then a D major fanfare from beat 54.
  */
 function music(): Buf {
   const total = DURATION_FRAMES / FPS;
   const mix = new Float32Array(samples(total));
   const b = (beat: number) => beat * BEAT;
 
-  const chords = [
-    [62, 65, 69], // Dm
-    [58, 62, 65], // Bb
-    [60, 64, 67], // C
-    [62, 65, 69], // Dm
-    [58, 62, 65], // Bb
-    [61, 64, 69], // A (dominant, resolves to D major)
+  const Dm = [62, 65, 69];
+  const Bb = [58, 62, 65];
+  const C = [60, 64, 67];
+  const Gm = [62, 67, 70];
+  const A = [61, 64, 69];
+  const bars: {chord: number[]; root: number}[] = [
+    {chord: Dm, root: 38},
+    {chord: Bb, root: 34},
+    {chord: C, root: 36},
+    {chord: Dm, root: 38},
+    {chord: Bb, root: 34},
+    {chord: C, root: 36},
+    {chord: Dm, root: 38},
+    {chord: Bb, root: 34},
+    {chord: Dm, root: 38},
+    {chord: Bb, root: 34},
+    {chord: C, root: 36},
+    {chord: Gm, root: 31},
+    {chord: A, root: 33},
   ];
-  const roots = [38, 34, 36, 38, 34, 33];
   const bassPattern = [0, 0, 12, 0, 0, 7, 0, 12];
 
-  for (let bar = 0; bar < 6; bar++) {
+  bars.forEach(({chord, root}, bar) => {
     const s = bar * 4;
-    pad(mix, b(s), 4 * BEAT, chords[bar], bar < 2 ? 0.35 : 0.5);
-    bassPattern.forEach((step, e) => {
-      bass(mix, b(s + e * 0.5), 0.22, roots[bar] + step, (e % 2 === 0 ? 1 : 0.7) * (bar === 0 ? 0.6 : 1) * 0.5);
-    });
+    const intro = bar < 3;
+    const assault = bar >= 8;
+    pad(mix, b(s), 4 * BEAT, chord, intro ? 0.3 : assault ? 0.55 : 0.45);
 
-    if (bar === 0) {
-      kick(mix, b(s), 0.9);
-      kick(mix, b(s + 2), 0.9);
-      tom(mix, b(s + 3), 90, 0.6);
-      tom(mix, b(s + 3.5), 80, 0.7);
-    } else {
-      for (const k of bar === 1 ? [0, 2, 2.5] : [0, 1.5, 2, ...(bar % 2 ? [3.5] : [])]) kick(mix, b(s + k), 0.9);
-      for (let e = 0; e < 8; e++) hat(mix, b(s + e * 0.5), (e % 2 ? 0.5 : 0.8) * (bar === 1 ? 0.6 : 1));
-      if (bar === 1) snare(mix, b(s + 3), 0.4);
-      else if (bar < 5) {
-        snare(mix, b(s + 1), 0.7);
-        snare(mix, b(s + 3), 0.7);
+    if (intro) {
+      // A soft pulse on the root.
+      for (let q = 0; q < 4; q++) bass(mix, b(s + q), 0.3, root, 0.3 + bar * 0.08);
+      if (bar >= 1) for (let e = 0; e < 8; e++) hat(mix, b(s + e * 0.5), (e % 2 ? 0.25 : 0.4) * bar * 0.6);
+      if (bar >= 1) kick(mix, b(s), 0.6);
+      if (bar === 2) {
+        kick(mix, b(s + 2), 0.7);
+        tom(mix, b(s + 3), 90, 0.6);
+        tom(mix, b(s + 3.5), 80, 0.7);
+      }
+      return;
+    }
+
+    bassPattern.forEach((step, e) => bass(mix, b(s + e * 0.5), 0.22, root + step, (e % 2 === 0 ? 1 : 0.7) * 0.5));
+    for (const k of [0, 1.5, 2, ...(bar % 2 ? [3.5] : [])]) kick(mix, b(s + k), assault ? 1 : 0.9);
+    for (let e = 0; e < 8; e++) hat(mix, b(s + e * 0.5), e % 2 ? 0.5 : 0.8);
+    if (bar < 12) {
+      snare(mix, b(s + 1), 0.7);
+      snare(mix, b(s + 3), 0.7);
+    }
+    if (assault) {
+      brass(mix, b(s), 0.3, chord.map((m) => m - 12), 0.55);
+      brass(mix, b(s + 2.5), 0.25, chord.map((m) => m - 12), 0.45);
+      if (bar < 12) {
+        tom(mix, b(s + 3), 95, 0.45);
+        tom(mix, b(s + 3.5), 85, 0.5);
       }
     }
-  }
+  });
+
+  // Into the groove as the gunship lifts off.
+  riser(mix, b(8), 4 * BEAT, 0.3);
+  crash(mix, b(12), 0.7);
+  // The assault begins.
+  crash(mix, b(32), 0.8);
   // Build into the explosion.
-  riser(mix, b(20), 4 * BEAT, 0.35);
-  for (let k = 0; k < 16; k++) snare(mix, b(22 + k * 0.125), 0.2 + (0.6 * k) / 15);
-  tom(mix, b(21), 110, 0.6);
-  tom(mix, b(21.5), 95, 0.6);
+  riser(mix, b(48), 4 * BEAT, 0.35);
+  for (let k = 0; k < 16; k++) snare(mix, b(50 + k * 0.125), 0.2 + (0.6 * k) / 15);
+  tom(mix, b(49), 110, 0.6);
+  tom(mix, b(49.5), 95, 0.6);
 
-  // Beat 24: the hit.
-  kick(mix, b(24), 1.3);
-  crash(mix, b(24), 0.9);
-  tom(mix, b(24), 55, 1.2);
-  brass(mix, b(24), 1.2, [50, 57, 62, 66], 0.9);
-  bass(mix, b(24), 1.4, 38, 0.8);
-  tom(mix, b(25.5), 90, 0.5);
-  tom(mix, b(25.75), 100, 0.6);
+  // Beat 52: the hit.
+  kick(mix, b(52), 1.3);
+  crash(mix, b(52), 0.9);
+  tom(mix, b(52), 55, 1.2);
+  brass(mix, b(52), 1.2, [50, 57, 62, 66], 0.9);
+  bass(mix, b(52), 1.4, 38, 0.8);
+  tom(mix, b(53.5), 90, 0.5);
+  tom(mix, b(53.75), 100, 0.6);
 
-  // Beat 26: victory fanfare in D major.
-  brass(mix, b(26), 0.22, [69], 0.75);
-  brass(mix, b(26.5), 0.22, [74], 0.75);
-  brass(mix, b(27), 0.22, [78], 0.75);
-  brass(mix, b(27.5), 2.2, [62, 66, 69, 74, 81], 1.1);
-  pad(mix, b(26), 4 * BEAT, [62, 66, 69, 74], 0.5);
-  bass(mix, b(27.5), 2.2, 38, 0.6);
-  kick(mix, b(26), 1);
-  kick(mix, b(27.5), 1.1);
-  crash(mix, b(27.5), 0.8);
-  for (let k = 0; k < 8; k++) snare(mix, b(26.5 + k * 0.125), 0.25 + (0.5 * k) / 7);
-  for (let k = 0; k < 12; k++) tom(mix, b(28 + k * 0.125), 70, 0.25 * (1 - k / 12));
+  // Beat 54: victory fanfare in D major.
+  brass(mix, b(54), 0.22, [69], 0.75);
+  brass(mix, b(54.5), 0.22, [74], 0.75);
+  brass(mix, b(55), 0.22, [78], 0.75);
+  brass(mix, b(55.5), 2.2, [62, 66, 69, 74, 81], 1.1);
+  pad(mix, b(54), 4 * BEAT, [62, 66, 69, 74], 0.5);
+  bass(mix, b(55.5), 2.2, 38, 0.6);
+  kick(mix, b(54), 1);
+  kick(mix, b(55.5), 1.1);
+  crash(mix, b(55.5), 0.8);
+  for (let k = 0; k < 8; k++) snare(mix, b(54.5 + k * 0.125), 0.25 + (0.5 * k) / 7);
+  for (let k = 0; k < 12; k++) tom(mix, b(56 + k * 0.125), 70, 0.25 * (1 - k / 12));
 
   // Room, then fade the last half second.
   const wet = reverb(mix);
@@ -490,7 +644,7 @@ function music(): Buf {
 
 /* ------------------------------------------------------------------- Mixdown */
 
-const MUSIC_GAIN = 0.55;
+const MUSIC_GAIN = 2.2;
 
 /** Synthesizes and mixes the full soundtrack, writing a mono 16-bit WAV. */
 export function writeSoundtrack(path: string): void {
@@ -499,10 +653,20 @@ export function writeSoundtrack(path: string): void {
 
   mixInto(mix, music(), 0, MUSIC_GAIN);
 
-  // Rotor loop, with its volume following the gunship relative to the camera.
+  // Rotor loop, played faster as it spools up (pitch rises with it), with its
+  // volume following the gunship relative to the camera.
   const loop = rotor();
-  for (let i = samples(HELI_ENTERS / FPS); i < mix.length; i++) {
-    mix[i] += loop[i % loop.length] * rotorVolume((i / SR) * FPS);
+  let pos = 0;
+  for (let i = 0; i < mix.length; i++) {
+    const {volume, rate} = rotorMix((i / SR) * FPS);
+    if (volume > 0) {
+      const j = Math.floor(pos);
+      const frac = pos - j;
+      const a = loop[j % loop.length];
+      const c = loop[(j + 1) % loop.length];
+      mix[i] += (a + (c - a) * frac) * volume;
+    }
+    pos += rate;
   }
 
   const effects: Record<SoundName, Buf> = {
@@ -513,9 +677,16 @@ export function writeSoundtrack(path: string): void {
     chaingun: chaingun(),
     flak: flak(),
     whistle: whistle(),
+    engine: engine(),
+    door: door(),
+    alarm: alarm(),
+    missile: missile(),
+    flare: flare(),
+    rifle: rifle(),
   };
   for (const cue of CUES) mixInto(mix, effects[cue.sound], cue.frame / FPS, cue.volume);
 
-  // Gentle limiting keeps stacked explosions from clipping.
-  writeWav(path, normalize(softClip(normalize(mix, 1.1), 1.3), 0.94));
+  // Bring the whole mix up to a steady loudness, then let the limiter catch the
+  // explosion peaks instead of turning everything down to fit them.
+  writeWav(path, softClip(limit(setLoudness(mix, -17), 0.9), 1.1));
 }

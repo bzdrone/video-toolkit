@@ -21,7 +21,7 @@ React components ──renderToStaticMarkup──▶ SVG ──resvg──▶ RG
 - **Audio** is synthesized in TypeScript (oscillators and seeded noise) and mixed from the same event data that drives the picture, so sound and image stay in sync.
 - **tsx** runs the TypeScript scripts.
 
-Everything is deterministic: rendering the same frame twice gives the same pixels.
+Everything is deterministic: rendering the same frame twice gives the same pixels. Frames render in parallel on worker threads, and each frame averages 4 sub-frames across half a frame interval for motion blur.
 
 ### Setup
 
@@ -40,7 +40,8 @@ npm install
 npm run render                  # both formats -> renders/*.mp4
 npm run render -- wide          # one format: wide (1920x1080) or vertical (1080x1920)
 npm run render -- --scale 0.5   # half-resolution draft
-npm run frame -- 360 vertical   # single PNG -> renders/frames/
+npm run render -- --blur 1      # no motion blur (faster)
+npm run frame -- 360,780 vertical  # PNGs of single frames -> renders/frames/
 npm run audio                   # soundtrack only -> out/battle-soundtrack.wav
 npm run typecheck
 ```
@@ -49,11 +50,23 @@ Rendered output (`renders/`, `out/`) is not committed.
 
 ### resvg caveat
 
-resvg 2.6 crashes on an element with `opacity` that lies entirely outside the frame. `scripts/rasterize.tsx` rewrites shape `opacity` as `fill-opacity`/`stroke-opacity` and drops empty rects. Avoid `opacity` on `<g>` groups that can move off-screen; put it on the shapes instead.
+resvg 2.6 panics instead of skipping some degenerate content:
+
+- an element with `opacity` that lies entirely outside the frame,
+- a zero-size transform such as `scale(1 0)`,
+- a blur filter inside a group whose opacity is close to zero.
+
+`scripts/rasterize.tsx` rewrites shape `opacity` as `fill-opacity`/`stroke-opacity`, drops empty rects, and gives every group with `opacity` an oversized, all-but-invisible first child so its bounds overlap the frame. When writing components, prefer inherited `fillOpacity`/`strokeOpacity` on groups, skip drawing at zero scale, and fade filtered shapes individually. If a render panics, render the failing frame with `npm run frame` and remove elements until it stops.
 
 ## Template: battle victory
 
-`src/battle/` is a 15-second shot of a side-scrolling war game: the allied column pushes right, a gunship destroys the AA turret and then the enemy base, the base explodes in slow motion on the music's downbeat, and a victory card lands with a fanfare.
+`src/battle/` is a 30-second shot of a side-scrolling war game:
+
+1. **0–6 s, allied base.** The factory finishes a tank and rolls it out, a rifle squad leaves the barracks, and the gunship spools up and lifts off. The HUD shows the production queue.
+2. **6–10 s, to the front.** The camera follows the gunship across the map over the advancing column.
+3. **10–16 s, the push.** Flak, rockets on the AA turret, incoming artillery.
+4. **16–26 s, the enemy defends.** Bunker guns fire on the column, an enemy tank rolls out and knocks out an allied tank, infantry deploy, and a missile launches at the gunship, which escapes with flares. The gunship and tanks destroy the defences and wear the base down.
+5. **26–30 s, victory.** The base explodes in slow motion on the music's big downbeat and the victory card lands with a fanfare.
 
 | File | Role |
 |---|---|
@@ -61,12 +74,14 @@ resvg 2.6 crashes on an element with `opacity` that lies entirely outside the fr
 | `world.ts` | The battle as data: camera, unit paths, every shot, impact and explosion |
 | `sounds.ts` | Sound cues derived from `world.ts` |
 | `art/` | SVG components: backdrop, tanks, soldiers, gunship, base, effects |
-| `Overlay.tsx` | HUD, flash, vignette, victory card (screen space) |
+| `Overlay.tsx` | HUD, production panel, title, flash, vignette, victory card (screen space) |
 | `BattleScene.tsx` | Composes one full frame |
 | `scripts/audio.ts` | Synthesizes effects and music, mixes the soundtrack |
-| `scripts/render.tsx` | Renders frames and pipes them to ffmpeg |
+| `scripts/render.tsx` | Renders frames on worker threads and pipes them to ffmpeg |
+| `scripts/frame-worker.tsx` | Worker: renders one frame, with motion blur |
+| `scripts/rasterize.tsx` | SVG cleanup for resvg, then rasterizing |
 
-To retime the action, edit keyframes and event lists in `world.ts`; the sound follows automatically. The music is 120 BPM with the big hit on beat 24 (frame 360), so keep `BASE_DESTROYED` on a beat if you move it.
+To retime the action, edit keyframes and event lists in `world.ts`; the sound follows automatically. The music is 120 BPM: the main groove starts as the gunship lifts off (beat 12), the assault starts on bar 8 (beat 32), and the big hit lands on beat 52 (frame 780). Keep those moments in `timeline.ts` on beats if you move them.
 
 ### Assets and licenses
 

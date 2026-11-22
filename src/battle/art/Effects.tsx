@@ -2,7 +2,7 @@ import type {FC} from 'react';
 import {interpolateColors} from '../anim';
 import {noise, range} from '../random';
 import {BASE_DESTROYED} from '../timeline';
-import type {Shot} from '../world';
+import {FLARES, LIFTOFF, SAM, flarePos, heliPos, samMissile, type Shot} from '../world';
 
 const FIRE_COLORS = ['#fff7d6', '#ffd166', '#ff8c2e', '#9c3a22', '#3b302e'];
 const DIRT_COLORS = ['#fff1cf', '#ffc061', '#b86a35', '#6b4d36', '#4a3a2f'];
@@ -37,6 +37,9 @@ export const Explosion: FC<{x: number; y: number; size: number; age: number; see
           fill="#8a6a4c"
           opacity={0.4 * (1 - age / 40)}
         />
+      )}
+      {onGround && age < 30 && (
+        <ellipse cx={x} cy={y + 4} rx={s * 140} ry={s * 26} fill="url(#fireGlow)" opacity={1 - age / 30} />
       )}
       {age < 7 && <circle cx={x} cy={y} r={s * 46 * (1 + age * 0.3)} fill="url(#blastGlow)" opacity={1 - age / 7} />}
       {Array.from({length: 7}, (_, i) => {
@@ -193,7 +196,7 @@ export const Rocket: FC<{shot: Shot; t: number}> = ({shot, t}) => {
 };
 
 /** Tank shell or chaingun round: a short glowing streak along a shallow arc. */
-export const Tracer: FC<{shot: Shot; t: number; heavy?: boolean}> = ({shot, t, heavy = false}) => {
+export const Tracer: FC<{shot: Shot; t: number; heavy?: boolean; enemy?: boolean}> = ({shot, t, heavy = false, enemy = false}) => {
   const {fire, impact, from, to} = shot;
   if (t < fire || t > impact) return null;
   const d = Math.hypot(to.x - from.x, to.y - from.y);
@@ -206,8 +209,8 @@ export const Tracer: FC<{shot: Shot; t: number; heavy?: boolean}> = ({shot, t, h
   const b = pos(u);
   return (
     <g>
-      <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke="#ffb347" strokeWidth={heavy ? 12 : 7} opacity={0.3} strokeLinecap="round" />
-      <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke="#fff2b0" strokeWidth={heavy ? 4 : 2.5} strokeLinecap="round" />
+      <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={enemy ? "#ff5a3a" : "#ffb347"} strokeWidth={heavy ? 12 : 7} opacity={0.35} strokeLinecap="round" />
+      <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={enemy ? "#ffd0b8" : "#fff2b0"} strokeWidth={heavy ? 4 : 2.5} strokeLinecap="round" />
     </g>
   );
 };
@@ -286,7 +289,7 @@ export const MegaExplosion: FC<{t: number}> = ({t}) => {
   return (
     <g>
       {age < 50 && <circle cx={cx} cy={-120} r={900} fill="url(#blastGlow)" opacity={0.55 * (1 - age / 50)} />}
-      {age < 26 && (
+      {age > 0 && age < 26 && (
         <>
           <ellipse
             cx={cx}
@@ -360,3 +363,109 @@ export const MegaExplosion: FC<{t: number}> = ({t}) => {
     </g>
   );
 };
+
+/* ---------------------------------------------------- Missile and flares */
+
+export const SamMissileView: FC<{t: number}> = ({t}) => {
+  if (t < SAM.fire || t > SAM.burst + 40) return null;
+  const trail = [];
+  for (let s = SAM.fire; s <= Math.min(t, SAM.burst); s += 1) {
+    const age = t - s;
+    if (age > 40) continue;
+    const p = samMissile(s);
+    if (!p) continue;
+    trail.push(
+      <circle key={s} cx={p.pos.x} cy={p.pos.y} r={4 + age * 0.8} fill="#d8cfc6" opacity={0.55 * (1 - age / 40)} />,
+    );
+  }
+  const m = samMissile(t);
+  return (
+    <g>
+      {trail}
+      {m && t < SAM.burst && (
+        <g transform={`translate(${m.pos.x} ${m.pos.y}) rotate(${m.angle})`}>
+          <circle cx={-20} r={18} fill="url(#fireGlow)" />
+          <polygon points="-16,-3 -38,0 -16,3" fill="#fff0b0" />
+          <rect x={-16} y={-3} width={30} height={6} rx={3} fill="#e4ddd2" />
+          <polygon points="14,-3 22,0 14,3" fill="#b13a33" />
+          <polygon points="-14,-3 -8,-3 -12,-9" fill="#8a8078" />
+          <polygon points="-14,3 -8,3 -12,9" fill="#8a8078" />
+        </g>
+      )}
+    </g>
+  );
+};
+
+export const Flares: FC<{t: number}> = ({t}) => (
+  <g>
+    {FLARES.map((f) => {
+      const trail = [];
+      for (let k = 1; k <= 12; k++) {
+        const p = flarePos(f, t - k * 2);
+        if (p) trail.push(<circle key={k} cx={p.x} cy={p.y} r={3 + k * 1.2} fill="#e9e2dc" opacity={0.4 * (1 - k / 13)} />);
+      }
+      const p = flarePos(f, t);
+      return (
+        <g key={f.seed}>
+          {trail}
+          {p && (
+            <>
+              <circle cx={p.x} cy={p.y} r={26} fill="url(#blastGlow)" opacity={0.9} />
+              <circle cx={p.x} cy={p.y} r={5} fill="#fffef0" />
+            </>
+          )}
+        </g>
+      );
+    })}
+  </g>
+);
+
+/** Dust blown across the helipad while the gunship spools up and lifts off. */
+export const Downwash: FC<{t: number; padX: number}> = ({t, padX}) => {
+  const strength = Math.min(1, Math.max(0, (t - (LIFTOFF - 50)) / 40)) * Math.max(0, 1 - (-heliPos(t).y - 40) / 260);
+  if (strength <= 0.01) return null;
+  return (
+    <g>
+      {Array.from({length: 14}, (_, k) => {
+        const dir = k % 2 ? 1 : -1;
+        const age = (t * 1.3 + k * 9) % 40;
+        return (
+          <ellipse
+            key={k}
+            cx={padX + dir * (30 + age * 6)}
+            cy={6 - age * 0.6}
+            rx={14 + age * 1.2}
+            ry={6 + age * 0.4}
+            fill="#a8906e"
+            opacity={0.35 * strength * (1 - age / 40)}
+          />
+        );
+      })}
+    </g>
+  );
+};
+
+/** Embers and ash drifting through the air, in world space around the camera. */
+export const Embers: FC<{t: number; left: number; width: number; top: number}> = ({t, left, width, top}) => (
+  <g>
+    {Array.from({length: 40}, (_, k) => {
+      const span = width + 200;
+      const x = left - 100 + ((range(0, span, k, 1) + t * range(0.3, 1.2, k, 2)) % span);
+      const h = -top;
+      const rise = (range(0, 1, k, 3) * h - t * range(0.2, 0.8, k, 4)) % h;
+      const y = top + (rise + h) % h;
+      const ember = k % 3 === 0;
+      const flick = 0.5 + 0.5 * noise(t * 0.2 + k, 9);
+      return (
+        <circle
+          key={k}
+          cx={x}
+          cy={y}
+          r={ember ? 2 : 1.6}
+          fill={ember ? '#ffb15a' : '#d8c8b8'}
+          opacity={(ember ? 0.8 : 0.35) * flick}
+        />
+      );
+    })}
+  </g>
+);

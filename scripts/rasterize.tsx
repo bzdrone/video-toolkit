@@ -25,13 +25,18 @@ const fontOptions: ResvgRenderOptions['font'] =
     ? {fontFiles: FONT_FILES, loadSystemFonts: false, defaultFontFamily: 'Arial'}
     : {loadSystemFonts: true, defaultFontFamily: 'DejaVu Sans'};
 
+const LAYER_ANCHOR =
+  '<rect x="-100000" y="-100000" width="200000" height="200000" fill="#000" fill-opacity="0.0001"></rect>';
+
 const attr = (tag: string, name: string) => tag.match(new RegExp(`\\s${name}="([^"]*)"`))?.[1];
 
 /**
  * resvg 2.6 panics when an element with `opacity` lies entirely outside the
  * frame (it allocates an empty layer). On a single shape, `opacity` is the same
  * as multiplying its fill and stroke opacity, which needs no layer, so rewrite
- * it that way. Empty rects are dropped for the same reason.
+ * it that way. A group with `opacity` gets an all-but-invisible oversized rect
+ * as its first child so its bounds always overlap the frame. Empty rects are
+ * dropped for the same reason.
  */
 export function sanitize(svg: string): string {
   return svg
@@ -44,7 +49,8 @@ export function sanitize(svg: string): string {
       return tag
         .replace(/\s(opacity|fill-opacity|stroke-opacity)="[^"]*"/g, '')
         .replace(/^<(\w+)/, `<$1 fill-opacity="${fill}" stroke-opacity="${stroke}"`);
-    });
+    })
+    .replace(/<g\b[^>]*\sopacity="[^"]*"[^>]*>/g, (tag) => `${tag}${LAYER_ANCHOR}`);
 }
 
 export function frameSvg(frame: number, width: number, height: number): string {

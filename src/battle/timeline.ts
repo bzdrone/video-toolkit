@@ -1,16 +1,20 @@
-// Timing shared by the picture and the generated music. No imports, so the
-// audio generator (plain Node) can load it too.
+// Timing shared by the picture and the generated music. No imports, so it can
+// be loaded from anywhere.
 
 export const FPS = 30;
-export const DURATION_FRAMES = 450; // 15 seconds
+export const DURATION_FRAMES = 900; // 30 seconds
 
 export const BPM = 120;
-export const FRAMES_PER_BEAT = (FPS * 60) / BPM; // 15
+export const FRAMES_PER_BEAT = (FPS * 60) / BPM; // 15; a bar of 4/4 is 60 frames
 
-/** The enemy base explodes on beat 24: the downbeat the music builds to. */
-export const BASE_DESTROYED = 24 * FRAMES_PER_BEAT; // frame 360
-/** The victory card lands with the fanfare on beat 26. */
-export const VICTORY_CARD = 26 * FRAMES_PER_BEAT; // frame 390
+/** The gunship lifts off as the main groove starts (beat 12, bar 3). */
+export const GROOVE_START = 12 * FRAMES_PER_BEAT; // frame 180
+/** The final assault starts on bar 8, where the music intensifies. */
+export const ASSAULT_START = 32 * FRAMES_PER_BEAT; // frame 480
+/** The enemy base explodes on beat 52: the downbeat the music builds to. */
+export const BASE_DESTROYED = 52 * FRAMES_PER_BEAT; // frame 780
+/** The victory card lands with the fanfare on beat 54. */
+export const VICTORY_CARD = 54 * FRAMES_PER_BEAT; // frame 810
 
 // After the base explodes, the action slows down, holds, then eases back to
 // normal speed. Everything in the world is animated on "sim time".

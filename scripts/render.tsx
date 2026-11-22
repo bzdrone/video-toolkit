@@ -1,17 +1,23 @@
 // Renders the battle video without a framework:
 //   React (renderToStaticMarkup) -> SVG per frame -> resvg -> raw RGBA -> ffmpeg.
+// Frames render in parallel on worker threads; with motion blur, each frame is
+// the average of several sub-frames.
 //
 // Usage:
 //   npm run render                  both formats
 //   npm run render -- wide          one format (wide | vertical)
 //   npm run render -- --scale 0.5   quick half-resolution draft
-//   npm run frame -- 360            one PNG of frame 360 (add a format to choose)
+//   npm run render -- --blur 1      turn motion blur off (default: 4 sub-frames)
+//   npm run frame -- 360,420        PNGs of frames 360 and 420 (add a format to choose)
 //   npm run audio                   only the soundtrack WAV
 
 import {spawn} from 'node:child_process';
 import {mkdirSync, writeFileSync} from 'node:fs';
+import {availableParallelism} from 'node:os';
+import {Worker} from 'node:worker_threads';
 import {DURATION_FRAMES, FPS} from '../src/battle/timeline';
 import {writeSoundtrack} from './audio';
+import type {FrameJob, FrameResult} from './frame-worker';
 import {rasterize} from './rasterize';
 
 const FORMATS = {
@@ -22,13 +28,61 @@ type FormatName = keyof typeof FORMATS;
 
 const SOUNDTRACK = 'out/battle-soundtrack.wav';
 const FFMPEG = process.env.FFMPEG ?? 'ffmpeg';
+/** Fraction of a frame the virtual shutter stays open for motion blur. */
+const SHUTTER = 0.5;
 
-async function renderVideo(name: FormatName, scale: number): Promise<void> {
+/** Renders every frame on a pool of worker threads and yields them in order. */
+async function* renderFrames(width: number, height: number, samples: number): AsyncGenerator<Uint8Array> {
+  const count = Math.max(1, Math.min(16, availableParallelism() - 2));
+  const ahead = count * 3; // finished frames allowed to wait for the encoder
+  const workers = Array.from({length: count}, () => new Worker(new URL('./frame-worker.tsx', import.meta.url)));
+  const ready = new Map<number, Uint8Array>();
+  const idle: Worker[] = [];
+  let next = 0;
+  let wake: (() => void) | null = null;
+  let failure: unknown = null;
+
+  const dispatch = (w: Worker) => {
+    if (next >= DURATION_FRAMES) return;
+    const job: FrameJob = {frame: next++, width, height, samples, shutter: SHUTTER};
+    w.postMessage(job);
+  };
+  for (const w of workers) {
+    w.on('message', (r: FrameResult) => {
+      ready.set(r.frame, new Uint8Array(r.pixels));
+      if (ready.size < ahead) dispatch(w);
+      else idle.push(w);
+      wake?.();
+    });
+    w.on('error', (err) => {
+      failure = err;
+      wake?.();
+    });
+    dispatch(w);
+  }
+
+  try {
+    for (let frame = 0; frame < DURATION_FRAMES; frame++) {
+      while (!ready.has(frame)) {
+        if (failure) throw failure;
+        await new Promise<void>((r) => (wake = r));
+      }
+      const pixels = ready.get(frame)!;
+      ready.delete(frame);
+      while (idle.length && ready.size < ahead) dispatch(idle.shift()!);
+      yield pixels;
+    }
+  } finally {
+    await Promise.all(workers.map((w) => w.terminate()));
+  }
+}
+
+async function renderVideo(name: FormatName, scale: number, samples: number): Promise<void> {
   const f = FORMATS[name];
   // Keep dimensions even for H.264.
   const width = Math.round((f.width * scale) / 2) * 2;
   const height = Math.round((f.height * scale) / 2) * 2;
-  const out = `renders/${f.file}${scale === 1 ? '' : `-draft`}.mp4`;
+  const out = `renders/${f.file}${scale === 1 ? '' : '-draft'}.mp4`;
   mkdirSync('renders', {recursive: true});
 
   const ffmpeg = spawn(
@@ -51,12 +105,13 @@ async function renderVideo(name: FormatName, scale: number): Promise<void> {
   });
 
   const started = Date.now();
-  for (let frame = 0; frame < DURATION_FRAMES; frame++) {
-    const image = rasterize(frame, width, height);
-    if (!ffmpeg.stdin.write(image.pixels)) await new Promise((r) => ffmpeg.stdin.once('drain', r));
-    if (frame % 30 === 29) {
+  let frame = 0;
+  for await (const pixels of renderFrames(width, height, samples)) {
+    if (!ffmpeg.stdin.write(pixels)) await new Promise((r) => ffmpeg.stdin.once('drain', r));
+    frame++;
+    if (frame % 30 === 0) {
       const secs = (Date.now() - started) / 1000;
-      process.stdout.write(`\r${name}: frame ${frame + 1}/${DURATION_FRAMES}  (${(secs / (frame + 1) * 1000).toFixed(0)} ms/frame)`);
+      process.stdout.write(`\r${name}: frame ${frame}/${DURATION_FRAMES}  (${((secs / frame) * 1000).toFixed(0)} ms/frame)`);
     }
   }
   ffmpeg.stdin.end();
@@ -72,15 +127,18 @@ async function main() {
   };
   const names = args.filter((a): a is FormatName => a in FORMATS);
   const scale = Number(flag('--scale') ?? 1);
+  const samples = Math.max(1, Math.round(Number(flag('--blur') ?? 4)));
 
   if (args.includes('--frame')) {
-    const frame = Number(flag('--frame'));
+    const frames = (flag('--frame') ?? '0').split(',').map(Number);
+    mkdirSync('renders/frames', {recursive: true});
     for (const name of names.length ? names : (['wide'] as FormatName[])) {
       const f = FORMATS[name];
-      const png = `renders/frames/${f.file}-${String(frame).padStart(3, '0')}.png`;
-      mkdirSync('renders/frames', {recursive: true});
-      writeFileSync(png, rasterize(frame, Math.round(f.width * scale), Math.round(f.height * scale)).asPng());
-      console.log(`wrote ${png}`);
+      for (const frame of frames) {
+        const png = `renders/frames/${f.file}-${String(frame).padStart(3, '0')}.png`;
+        writeFileSync(png, rasterize(frame, Math.round(f.width * scale), Math.round(f.height * scale)).asPng());
+        console.log(`wrote ${png}`);
+      }
     }
     return;
   }
@@ -90,7 +148,7 @@ async function main() {
   if (args.includes('--audio-only')) return;
 
   for (const name of names.length ? names : (Object.keys(FORMATS) as FormatName[])) {
-    await renderVideo(name, scale);
+    await renderVideo(name, scale, samples);
   }
 }
 
