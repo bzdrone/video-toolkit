@@ -23,6 +23,18 @@ Main follow-up request, after the first 20-second version:
 
 Choices left to the agent: the dusk setting, the camera following the gunship, the slow-motion finish timed to the music, the "Operation Duskfall" title, and both formats.
 
+Later the person noted the inspiration: the Apple II game Rescue Raiders.
+
+## Inspiration
+
+The brief is drawn from **Rescue Raiders**, an Apple II scrolling shooter designed by Arthur Britto and Greg Hale and published by Sir-Tech in 1984. Two sides start at main bases at opposite ends of a side-scrolling battlefield. The player flies a command helicopter, buys ground units as the game goes on, and defends them as they advance on the enemy base.
+
+Kept from Rescue Raiders: the side-scrolling field between two bases, a base that turns out ground units, and the player in a helicopter supporting the push towards the enemy base.
+
+Left behind: the title and its World War II story (futuristic weapons sent back in time), buying units with money earned in battle, the van of explosives that has to reach the enemy base, the balloon-flying bunkers that infantry capture, the enemy's helicopter, the eight battles and the city histories between them, and the original's look. In Battle victory the tanks and the gunship bring down the base themselves. The dusk setting, Operation Duskfall, the units, the base defences, the HUD and the music are its own.
+
+Facts checked 2026-11-23 against [Wikipedia: Rescue Raiders](https://en.wikipedia.org/wiki/Rescue_Raiders) (a short article flagged as needing more references), the COMPUTE! review by James V. Trunzo ([issue 67, December 1985, p. 85](https://www.atarimagazines.com/compute/issue67/319_1_Reviews_Rescue_Raiders_For_Apple.php)) and COMPUTE!'s product announcement ([issue 60, May 1985, p. 120](https://www.atarimagazines.com/compute/issue60/218_5_NEWS_PRODUCTS_Apple_Action_Game.php)). The win condition (escorting the van of explosives) comes from Wikipedia's unreferenced gameplay text; the COMPUTE! pieces confirm the publisher, the World War II setting, the command helicopter, buying men and equipment, and the eight battles.
+
 ## Story
 
 1. **0–6 s, allied base.** The factory finishes a tank and rolls it out, a rifle squad leaves the barracks, and the gunship spools up and lifts off. The HUD shows the production queue.

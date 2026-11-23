@@ -11,7 +11,7 @@ export default defineVideo({
   Frame: BattleFrame,
   soundtrack,
   summary:
-    'A side-scrolling war game at dusk: the base builds a tank and a squad, the gunship flies to the front, the enemy fights back with bunkers, a tank and a missile, and the final assault brings the base down in slow motion.',
-  tags: ['game', 'side-scroller', 'scripted', 'synth-music'],
+    'A side-scrolling war game at dusk, inspired by Rescue Raiders (Sir-Tech, 1984, Apple II): the base builds a tank and a squad, the gunship flies to the front, the enemy fights back with bunkers, a tank and a missile, and the final assault brings the base down in slow motion.',
+  tags: ['game', 'side-scroller', 'scripted', 'inspiration', 'synth-music'],
   posterFrame: 700,
 });
