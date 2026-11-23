@@ -31,6 +31,8 @@ The tone is the host's: children's-show warmth and structure for an adult audien
 
 Any video in this repository can be an episode's short, alongside new ones made for the episode. For example, the Town sweep level (a game played by a simulation) fits an episode about game loops.
 
+The short and the host's segments are always built separately and spliced together. A short is a standalone video in `videos/` with no host in it, so it works on its own and in the episode.
+
 ## Originality
 
 The format is a genre: a host at home, a structured episode and a cutaway to a film. The Holt, the wheel, the TV and the host are our own. Nothing is taken from a specific show's set, props, segments or catchphrases.
