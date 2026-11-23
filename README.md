@@ -4,7 +4,8 @@ A toolkit for making videos with code, and the series of videos made with it.
 
 - **The toolkit** (`lib/`) turns code into finished video: frames drawn as SVG, sound and music synthesized in TypeScript, encoded to MP4 in several aspect ratios.
 - **The videos** (`videos/`) are a growing series, each in its own folder, made to be published. Each new video reuses the toolkit and adds to it.
-- **Stills** (`stills/`) are still images drawn the same way, such as character sheets and slides, rendered to PNG.
+- **Stills** (`stills/`) are still images drawn the same way, such as character sheets, storyboards and slides, rendered to PNG.
+- **Characters and shows** (`characters/`, `shows/`) are written briefs for recurring hosts and reusable episode formats. They're explored in stills before videos use them (see [Exploring characters and formats](#exploring-characters-and-formats)).
 
 The videos are not made by a text-to-video model. Each one is ordinary code, usually written by an AI coding agent from a short brief and reviewed by a person (see [How videos are made](#how-videos-are-made)). Because the result is code, every video is reproducible, editable and versionable: change a line, re-render.
 
@@ -90,10 +91,12 @@ lib/                     the toolkit, shared by every video
   audio/instruments.ts   synthesized drums, bass, pad, brass
   audio/sfx.ts           sound effects used by several videos (explosion)
   text.tsx               font stack and shadowed text label
+  sheet.tsx              sheet pages for stills: notebook-paper background, heading, grid, captions
   otter/                 the otter host (characters/otter-host): figure, outfits, expressions, poses, props, tee prints
   explainer/             the host explaining at a chalkboard: script format, scene and soundtrack
   render/                CLIs (videos and stills), worker pool, SVG cleanup and rasterizing
 characters/<name>/       design briefs for recurring characters, such as hosts
+shows/<name>/            episode formats: the structure, set and segments a series repeats
 site/                    the video log: a static website built from the videos
 videos/
   <date>-<slug>/         one video: video.tsx, its scenes, art, sound, README, preview.jpg
@@ -128,13 +131,29 @@ The expected workflow is a person directing an AI coding agent (such as Claude C
 
 Writing a video by hand works the same way without the agent; the toolkit doesn't depend on one. For the details of adding a video and changing the toolkit, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
+## Exploring characters and formats
+
+Not everything starts as a video. Recurring pieces (a host, a set, an episode format) are worked out first, so that many videos can reuse them:
+
+1. **Write the brief.** A Markdown document describing the character or format, kept in `characters/<name>/` or `shows/<name>/`. It's a living draft: each round of feedback updates it, and Git keeps its history.
+2. **Explore in stills.** A still set in `stills/` draws the options as sheets: outfits side by side, expression and pose sheets, a labelled set, a storyboard of an episode. Each round is a new page, so earlier rounds stay for comparison, and the still set's README quotes the feedback that led to each one.
+3. **Settle and promote.** Once a design is chosen, its drawing code moves to `lib/`, so videos can use it.
+4. **Use it in videos.** Videos then build on the shared pieces, and a video that doesn't work out is kept but marked not to publish (see [CONTRIBUTING.md](CONTRIBUTING.md#when-a-video-doesnt-work-out)).
+
+So far:
+
+| Brief | Explored in | Shared code | Used by |
+|---|---|---|---|
+| [The otter host](characters/otter-host/README.md): a children's-show-style host for adults who make games | [otter host sheets](stills/2026-11-22-otter-host-sheets/): outfits over six rounds, expressions, poses, tee prints | `lib/otter/`, `lib/explainer/` | [Did an AI crack Navier-Stokes?](videos/2026-11-22-navier-stokes/) |
+| [The Holt](shows/the-holt/README.md): a repeatable episode format with a home set, topic wheel and a TV for shorts | [Holt set](stills/2026-11-22-holt-set/): the set, labelled, and a storyboard of the episode flow | not yet | no episodes yet |
+
 ## Limitations
 
 - **Look:** flat, illustrated 2D vector art drawn in SVG. No photorealism, 3D rendering, real footage or photos. Lighting, depth and texture are faked with gradients and shapes.
 - **Sound:** everything is synthesized, in mono: game-style effects and music. No recorded or spoken audio yet; narration would need a voice recording or a text-to-speech service.
 - **No captions or subtitles yet.**
 - **The agent can't watch or listen.** It checks still frames and audio levels. Timing, pacing, feel and how the sound actually sounds need a person to watch and listen.
-- **Output needs review.** An agent writes a lot of code quickly (the two current videos are about 3,400 and 2,500 lines on top of a 900-line toolkit). It works and renders reproducibly, but it isn't hand-polished; review it like any generated code.
+- **Output needs review.** An agent writes a lot of code quickly (the first two videos are about 3,400 and 2,500 lines on top of a 900-line toolkit). It works and renders reproducibly, but it isn't hand-polished; review it like any generated code.
 - **Briefs should be original.** Videos can be in a genre or use familiar mechanics, but shouldn't recreate a specific existing game, film or character.
 - **Render speed:** CPU only, about a minute per format for a 30-second 1080p video with motion blur on a desktop machine. The videos so far are around 30 seconds; much longer ones are untested.
 - **SVG subset:** resvg supports static SVG well but not CSS, scripts or animation tags, and crashes on some degenerate content (see [lib/render/README.md](lib/render/README.md)).
@@ -150,6 +169,7 @@ Text uses Arial Black and Arial, which are not bundled. `lib/render/rasterize.ts
 ## Where this is going
 
 - **Publishing the series:** the [video log](#video-log) is ready to build; it goes online once the hosting for it exists. The videos may also be posted elsewhere, in the formats each platform needs.
+- **Episodes of the Holt:** the [episode format](shows/the-holt/README.md) built as a reusable scene, with the series' videos as its shorts.
 - **Other kinds of video:** explainers for technical concepts, animated diagrams, devlogs and portfolio material from other projects, and previs (camera blockouts, animatics).
 - **Audio-only episodes:** podcasts are a possibility. The audio half of the toolkit (synthesized music, effects, mixing and mastering) would carry over; spoken voice would need recording or a text-to-speech service.
 

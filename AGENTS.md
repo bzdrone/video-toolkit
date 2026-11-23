@@ -12,6 +12,17 @@ Read README.md and CONTRIBUTING.md before changing the project. The README descr
 - Do not claim a video works without rendering it and checking the output.
 - When the person says a video didn't work and shouldn't be published, don't delete it: set `doNotPublish` with their reason in its `video.tsx`, add a Status line to its README, and take its row out of the README's videos table (see CONTRIBUTING.md).
 - Keep docs describing the project as it is. History belongs in Git.
+- Videos about real events: research first, keep to reported facts, cite the sources and the date the facts were checked in the video itself and its README, present allegations as allegations with the other side's response, and name organizations rather than individuals. Say so when Anthropic or its people are involved, and keep the script neutral.
+- The otter host's running bit is that every game needs more explosions. Keep it explicitly about games and on-screen, in-game explosions, in scripts, prints, captions and docs.
+- On Windows, a PNG open in a viewer or Explorer preview can't be overwritten (`UNKNOWN: unknown error, open ...`). Retry, or render elsewhere with `npm run still -- --out <dir>`. To prove a refactor of shared code changes nothing, render to a separate folder before and after and compare hashes.
+
+## Exploring characters and formats
+
+Recurring pieces (hosts, sets, episode formats) are designed before videos use them; see the README's "Exploring characters and formats".
+
+- Save the written brief first (`characters/<name>/` or `shows/<name>/`) and update it with each round of feedback.
+- Explore in a still set. Make each round a new page rather than replacing the last, quote the person's feedback in the still set's README, and record what was ruled out in the brief.
+- Settled designs move to `lib/` when a video needs them: the host is `lib/otter/`, the chalkboard explainer is `lib/explainer/`. The Holt's set (`stills/2026-11-22-holt-set/Holt.tsx`) is next, when its first episode is built.
 
 ## Checklist for a new video
 

@@ -5,7 +5,7 @@ import {FONT, FONT_WEIGHT} from '../../lib/text';
 import type {PageProps} from '../../lib/still';
 import {C, Otter, OtterHead, type Expression, type Outfit, type Pose} from '../../lib/otter/Otter';
 import type {Print} from '../../lib/otter/Prints';
-import {ACCENT, BODY_FONT, Caption, grid, Heading, INK, Paper, unit} from './Sheet';
+import {ACCENT, BODY_FONT, Caption, grid, Heading, INK, Paper, unit} from '../../lib/sheet';
 
 const KICKER = 'Otter host · character study';
 const portrait = (w: number, h: number) => h > w;

@@ -2,7 +2,7 @@
 // labelled cells that adapts to wide and vertical pages.
 
 import type {FC, ReactNode} from 'react';
-import {FONT, FONT_WEIGHT} from '../../lib/text';
+import {FONT, FONT_WEIGHT} from './text';
 
 export const BODY_FONT = 'Arial, Helvetica, Liberation Sans, DejaVu Sans, sans-serif';
 export const INK = '#3a281c';

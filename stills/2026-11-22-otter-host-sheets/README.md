@@ -43,11 +43,10 @@ npm run still -- otter-host-sheets poses wide    # one page, one format
 
 - `still.tsx`: the still set's definition and its pages.
 - `Pages.tsx`: the sheets.
-- `Sheet.tsx`: notebook-paper background, heading, grid layout and captions.
 
 ## Shared code
 
-Uses `lib/still.ts` and `npm run still` (with `--out`), both added for this set, and `FONT` from `lib/text.tsx`. The otter was drawn here and then promoted to `lib/otter/` (`Otter.tsx` for the figure, outfits, expressions and poses; `Props.tsx` for the notebook, pencil and pebble; `Prints.tsx` for the tee prints) so videos can use the host.
+Uses `lib/still.ts` and `npm run still` (with `--out`), both added for this set, `lib/sheet.tsx` (the sheet layout, first written here and promoted when the Holt set needed it) and `FONT` from `lib/text.tsx`. The otter was drawn here and then promoted to `lib/otter/` (`Otter.tsx` for the figure, outfits, expressions and poses; `Props.tsx` for the notebook, pencil and pebble; `Prints.tsx` for the tee prints) so videos can use the host.
 
 ## Assets and licenses
 
