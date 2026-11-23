@@ -4,6 +4,7 @@ A toolkit for making videos with code, and the series of videos made with it.
 
 - **The toolkit** (`lib/`) turns code into finished video: frames drawn as SVG, sound and music synthesized in TypeScript, encoded to MP4 in several aspect ratios.
 - **The videos** (`videos/`) are a growing series, each in its own folder, made to be published. Each new video reuses the toolkit and adds to it.
+- **Stills** (`stills/`) are still images drawn the same way, such as character sheets and slides, rendered to PNG.
 
 The videos are not made by a text-to-video model. Each one is ordinary code, usually written by an AI coding agent from a short brief and reviewed by a person (see [How videos are made](#how-videos-are-made)). Because the result is code, every video is reproducible, editable and versionable: change a line, re-render.
 
@@ -11,6 +12,8 @@ The videos are not made by a text-to-video model. Each one is ordinary code, usu
 
 | | Video | Formats |
 |---|---|---|
+| <a href="videos/2026-11-22-navier-stokes/"><img src="videos/2026-11-22-navier-stokes/thumb.jpg" width="240" alt="Did an AI crack Navier-Stokes: the otter host shrugging beside a tangled chalkboard"></a> | **[Did an AI crack Navier-Stokes?](videos/2026-11-22-navier-stokes/)** (2026-11-22)<br>The otter host tries to explain the Navier–Stokes priority dispute, gets lost in the dates, and stops | wide, vertical |
+| <a href="videos/2026-11-22-did-ai-prove-it/"><img src="videos/2026-11-22-did-ai-prove-it/thumb.jpg" width="240" alt="Did an AI prove it: the otter host shrugging beside a tangled chalkboard"></a> | **[Did an AI prove it?](videos/2026-11-22-did-ai-prove-it/)** (2026-11-22)<br>The otter host tries to explain the week's dueling Riemann hypothesis proofs, and stops | wide, vertical |
 | <a href="videos/2026-11-22-battle-victory/"><img src="videos/2026-11-22-battle-victory/thumb.jpg" width="240" alt="Battle victory: a gunship over a burning enemy base at dusk"></a> | **[Battle victory](videos/2026-11-22-battle-victory/)** (2026-11-22)<br>A gunship-and-tanks assault on an enemy base, from base building to the final explosion | wide, vertical |
 | <a href="videos/2026-11-22-town-sweep/"><img src="videos/2026-11-22-town-sweep/thumb.jpg" width="240" alt="Town sweep: a top-down town map with the score panel"></a> | **[Town sweep](videos/2026-11-22-town-sweep/)** (2026-11-22)<br>A top-down arcade level, played by a small game simulation | square, wide, vertical |
 
@@ -49,12 +52,14 @@ npm run render -- --scale 0.5                    # half-resolution draft
 npm run render -- --blur 1                       # no motion blur (faster)
 npm run frame -- battle-victory 360,780 vertical # PNGs of single frames
 npm run audio -- battle-victory                  # soundtrack only
+npm run stills                                   # list still sets
+npm run still -- otter-host-sheets poses wide    # a still set's pages as PNGs (all pages and formats by default)
 npm run site                                     # build the video log -> out/site/
 npm run site:serve                               # preview it at http://localhost:4173/
 npm run typecheck
 ```
 
-Output goes to `renders/<video>/<format>.mp4`, frames to `renders/<video>/frames/`, soundtracks to `out/<video>/soundtrack.wav`, and the video log to `out/site/`. Rendered output is not committed.
+Output goes to `renders/<video>/<format>.mp4`, frames to `renders/<video>/frames/`, still images to `renders/<still>/<page>-<format>.png`, soundtracks to `out/<video>/soundtrack.wav`, and the video log to `out/site/`. Rendered output is not committed.
 
 ## How it works
 
@@ -77,6 +82,7 @@ Everything is deterministic: rendering the same frame twice gives the same pixel
 ```
 lib/                     the toolkit, shared by every video
   video.ts               the Video contract and common formats
+  still.ts               the Still contract: named pages of still images
   anim.ts path.ts        easing, interpolation, springs, smooth keyframe paths
   random.ts              seeded hash noise and PRNG
   tags.ts                the curated tags videos can carry
@@ -85,10 +91,15 @@ lib/                     the toolkit, shared by every video
   audio/instruments.ts   synthesized drums, bass, pad, brass
   audio/sfx.ts           sound effects used by several videos (explosion)
   text.tsx               font stack and shadowed text label
-  render/                CLI, worker pool, SVG cleanup and rasterizing
+  otter/                 the otter host (characters/otter-host): figure, outfits, expressions, poses, props, tee prints
+  explainer/             the host explaining at a chalkboard: script format, scene and soundtrack
+  render/                CLIs (videos and stills), worker pool, SVG cleanup and rasterizing
+characters/<name>/       design briefs for recurring characters, such as hosts
 site/                    the video log: a static website built from the videos
 videos/
   <date>-<slug>/         one video: video.tsx, its scenes, art, sound, README, preview.jpg
+stills/
+  <date>-<slug>/         one set of still images: still.tsx, its pages and art, README
 ```
 
 ## Video log

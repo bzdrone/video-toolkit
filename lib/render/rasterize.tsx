@@ -58,8 +58,12 @@ export function frameSvg(video: Video, frame: number, width: number, height: num
   return sanitize(renderToStaticMarkup(<Frame frame={frame} width={width} height={height} />));
 }
 
-export function rasterize(video: Video, frame: number, width: number, height: number) {
-  const svg = frameSvg(video, frame, width, height);
+/** Rasterizes a complete SVG document at its own size. */
+export function rasterizeSvg(svg: string) {
   return new Resvg(svg, {font: fontOptions, fitTo: {mode: 'original'}}).render();
+}
+
+export function rasterize(video: Video, frame: number, width: number, height: number) {
+  return rasterizeSvg(frameSvg(video, frame, width, height));
 }
 

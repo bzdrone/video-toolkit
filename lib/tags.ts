@@ -9,6 +9,7 @@ export const TAGS = {
   simulation: {label: 'Simulation', description: 'The action is played out by a small game simulation rather than animated by hand.'},
   scripted: {label: 'Scripted', description: 'The action is choreographed by hand, shot by shot.'},
   'synth-music': {label: 'Synth music', description: 'The score is synthesized in code.'},
+  explainer: {label: 'Explainer', description: 'The otter host explains (or tries to explain) a topic.'},
 } as const satisfies Record<string, {label: string; description: string}>;
 
 export type Tag = keyof typeof TAGS;

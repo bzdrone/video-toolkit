@@ -10,5 +10,5 @@
     "skipLibCheck": true,
     "types": ["node"]
   },
-  "include": ["lib", "videos", "site"]
+  "include": ["lib", "videos", "stills", "site"]
 }
