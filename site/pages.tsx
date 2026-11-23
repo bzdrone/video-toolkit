@@ -84,7 +84,7 @@ export const Layout: FC<LayoutProps> = ({root, title, description, share, search
         )}
         <main>{children}</main>
         <footer className="site-footer">
-          Made with code by {SITE.author}. Videos licensed{' '}
+          Videos licensed{' '}
           <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
           {SITE.repoUrl && (
             <>
