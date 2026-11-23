@@ -15,7 +15,17 @@ Made with an AI coding agent, as a second video to test sharing code through the
 
 > A top-down game with a camera that doesn't move. The player starts each level at the bottom. Enemies come in from the left, right and top. The level looks like a town with a grid of roads. You win by killing every enemy, and you score more by grabbing special items that spawn at random spots near the middle of town.
 
-There were no follow-up requests on the picture. Choices left to the agent: a tank as the player, buggies and tanks as enemies, five waves, the three item types, the roundabout and fountain at the centre, playing the level with a game simulation rather than animating it by hand, "Level 3" as the level shown, the 150 BPM chiptune-style score, and the three formats with their panel layouts.
+There were no follow-up requests on the picture. Later the person noted the inspiration: the Apple II game Crossfire.
+
+## Inspiration
+
+The brief is drawn from **Crossfire**, a multidirectional shooter written by Jay Sullivan for the Apple II and published by On-Line Systems (later Sierra On-Line) in 1981, with later ports to the Atari 8-bit, VIC-20, Commodore 64 and IBM PC and PCjr. Its key points match the brief: the player moves along streets in an evenly spaced grid of city blocks; enemies come out of openings along the left, right and top of the screen; bonus items appear from blocks near the middle of the playfield; and the player clears a level by destroying every enemy.
+
+Kept from Crossfire: the fixed top-down view of a street grid, enemies coming in from three sides, bonus items near the centre, and clearing a level by destroying every enemy.
+
+Left behind: the title, the spaceship and alien enemies, the four-way shooting along the streets, limited ammunition with refills, extra lives, the scoring values and the original's look and sound. Town sweep's tank, buggies, roundabout and fountain, waves, items, HUD and music are its own.
+
+Facts checked 2026-11-23 against [Wikipedia: Crossfire (1981 video game)](https://en.wikipedia.org/wiki/Crossfire_(1981_video_game)) (its gameplay section has no citations), [The Data Driven Gamer: Game 99, Crossfire](https://datadrivengamer.blogspot.com/2019/10/game-99-crossfire.html) and [Retro365: Crossfire, Jay Sullivan & Dick Sunderland](https://retro365.blog/2021/11/06/bits-from-my-personal-collection-crossfire-jay-sullivan-dick-sunderland/). The sources agree on the author, publisher, 1981 and the grid of streets; only Wikipedia names the three sides enemies come from (the others say the toughest come from the top, or that they attack from all sides). They disagree on which ports came out in 1981. Choices left to the agent: a tank as the player, buggies and tanks as enemies, five waves, the three item types, the roundabout and fountain at the centre, playing the level with a game simulation rather than animating it by hand, "Level 3" as the level shown, the 150 BPM chiptune-style score, and the three formats with their panel layouts.
 
 ## How it works
 

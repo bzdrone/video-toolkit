@@ -12,7 +12,7 @@ export default defineVideo({
   Frame: TownFrame,
   soundtrack,
   summary:
-    'A top-down arcade level in a gridded town. Five waves of enemies drive in from three sides; the player clears them all and grabs power-ups near the fountain. The level is played out by a small game simulation, not animated by hand.',
-  tags: ['game', 'top-down', 'simulation', 'synth-music'],
+    'A top-down arcade level in a gridded town, inspired by Crossfire (Jay Sullivan, On-Line Systems, 1981, Apple II). Five waves of enemies drive in from three sides; the player clears them all and grabs power-ups near the fountain. The level is played out by a small game simulation, not animated by hand.',
+  tags: ['game', 'top-down', 'simulation', 'inspiration', 'synth-music'],
   posterFrame: 330,
 });
