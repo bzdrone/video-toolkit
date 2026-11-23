@@ -16,6 +16,10 @@ Read README.md and CONTRIBUTING.md before changing the project. The README descr
 - The otter host's running bit is that every game needs more explosions. Keep it explicitly about games and on-screen, in-game explosions, in scripts, prints, captions and docs.
 - On Windows, a PNG open in a viewer or Explorer preview can't be overwritten (`UNKNOWN: unknown error, open ...`). Retry, or render elsewhere with `npm run still -- --out <dir>`. To prove a refactor of shared code changes nothing, render to a separate folder before and after and compare hashes.
 
+## Kinds of video with a guide
+
+- **Inspiration previs:** when the person wants a video about a game they love or are influenced by, follow `guides/inspiration-previs.md`. Name the inspiration clearly; abstract and rename everything else.
+
 ## Exploring characters and formats
 
 Recurring pieces (hosts, sets, episode formats) are designed before videos use them; see the README's "Exploring characters and formats".

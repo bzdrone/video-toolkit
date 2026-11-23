@@ -8,6 +8,8 @@ export const TAGS = {
   'top-down': {label: 'Top-down', description: 'Seen from directly above.'},
   simulation: {label: 'Simulation', description: 'The action is played out by a small game simulation rather than animated by hand.'},
   scripted: {label: 'Scripted', description: 'The action is choreographed by hand, shot by shot.'},
+  previs: {label: 'Previs', description: 'A pre-visualisation of how a game would look and play, made to show an idea.'},
+  inspiration: {label: 'Inspiration', description: 'An original game abstracted from a game we love, which the video names as its inspiration.'},
   'synth-music': {label: 'Synth music', description: 'The score is synthesized in code.'},
   explainer: {label: 'Explainer', description: 'The otter host explains (or tries to explain) a topic.'},
 } as const satisfies Record<string, {label: string; description: string}>;

@@ -13,6 +13,7 @@ The videos are not made by a text-to-video model. Each one is ordinary code, usu
 
 | | Video | Formats |
 |---|---|---|
+| <a href="videos/2026-11-23-command-seat/"><img src="videos/2026-11-23-command-seat/thumb.jpg" width="240" alt="Command Seat: teal vehicles fighting red ones across a lunar ridge, with the HUD and radar"></a> | **[Command Seat](videos/2026-11-23-command-seat/)** (2026-11-23)<br>A previs for a drive-and-command game style inspired by <i>Battlezone</i> (1998): a Cold War on the Moon, drawn like a space-race poster | wide |
 | <a href="videos/2026-11-22-navier-stokes/"><img src="videos/2026-11-22-navier-stokes/thumb.jpg" width="240" alt="Did an AI crack Navier-Stokes: the otter host shrugging beside a tangled chalkboard"></a> | **[Did an AI crack Navier-Stokes?](videos/2026-11-22-navier-stokes/)** (2026-11-22)<br>The otter host tries to explain the Navier–Stokes priority dispute, gets lost in the dates, and stops | wide, vertical |
 | <a href="videos/2026-11-22-battle-victory/"><img src="videos/2026-11-22-battle-victory/thumb.jpg" width="240" alt="Battle victory: a gunship over a burning enemy base at dusk"></a> | **[Battle victory](videos/2026-11-22-battle-victory/)** (2026-11-22)<br>A gunship-and-tanks assault on an enemy base, from base building to the final explosion | wide, vertical |
 | <a href="videos/2026-11-22-town-sweep/"><img src="videos/2026-11-22-town-sweep/thumb.jpg" width="240" alt="Town sweep: a top-down town map with the score panel"></a> | **[Town sweep](videos/2026-11-22-town-sweep/)** (2026-11-22)<br>A top-down arcade level, played by a small game simulation | square, wide, vertical |
@@ -130,6 +131,10 @@ The expected workflow is a person directing an AI coding agent (such as Claude C
 3. **Check.** The agent renders sample frames in every format, looks at them, fixes what's wrong, then renders the full video and checks frames taken from the finished files.
 4. **Review.** You watch and listen to the result and ask for changes: "extend the opening", "the models look too basic", "make the enemies fight back". The agent repeats steps 2–3.
 5. **Commit.** When you're happy, commit the code. The rendered videos stay out of Git; anyone can re-render them.
+
+Some kinds of video have a guide in `guides/` with the extra steps and house style they need:
+
+- [Inspiration previs](guides/inspiration-previs.md): an original game abstracted from a game we love (named as the inspiration), shown as a 2D gameplay previs.
 
 Writing a video by hand works the same way without the agent; the toolkit doesn't depend on one. For the details of adding a video and changing the toolkit, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
