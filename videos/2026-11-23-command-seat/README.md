@@ -1,6 +1,6 @@
 # Command Seat
 
-Status: **first cut**, waiting for review (pacing and sound not yet checked by a person).
+Status: **reviewed**. Watched and listened to with sound, and approved as is.
 
 An inspiration previs: an original game abstracted from one we love, shown in 2D. The first of its kind; the approach is written up in [the inspiration previs guide](../../guides/inspiration-previs.md).
 
