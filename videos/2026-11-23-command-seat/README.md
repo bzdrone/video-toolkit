@@ -11,6 +11,8 @@ An inspiration previs: an original game abstracted from one we love, shown in 2D
 - **Kept:** driving and commanding at once, with point-and-select orders given from the vehicle; a Cold War fought in space, inside our solar system.
 - **Left behind and renamed:** the 3D first-person view, the factions, units, resource, missions, art, music and interface. In their place: a top-down 2D game, two unnamed blocs (teal and red, with their own emblems), ore as the resource, and a 1960s space-race poster style. The video shows nothing from the original.
 
+Facts checked 2026-11-23 against [Wikipedia: Battlezone (1998 video game)](https://en.wikipedia.org/wiki/Battlezone_(1998_video_game)): a first-person shooter and real-time strategy game developed and published by Activision for Windows in 1998, in which units are built and directed by selecting them on screen with the mouse or with number keys, set in an alternative 1970s where the Space Race covers a US–Soviet war across the Solar System. Wikipedia gives the North American release as March 11, 1998; other sites give different dates in early 1998.
+
 ## Brief
 
 Worked out in conversation, from a starting idea of a short video about *Battlezone*, a late-90s game the person is influenced by: an RTS/FPS hybrid where "you directly control your vehicle but you can also select and direct other vehicles". The person asked for the game to be abstracted rather than recreated: "The idea is not that I want to dig into the specifics of this game. I want to abstract the game. Then the video shows a few key moments in the game." The brief as agreed:
