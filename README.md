@@ -116,7 +116,7 @@ stills/
 
 Render the videos first; the build copies the renders and pulls a poster image for each format at the video's `posterFrame`. Each video's summary (Markdown), tags and poster frame live in its `video.tsx`; tags must come from the curated list in `lib/tags.ts`.
 
-Links between pages are relative and point at `index.html` files directly, so the site works from any folder of a static host. Pass the site's public address with `npm run site -- --base-url https://example.com/videos/` so the feed and share previews use absolute links.
+Links between pages are relative and point at `index.html` files directly, so the site works from any folder of a static host. To build for publishing, pass the hosting target: `npm run site -- --target development` takes the site's public address from `local/hosting/development.json`, which the hosting tools write (see [publishing the video log](site/PUBLISHING.md)). `--base-url https://example.com/videos/` sets the address directly instead. Either way, the feed and share previews use absolute links.
 
 This project owns the site content, media and deployable artifact (`out/site/`). Hosting supplies infrastructure and deployment settings, not content. `npm run site:publish -- ...` previews the artifact by default; uploads require explicit approval and `--upload`. See [publishing the video log](site/PUBLISHING.md) for build review, target settings, verification and removal limitations. Production publishing requires CI/CD.
 

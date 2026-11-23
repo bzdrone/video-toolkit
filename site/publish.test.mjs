@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {mkdirSync, mkdtempSync, writeFileSync, rmSync} from 'node:fs';
-import {inventory, options, main} from './publish.mjs';
+import {inventory, options, main, readTarget} from './publish.mjs';
 
 const args = ['--bucket', 'example-build-bucket', '--profile', 'example', '--region', 'us-east-2', '--expected-account', '123456789012', '--base-url', 'https://example.com/'];
 
@@ -56,4 +56,27 @@ test('inventory orders assets before pages and rejects unexpected files', () => 
     writeFileSync(`${root}/secret.tfvars`, 'synthetic');
     assert.throws(() => inventory(root), /Unexpected/);
   } finally { rmSync(root, {recursive: true, force: true}); }
+});
+
+test('target files supply settings, flags override them, bad files are rejected', () => {
+  mkdirSync('out', {recursive: true});
+  const dir = mkdtempSync('out/publish-test-');
+  try {
+    const settings = {bucket: 'example-build-bucket', prefix: '', profile: 'example', region: 'us-east-2', 'expected-account': '123456789012', 'base-url': 'https://example.com/'};
+    writeFileSync(`${dir}/development.json`, JSON.stringify(settings));
+    const o = options(['--target', 'development'], dir);
+    assert.equal(o.bucket, 'example-build-bucket');
+    assert.equal(o['base-url'], 'https://example.com/');
+    assert.equal(o.upload, undefined);
+    assert.equal(options(['--target', 'development', '--region', 'eu-west-1'], dir).region, 'eu-west-1');
+    assert.throws(() => options(['--target', 'production'], dir), /No hosting target file/);
+    assert.throws(() => options(['--target', '../development'], dir), /Invalid target name/);
+    assert.throws(() => options(['--target', 'development', '--target', 'development'], dir), /Duplicate/);
+    writeFileSync(`${dir}/extra.json`, JSON.stringify({...settings, password: 'x'}));
+    assert.throws(() => readTarget('extra', dir), /Unknown setting/);
+    writeFileSync(`${dir}/broken.json`, '{');
+    assert.throws(() => readTarget('broken', dir), /not valid JSON/);
+    writeFileSync(`${dir}/plain.json`, JSON.stringify({...settings, 'base-url': 'http://localhost/'}));
+    assert.throws(() => options(['--target', 'plain'], dir), /HTTPS/);
+  } finally { rmSync(dir, {recursive: true, force: true}); }
 });

@@ -4,14 +4,19 @@
 //
 // Usage:
 //   npm run site                                   build into out/site/
+//   npm run site -- --target development           build for a hosting target: the public base URL
+//                                                  comes from local/hosting/<target>.json
 //   npm run site -- --base-url https://example.com/videos/
 //                                                  absolute URL for the feed and share previews
+//
+// Without either, the build is a local preview with localhost links in the
+// feed and share previews.
 //
 // Videos must be rendered first (npm run render). A video with missing renders
 // is still listed, with its thumbnail and a note instead of a player.
 
 import {spawnSync} from 'node:child_process';
-import {copyFileSync, cpSync, existsSync, mkdirSync, readdirSync, rmSync, statSync, writeFileSync} from 'node:fs';
+import {copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync} from 'node:fs';
 import {dirname, join} from 'node:path';
 import {renderToStaticMarkup} from 'react-dom/server';
 import type {ReactElement} from 'react';
@@ -32,8 +37,19 @@ const flag = (name: string) => {
   const i = args.indexOf(name);
   return i >= 0 ? args[i + 1] : undefined;
 };
-const baseUrl = flag('--base-url');
+const target = flag('--target');
+const baseUrl = flag('--base-url') ?? (target ? targetBaseUrl(target) : undefined);
 if (baseUrl) SITE.baseUrl = baseUrl.endsWith('/') ? baseUrl : `${baseUrl}/`;
+
+/** The public base URL from a hosting target file (see site/PUBLISHING.md). */
+function targetBaseUrl(name: string): string {
+  if (!/^[a-z0-9][a-z0-9-]*$/.test(name)) throw new Error(`Invalid target name: ${name}`);
+  const path = join('local/hosting', `${name}.json`);
+  if (!existsSync(path)) throw new Error(`No hosting target file: ${path} (the hosting tools write it; see site/PUBLISHING.md)`);
+  const url = (JSON.parse(readFileSync(path, 'utf8')) as Record<string, unknown>)['base-url'];
+  if (typeof url !== 'string' || !url.startsWith('https://')) throw new Error(`${path} has no HTTPS base-url`);
+  return url;
+}
 
 const html = (el: ReactElement) => `<!doctype html>\n${renderToStaticMarkup(el)}\n`;
 
