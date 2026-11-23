@@ -104,7 +104,7 @@ stills/
 
 ## Video log
 
-`npm run site` builds a small static website from the videos: no server code, just files that any static host can serve.
+`npm run site` builds a small static website from the videos: no server code, just files that any static host can serve. A video marked `doNotPublish` is left out (see [CONTRIBUTING.md](CONTRIBUTING.md#when-a-video-doesnt-work-out)).
 
 - **Home page:** every video, newest first, with its thumbnail, date, length, short summary and tags, and a search box that filters as you type (titles, summaries and tags).
 - **A page per video:** a player that loads nothing until you press play, a switch between the formats (vertical by default on phones), and download links.

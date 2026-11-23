@@ -98,9 +98,16 @@ async function main() {
   for (const item of readdirSync(OUT)) if (item !== 'media') rmSync(join(OUT, item), {recursive: true, force: true});
   const warnings: string[] = [];
   const entries: Entry[] = [];
+  const skipped: string[] = [];
 
   for (const name of listVideos().reverse()) {
     const {video} = await loadVideo(name);
+    if (video.doNotPublish) {
+      // Not published: leave it out, and remove media left over from an earlier build.
+      rmSync(join(OUT, 'media', name), {recursive: true, force: true});
+      skipped.push(`${name}: ${video.doNotPublish}`);
+      continue;
+    }
     const slug = videoSlug(name);
     const folder = join(VIDEOS_DIR, name);
     const media = `media/${name}`;
@@ -150,6 +157,7 @@ async function main() {
   cpSync('site/static', OUT, {recursive: true});
 
   console.log(`video log: ${entries.length} videos, ${used.length} tags -> ${OUT}/ (base URL ${SITE.baseUrl})`);
+  for (const s of skipped) console.log(`  not published: ${s}`);
   for (const w of warnings) console.warn(`  warning: ${w}`);
 }
 

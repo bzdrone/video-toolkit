@@ -124,7 +124,10 @@ async function renderVideo(v: Loaded, format: string, scale: number, samples: nu
 async function main() {
   const args = process.argv.slice(2);
   if (args.includes('--list')) {
-    for (const name of listVideos()) console.log(`${name}  (${(await loadVideo(name)).video.title})`);
+    for (const name of listVideos()) {
+      const {video} = await loadVideo(name);
+      console.log(`${name}  (${video.title})${video.doNotPublish ? `  [not published: ${video.doNotPublish}]` : ''}`);
+    }
     return;
   }
 

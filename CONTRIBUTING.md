@@ -28,6 +28,15 @@ The steps, whether an agent or a person does them:
 3. Render, check the output, then add a `README.md` (the brief, what it shows, its files, the shared code it uses or adds, assets and licenses), a `preview.jpg` contact sheet and a 480x270 `thumb.jpg`, and add a row with the thumbnail to the videos table in the [README](README.md).
 4. Run `npm run site` and check the video's entry and page in the preview (`npm run site:serve`).
 
+## When a video doesn't work out
+
+Keep it, but mark it so it isn't published: add `doNotPublish: '<why, in a sentence>'` to its `defineVideo({...})`. The code stays in the repository and still renders, so the attempt and what went wrong remain visible, but:
+
+- `npm run site` leaves it out of the video log (home page, tag pages and feed) and removes any media an earlier build published for it.
+- `npm run videos` lists it with "not published" and the reason.
+
+Also add a **Status** line near the top of its README saying it isn't published and why, and remove its row from the videos table in the [README](README.md). To publish it after all, delete the field and add the row back.
+
 ## Tags
 
 Tags are a curated list in `lib/tags.ts`, so they stay consistent and every tag page has a description. Prefer an existing tag. Add a new one only when it describes something a viewer would browse by (a kind of video, a viewpoint, a technique), and give it a label and a one-line description. Formats are not tags; the site lists them on each video's page.

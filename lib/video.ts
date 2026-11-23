@@ -35,6 +35,12 @@ export type Video = {
   tags: Tag[];
   /** Frame used for the poster image shown before the video plays. */
   posterFrame: number;
+  /**
+   * Set when the video didn't work out and shouldn't be published: why, in a
+   * sentence. The video stays in the repository and still renders, but the
+   * video log leaves it out (and removes any media it published before).
+   */
+  doNotPublish?: string;
 };
 
 /** Common output sizes. */

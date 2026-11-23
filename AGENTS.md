@@ -10,6 +10,7 @@ Read README.md and CONTRIBUTING.md before changing the project. The README descr
 - Ask before adding dependencies, installing toolchains (Node packages, Python libraries, Blender, ffmpeg), or using paid or keyed services such as text-to-speech APIs.
 - Do not use unlicensed external assets (footage, music, fonts, images). Record the source and license of any asset added.
 - Do not claim a video works without rendering it and checking the output.
+- When the person says a video didn't work and shouldn't be published, don't delete it: set `doNotPublish` with their reason in its `video.tsx`, add a Status line to its README, and take its row out of the README's videos table (see CONTRIBUTING.md).
 - Keep docs describing the project as it is. History belongs in Git.
 
 ## Checklist for a new video
