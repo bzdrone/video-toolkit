@@ -117,6 +117,8 @@ Render the videos first; the build copies the renders and pulls a poster image f
 
 Links between pages are relative and point at `index.html` files directly, so the site works from any folder of a static host. Pass the site's public address with `npm run site -- --base-url https://example.com/videos/` so the feed and share previews use absolute links.
 
+This project owns the site content, media and deployable artifact (`out/site/`). Hosting supplies infrastructure and deployment settings, not content. `npm run site:publish -- ...` previews the artifact by default; uploads require explicit approval and `--upload`. See [publishing the video log](site/PUBLISHING.md) for build review, target settings, verification and removal limitations. Production publishing requires CI/CD.
+
 The look is a plain blog style in `site/static/theme.css`. Colours and fonts are variables at the top of that file (with a dark mode), so re-skinning the site means changing them; site-wide settings such as the title are in `site/config.ts`.
 
 ## How videos are made

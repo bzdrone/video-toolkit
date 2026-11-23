@@ -13,6 +13,8 @@
     "render": "tsx lib/render/cli.tsx",
     "site": "tsx site/build.tsx",
     "site:serve": "tsx site/serve.ts",
+    "site:publish": "node site/publish.mjs",
+    "site:publish:test": "node --test site/publish.test.mjs",
     "still": "tsx lib/render/still-cli.tsx",
     "stills": "tsx lib/render/still-cli.tsx --list",
     "typecheck": "tsc --noEmit",
