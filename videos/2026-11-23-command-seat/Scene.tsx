@@ -4,9 +4,9 @@
 import type {FC, ReactNode} from 'react';
 import {hash, noise} from '../../lib/random';
 import type {FrameProps} from '../../lib/video';
-import {Beacon, Blast, DustPuff, LandingBurn, OrderMarker, SelectBrackets, Shell, TouchdownDust} from './art/Effects';
-import {C, Halftones} from './art/palette';
-import {EndPoster, TitlePoster, Wipe} from './art/Posters';
+import {Beacon, Blast, DustPuff, LandingBurn, OrderMarker, Shell, TouchdownDust} from './art/Effects';
+import {C, Halftones} from '../../lib/command-seat/palette';
+import {EndPoster, TitlePoster, Wipe} from '../../lib/command-seat/Posters';
 import {Terrain, type View} from './art/Terrain';
 import {
   Base,
@@ -23,7 +23,7 @@ import {
   TankShadow,
   Wreck,
 } from './art/Units';
-import {Hud} from './Hud';
+import {Hud, SelectBrackets} from '../../lib/command-seat/Hud';
 import {
   BASE,
   BEACON,
@@ -44,7 +44,7 @@ import {
   unit,
   type UnitKind,
   type Vec,
-} from './timeline';
+} from '../../lib/command-seat/timeline';
 
 const deg = (rad: number) => ((rad * 180) / Math.PI).toFixed(2);
 

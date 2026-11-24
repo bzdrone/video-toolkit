@@ -16,7 +16,7 @@ import {
   ore,
   unit,
   type Vec,
-} from './timeline';
+} from '../../lib/command-seat/timeline';
 
 const W = 1920;
 const H = 1080;

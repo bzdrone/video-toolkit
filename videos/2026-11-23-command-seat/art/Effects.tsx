@@ -5,7 +5,7 @@
 import type {FC} from 'react';
 import {ease, interpolate} from '../../../lib/anim';
 import {hash} from '../../../lib/random';
-import {C} from './palette';
+import {C} from '../../../lib/command-seat/palette';
 
 const star = (n: number, r0: number, r1: number, seed: number) =>
   Array.from({length: n * 2}, (_, k) => {
@@ -116,29 +116,6 @@ export const TouchdownDust: FC<{age: number}> = ({age}) => {
         return <circle key={k} cx={Math.cos(a) * d} cy={Math.sin(a) * d} r={26 + 40 * u} fill={C.creamLight} fillOpacity={0.85 * o} />;
       })}
       <circle r={100 + 300 * u} fill="none" stroke={C.creamLight} strokeWidth={14 * o + 1} strokeOpacity={o} />
-    </g>
-  );
-};
-
-/** Amber corner brackets around a selected unit. `t` is frames since selection. */
-export const SelectBrackets: FC<{t: number; r: number}> = ({t, r}) => {
-  const pop = interpolate(t, [0, 8], [1.6, 1], ease.outCubic);
-  const s = r * pop * (1 + 0.04 * Math.sin(t * 0.4));
-  const l = s * 0.45;
-  const corner = (sx: number, sy: number) => `M ${sx * s},${sy * (s - l)} L ${sx * s},${sy * s} L ${sx * (s - l)},${sy * s}`;
-  return (
-    <g fill="none" strokeLinecap="round" strokeLinejoin="round">
-      {[
-        [-1, -1],
-        [1, -1],
-        [1, 1],
-        [-1, 1],
-      ].map(([sx, sy]) => (
-        <g key={`${sx}${sy}`}>
-          <path d={corner(sx, sy)} stroke={C.ink} strokeWidth={14} />
-          <path d={corner(sx, sy)} stroke={C.amber} strokeWidth={7} />
-        </g>
-      ))}
     </g>
   );
 };

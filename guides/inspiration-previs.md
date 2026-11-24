@@ -62,12 +62,14 @@ A brief for this kind of video has these parts. [Command Seat's README](../video
 
 ## 3D versions
 
-A previs video can get a 3D companion that replays the same game: models built in Blender, the scene rendered in Godot, the HUD and soundtrack from the 2D video. [Town sweep 3D](../videos/2026-11-23-town-sweep-3d/) is the first and shows the pipeline.
+A previs video can get a 3D companion that replays the same game: models built in Blender, the scene rendered in Godot, the HUD and soundtrack from the 2D video. [Town sweep 3D](../videos/2026-11-23-town-sweep-3d/) was the first and shows the pipeline; [Command Seat 3D](../videos/2026-11-24-command-seat-3d/) adds a chase camera and a toon look that keeps the 2D art style.
 
 - **Same game, same timing.** Promote the 2D video's simulation or timeline, HUD and soundtrack to `lib/<game>/` so both videos read them, and check the 2D video renders byte for byte the same afterwards.
 - **Export, then build.** A script writes the level and every tick as JSON. Blender builds the models from Python, headless. Godot loads them at runtime and sets each frame from the ticks.
 - **Every frame a pure function of the frame number:** effects computed from their age with seeded randomness, no particles or physics, so any frame can be rendered alone and matches a full run.
-- **Keep the 2D video's camera idea** (a fixed camera stays fixed), the palette, and the HUD. The HUD is drawn by the toolkit over Godot's frames.
+- **Keep the 2D video's camera idea** (a fixed camera stays fixed), the palette, and the HUD, unless the person asks for a different view (Command Seat 3D uses a chase camera). The HUD is drawn by the toolkit over Godot's frames.
+- **Compute what moves in TypeScript and let Godot play it back:** poses, the camera and the events go into the exported JSON. When the camera moves, project world-anchored HUD pieces (reticle, brackets, menus) with the same maths as Godot's camera, at the same whole frame.
+- **Save each model as its own file** (`.glb` and `.blend`), even parts Godot assembles into one thing, such as a base.
 - **Draw small things larger than life** (items, vehicles), as in 2D.
 
 ## Lessons so far
@@ -86,6 +88,15 @@ From Town sweep 3D:
 - Unshaded spheres draw as flat discs. Fire and smoke puffs need a core-to-rim shader with a soft edge.
 - An effect that keys off an end frame (such as an item's "about to expire" blink) also fires when the end comes early (the item is collected). Check what the end frame means.
 - Render a few frames alone and compare them with the same frames from a full run, to prove the frame loop saves the frame it just set.
+
+From Command Seat 3D:
+
+- A chase camera can't see everything a 2D overview did. Check that whatever the player points at is on screen (a `summary.ts` that projects through the camera) before building, and adjust the aim or camera where it isn't: here the player looks at the factory during the build.
+- A camera that follows the aim through a straight-line glide flips when the target is behind. Turn the aim through angles instead, and give the camera a spring with a few frames' lead so it arrives with the reticle.
+- The 3D camera sees further than the 2D frame. Units that waited off screen in 2D need hiding until they move.
+- Effects sized for a top-down view balloon near a low camera (dust, touchdown puffs). Shrink them, and check frames where they pass close to the lens.
+- Something planted straight ahead of the player is hidden by the player's own vehicle from a chase camera. Swing the camera round for the closing shot.
+- In a toon shader, mesh outlines from the depth buffer need the Laplacian of 1/z (flat at any angle) rather than of depth, or the ground fills with lines. Fade outlines with distance, or small far objects turn into specks.
 
 ## Still open
 

@@ -3,9 +3,9 @@
 // and the two captions.
 
 import type {FC, ReactNode} from 'react';
-import {ease, interpolate} from '../../lib/anim';
-import {FONT, FONT_WEIGHT} from '../../lib/text';
-import {C} from './art/palette';
+import {ease, interpolate} from '../anim';
+import {FONT, FONT_WEIGHT} from '../text';
+import {C} from './palette';
 import {
   BASE,
   COMMANDS,
@@ -70,10 +70,38 @@ export const Reticle: FC<{p: Vec; frame: number; locked: boolean}> = ({p, frame,
   );
 };
 
+/* ------------------------------------------------------------ Brackets */
+
+/** Amber corner brackets around a selected unit. `t` is frames since selection. */
+export const SelectBrackets: FC<{t: number; r: number}> = ({t, r}) => {
+  const pop = interpolate(t, [0, 8], [1.6, 1], ease.outCubic);
+  const s = r * pop * (1 + 0.04 * Math.sin(t * 0.4));
+  const l = s * 0.45;
+  const corner = (sx: number, sy: number) => `M ${sx * s},${sy * (s - l)} L ${sx * s},${sy * s} L ${sx * (s - l)},${sy * s}`;
+  return (
+    <g fill="none" strokeLinecap="round" strokeLinejoin="round">
+      {[
+        [-1, -1],
+        [1, -1],
+        [1, 1],
+        [-1, 1],
+      ].map(([sx, sy]) => (
+        <g key={`${sx}${sy}`}>
+          <path d={corner(sx, sy)} stroke={C.ink} strokeWidth={14} />
+          <path d={corner(sx, sy)} stroke={C.amber} strokeWidth={7} />
+        </g>
+      ))}
+    </g>
+  );
+};
+
 /* ---------------------------------------------------------------- Menu */
 
+/** Screen pixels per world unit at a point in the world (the camera's zoom in 2D, smaller with distance in 3D). */
+export type ScaleAt = (p: Vec) => number;
+
 /** The order menu next to the selected unit. */
-export const OrderMenus: FC<{frame: number; toScreen: ToScreen; zoom: number}> = ({frame, toScreen, zoom}) => (
+export const OrderMenus: FC<{frame: number; toScreen: ToScreen; scaleAt: ScaleAt}> = ({frame, toScreen, scaleAt}) => (
   <>
     {COMMANDS.map((c, ci) => {
       const t = frame - c.menu;
@@ -82,7 +110,7 @@ export const OrderMenus: FC<{frame: number; toScreen: ToScreen; zoom: number}> =
       const pop = Math.max(0.05, close > 0 ? 1 - close / 8 : ease.outCubic(Math.min(1, t / 7)));
       const u = unit(c.unit, frame);
       const s = toScreen(u);
-      const x = s.x + 120 * zoom + 30;
+      const x = s.x + 120 * scaleAt(u) + 30;
       const y = s.y - 92;
       const rowH = 44;
       const w = 210;
@@ -318,11 +346,19 @@ const Caption: FC<{frame: number; span: readonly [number, number]; text: string}
 
 /* ---------------------------------------------------------------- HUD */
 
-export const Hud: FC<{frame: number; cam: Camera; toScreen: ToScreen; aimScreen: Vec; locked: boolean}> = ({frame, cam, toScreen, aimScreen, locked}) => {
+/** The whole HUD. `scaleAt` overrides the camera's zoom for placing order menus (for a 3D camera). */
+export const Hud: FC<{frame: number; cam: Camera; toScreen: ToScreen; aimScreen: Vec; locked: boolean; scaleAt?: ScaleAt}> = ({
+  frame,
+  cam,
+  toScreen,
+  aimScreen,
+  locked,
+  scaleAt = () => cam.zoom,
+}) => {
   const on = frame >= T.hudOn;
   return (
     <g>
-      <OrderMenus frame={frame} toScreen={toScreen} zoom={cam.zoom} />
+      <OrderMenus frame={frame} toScreen={toScreen} scaleAt={scaleAt} />
       {on && <Reticle p={aimScreen} frame={frame} locked={locked} />}
       {on && <Gauges frame={frame} />}
       {on && <Economy frame={frame} />}

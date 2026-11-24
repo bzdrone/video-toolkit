@@ -17,9 +17,9 @@ import {
   svf,
   whiteNoise,
   type Buf,
-} from '../../lib/audio/dsp';
-import {bass, brass, crash, hat, kick, midiHz, pad, riser, snare, tom} from '../../lib/audio/instruments';
-import {explosion} from '../../lib/audio/sfx';
+} from '../audio/dsp';
+import {bass, brass, crash, hat, kick, midiHz, pad, riser, snare, tom} from '../audio/instruments';
+import {explosion} from '../audio/sfx';
 import {BLASTS, BAR, COMMANDS, DURATION_FRAMES, FPS, FRAMES_PER_BEAT, ORE_TICKS, SHOTS, T, unit} from './timeline';
 
 const sec = (frame: number) => frame / FPS;

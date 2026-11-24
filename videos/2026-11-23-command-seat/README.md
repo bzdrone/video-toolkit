@@ -67,7 +67,7 @@ Points settled along the way: 2D, "at least at first"; selection is point and se
 
 ## How it works
 
-This is a previs, so the action is choreographed by hand, not simulated. `timeline.ts` holds the whole script:
+This is a previs, so the action is choreographed by hand, not simulated. `lib/command-seat/timeline.ts` holds the whole script (it's shared with [Command Seat 3D](../2026-11-24-command-seat-3d/)):
 
 - **Paths.** Each unit has waypoints on frames. They're joined by smooth curves that come to rest at `stop` waypoints. Headings follow the direction of travel and hold when a unit stops.
 - **Commands.** Each order is a list of frames (select, menu, choose, destination, arrival). The HUD, the selection brackets, the order line and marker, and the radio sounds are all drawn from it.
@@ -82,15 +82,21 @@ This is a previs, so the action is choreographed by hand, not simulated. `timeli
 | File | Role |
 |---|---|
 | `video.tsx` | Entry point |
-| `timeline.ts` | The script: moments, unit paths, commands, reticle, shots and blasts, ore, camera |
 | `summary.ts` | Prints the script with checks (see above) |
 | `Scene.tsx` | Composes a frame: posters, the world under the camera, units with cast shadows, dust, tracks, effects, wipes |
-| `Hud.tsx` | Reticle, order menus, armour and ammo, ore counter and build queue, radar with fog of war, captions |
-| `art/palette.tsx` | The poster palette and halftone dot patterns |
-| `art/Terrain.tsx` | The lunar plain: seeded craters and rocks, the ore crater, the ridge |
+| `art/Terrain.tsx` | The lunar plain from above: craters, rocks, the ore crater, the ridge |
 | `art/Units.tsx` | The player's vehicle, scout, tank, harvester, enemy vehicles, wrecks, the base and the landing pad |
-| `art/Effects.tsx` | In-game explosions, shells, dust, the landing burn, selection brackets, order markers, the beacon |
-| `art/Posters.tsx` | Title and end posters, and the striped wipe |
+| `art/Effects.tsx` | In-game explosions, shells, dust, the landing burn, order markers, the beacon |
+
+In `lib/command-seat/`, shared with Command Seat 3D:
+
+| File | Role |
+|---|---|
+| `timeline.ts` | The script: moments, unit paths, commands, reticle, shots and blasts, ore, camera |
+| `terrain.ts` | The lunar plain's layout: seeded craters and rocks, the clear areas, the darker patches, the ore crystals |
+| `Hud.tsx` | Reticle, selection brackets, order menus, armour and ammo, ore counter and build queue, radar with fog of war, captions |
+| `palette.tsx` | The poster palette and halftone dot patterns |
+| `Posters.tsx` | Title and end posters, and the striped wipe |
 | `audio.ts` | The score, the effects and the mix |
 
 ## Shared code
@@ -99,7 +105,9 @@ Uses `lib/` for the renderer, animation helpers (`interpolate`, `ease`, `spring`
 
 It added two tags to `lib/tags.ts`, `inspiration` and `previs`. That changes no other video.
 
-Candidates for `lib/` if another video needs them: the waypoint track with stops (`track()` in `timeline.ts`), the poster palette and halftone patterns, and the poster headline and wipe.
+Its script, soundtrack, HUD, palette, posters and terrain layout moved to `lib/command-seat/` when [Command Seat 3D](../2026-11-24-command-seat-3d/) needed them. Key frames and the soundtrack were hashed before and after the move, and match.
+
+Candidates for `lib/` if another video needs them: the waypoint track with stops (`track()` in `lib/command-seat/timeline.ts`), the poster palette and halftone patterns, and the poster headline and wipe.
 
 ## Assets and licenses
 

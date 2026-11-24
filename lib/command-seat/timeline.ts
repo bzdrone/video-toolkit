@@ -3,7 +3,7 @@
 // previs, so the action is choreographed rather than simulated) and sampled as
 // a pure function of the frame.
 
-import {ease} from '../../lib/anim';
+import {ease} from '../anim';
 
 export const FPS = 30;
 export const BPM = 120;
@@ -306,12 +306,12 @@ export const COMMANDS: Command[] = [
 
 /* ---------------------------------------------------------------- Aim */
 
-type AimKey = {f: number; at: 'ahead' | string | Vec};
+export type AimKey = {f: number; at: 'ahead' | string | Vec};
 
 // Where the player's reticle sits. Between keys it glides over `AIM_GLIDE`
 // frames and arrives at each key's frame.
-const AIM_GLIDE = 14;
-const AIM: AimKey[] = [
+export const AIM_GLIDE = 14;
+export const AIM: AimKey[] = [
   {f: 0, at: 'ahead'},
   ...COMMANDS.flatMap((c) => [
     {f: c.select - AIM_GLIDE, at: 'ahead'},
@@ -329,7 +329,7 @@ const AIM: AimKey[] = [
   {f: 1362, at: 'ahead'},
 ].sort((a, b) => a.f - b.f);
 
-function resolveAim(at: AimKey['at'], frame: number): Vec {
+export function resolveAim(at: AimKey['at'], frame: number): Vec {
   if (typeof at === 'object') return at;
   if (at === 'ahead') {
     const p = unit('player', frame);

@@ -1,7 +1,7 @@
 import {FORMATS, defineVideo} from '../../lib/video';
-import {soundtrack} from './audio';
+import {soundtrack} from '../../lib/command-seat/audio';
 import {CommandSeatFrame} from './Scene';
-import {DURATION_FRAMES, FPS} from './timeline';
+import {DURATION_FRAMES, FPS} from '../../lib/command-seat/timeline';
 
 export default defineVideo({
   title: 'Command Seat',

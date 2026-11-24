@@ -2,10 +2,10 @@
 // striped wipe between scenes. Drawn for the wide format.
 
 import type {FC, ReactNode} from 'react';
-import {ease, interpolate, spring} from '../../../lib/anim';
-import {hash} from '../../../lib/random';
-import {FONT, FONT_WEIGHT} from '../../../lib/text';
-import {T} from '../timeline';
+import {ease, interpolate, spring} from '../anim';
+import {hash} from '../random';
+import {FONT, FONT_WEIGHT} from '../text';
+import {T} from './timeline';
 import {C} from './palette';
 
 type PosterProps = {frame: number; width: number; height: number};

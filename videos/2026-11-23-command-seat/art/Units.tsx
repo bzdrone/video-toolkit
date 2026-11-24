@@ -4,7 +4,7 @@
 // teal, the rival bloc red.
 
 import type {FC} from 'react';
-import {C, LINE} from './palette';
+import {C, LINE} from '../../../lib/command-seat/palette';
 
 const deg = (rad: number) => ((rad * 180) / Math.PI).toFixed(2);
 
