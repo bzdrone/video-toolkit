@@ -31,16 +31,25 @@ document.addEventListener('DOMContentLoaded', () => {
   const video = document.querySelector('.player video');
   const buttons = [...document.querySelectorAll('.formats button')];
   if (video && buttons.length) {
+    let pending = null;
     const choose = (button, keepTime) => {
-      const time = keepTime ? video.currentTime : 0;
-      const playing = !video.paused;
+      const time = keepTime ? (pending ? pending.time : video.currentTime) : 0;
+      const playing = keepTime && (pending ? pending.playing : !video.paused);
+      if (pending) video.removeEventListener('loadedmetadata', pending.restore);
+      const restore = () => {
+        pending = null;
+        if (time > 0) video.currentTime = Number.isFinite(video.duration) ? Math.min(time, video.duration) : time;
+        // Browser autoplay policy or a subsequent source change can reject play().
+        if (playing) video.play().catch(() => {});
+      };
+      pending = {time, playing, restore};
+      video.addEventListener('loadedmetadata', restore, {once: true});
       video.poster = button.dataset.poster;
       video.width = Number(button.dataset.width);
       video.height = Number(button.dataset.height);
+      video.dataset.format = button.textContent.trim();
       video.querySelector('source').src = button.dataset.src;
       video.load();
-      if (time > 0) video.currentTime = time;
-      if (playing) video.play();
       for (const b of buttons) b.setAttribute('aria-pressed', String(b === button));
     };
     for (const b of buttons) b.addEventListener('click', () => choose(b, true));

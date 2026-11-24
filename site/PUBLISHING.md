@@ -1,12 +1,12 @@
 # Publishing the video log
 
-This project owns the website source, publication choices, media, build and publishing command. Hosting supplies an approved deployment target and operates infrastructure; it does not build or store our content. The artifact is **`out/site/`**, not a hosting-repository page or a single selected MP4.
+This project owns the website source, publication choices, media, build and publishing command. Hosting supplies an approved deployment target and operates infrastructure; it does not build or store our content. The default artifact is **`out/site/`**. Alternate review artifacts use another named directory beneath `out/`.
 
 ## Target handoff
 
-The hosting operator supplies the approved bucket, optional slash-terminated key prefix (empty for bucket root), public base URL, AWS profile, region and expected account ID. Public base URL and S3 prefix mappings must agree; the publisher cannot infer CloudFront routing.
+The hosting operator reviews the bucket, optional slash-terminated prefix, public base URL, AWS profile, region and expected account. Public URL and S3 prefix mappings must agree; the publisher cannot infer CloudFront routing.
 
-The hosting tools write these settings into this project, one file per target, at **`local/hosting/<target>.json`** (for example `local/hosting/development.json`). They rewrite the file whenever the target changes. `local/` is gitignored, so the settings stay untracked. This project only reads the file. The publishing code never reads a sibling repository, Terraform state or credential files.
+The hosting operator writes these settings into this project at **`local/hosting/<target>.json`**. It takes operator-reviewed settings, not automatic state discovery, and requires explicit replacement of an existing file. This project only reads the handoff; it never reads hosting files, Terraform state or credentials. `local/` is ignored by Git. Export does not verify live identity or grant upload approval.
 
 ```json
 {
@@ -19,37 +19,53 @@ The hosting tools write these settings into this project, one file per target, a
 }
 ```
 
-All values are strings; `prefix` is optional, and any other key is rejected. The target name is lower-case letters, digits and hyphens.
+All values are strings; `prefix` is optional; unknown keys are rejected. Target names use lower-case letters, digits and hyphens.
 
-The installed AWS CLI is required only for upload. `AWS_CLI` may supply its executable path. No new dependency is needed. Use temporary credentials. Development uploads may be manual; production publishing requires an approved CI/CD workflow and appropriately scoped credentials. This command is not a production pipeline.
+The installed AWS CLI is required only for upload; `AWS_CLI` can specify its executable path. Use temporary credentials. Development may be manual; production requires an approved CI/CD workflow and appropriately scoped short-lived credentials. This command is not that pipeline.
 
-## Build and review
-
-From this project's root:
+## Build a review candidate
 
 ```sh
 npm run typecheck
-npm run site -- --target development
-npm run site:serve
-npm run site:publish:test
+npm run site:test
+npm run site -- --target development --out out/site-candidate
 ```
 
-`--target` takes the public base URL from the target's file. `--base-url <URL>` sets it directly instead. Without either, `npm run site` builds a local preview whose feed and share previews point at localhost, so it can't be published. Review the home page, video and tag pages, feed, media, licenses and publication choices. Missing renders produce warnings and pages without players; resolve or explicitly accept them before publishing. `doNotPublish` entries are omitted by the builder. Render output is not committed.
+`--target` supplies the public base URL; `--base-url <URL>` sets it directly. Without either the build is a localhost preview and cannot be published. `--out` defaults to `out/site`. The selected output directory is **deleted and rebuilt cleanly**: never point it at your only approved rollback artifact. A fresh candidate path preserves the previous artifact.
 
-## Preview, then approve upload
+Review home, video and tag pages, feed, licenses and publication choices. Missing renders produce warnings and missing players; resolve or explicitly accept them before publishing. `doNotPublish`, deleted videos and removed formats leave no old media in a clean build. Images and MP4s have full SHA-256 filenames. Browser playback and sound still require human review.
+
+## Preview and approve exact bytes
+
+Use a fresh manifest filename for each review; preview refuses to overwrite an existing manifest. It must live outside the artifact:
 
 ```sh
-npm run site:publish -- --target development
+npm run site:publish -- --target development --artifact out/site-candidate --manifest out/site-candidate-release.json
 ```
 
-The settings come from the target's file. Flags such as `--bucket` or `--prefix` override single values, and every setting can be given as a flag without a target file. The default command prints the exact file keys, content types and cache policies, with **no AWS requests or writes**. It checks the built feed uses the supplied URL and rejects unexpected file extensions and symlinks. Review every file; these checks do not prove content is safe to publish. The build is consumed as-is, not rebuilt by publishing.
+Preview makes **no AWS requests**. It checks the feed URL, rejects hidden entries/symlinks and unexpected extensions, inventories every file's size, SHA-256, content type and cache policy, writes the manifest, and prints its SHA-256. Target settings—including bucket/prefix, account, profile, region and public URL—are included. Review all content and the destination; hashes do not establish publication safety. Manifest and actual settings stay ignored under `out/`/`local/`.
 
-After explicit approval of the reviewed artifact and target, rerun the command with **`--upload`**. It verifies the caller's account and bucket owner before uploading, with the explicit profile and region. Each write also requires the expected bucket owner. Assets upload before pages/feed. Files at the same keys are overwritten; this is not atomic, and partial success is possible. Stop on any failure and inspect locally. AWS errors are intentionally not dumped into shared output.
+Obtain explicit approval for that artifact, destination and **exact manifest digest**. Only then run the same command with:
 
-## Verification, caching and removals
+```sh
+# Placeholder only: substitute the explicitly approved digest.
+npm run site:publish -- --target development --artifact out/site-candidate --manifest out/site-candidate-release.json --upload --manifest-sha256 <approved-64-character-sha256>
+```
 
-Verify uploaded object sizes, content types and cache headers with AWS S3 `head-object` using the explicit profile, region and expected bucket owner. After separately approved activation, verify HTTPS pages, relative links, video range requests and playback. Upload alone does not activate CloudFront, test the cutoff or demonstrate playback.
+Upload verifies the manifest digest and compares current files/metadata/target with the approved manifest before AWS calls. It verifies caller account and bucket owner using the explicit profile/region, rechecks each file immediately before writing, and requires the expected bucket owner on each write. Do not change the release or target during upload. Flags such as `--bucket` can override settings, but any change requires a new manifest and approval.
 
-Pages, scripts, styles and feed use 60-second cache headers; images and MP4s use one day. Fixed keys can remain cached until expiry. No deletes, ACL/public-access changes, invalidations, infrastructure changes or CloudFront activation occur. Storage/request charges apply even while delivery is disabled.
+Assets precede pages/feed. Publication is **not atomic**: failure or concurrent writes can leave a partial release. Stop on any failure and review recovery locally. AWS raw errors are not dumped into shared output. The publisher never rebuilds content.
 
-The publisher deliberately does not delete remote files absent from the artifact. Marking a previously uploaded video `doNotPublish` removes it from the next local build, **not from S3 or edge caches**. Removals, retention, rollback and any invalidation need a separately reviewed operation. Preserve the last approved artifact outside Git for recovery; do not assume a rebuild reproduces old content after source changes.
+## Verification, caching, retirement and rollback
+
+After upload, verify S3 sizes, content types and cache headers with explicit profile, region and expected owner. After separately approved activation, verify HTTPS pages, links, range requests and playback. Upload does not activate CloudFront, test the cutoff or demonstrate playback.
+
+- Full-SHA-256-named images and MP4s: `public, max-age=31536000, immutable`.
+- HTML, scripts, styles and feed: `public, max-age=60`.
+- Legacy unversioned images/MP4s: one day, retained for older artifacts.
+
+New media names avoid stale replacements; cached HTML can still briefly show an earlier release. No automatic deletes, invalidations, ACL/public-access changes, infrastructure changes or activation occur. Uploads incur storage/request costs even while delivery is disabled.
+
+Marking a previously published video `doNotPublish` or removing a format removes it from the **next local artifact only**. Existing S3 objects and cached copies remain accessible. Retirement and old-media garbage collection require separate review, including cache and rollback retention needs. Do not delete objects still referenced by approved rollback artifacts.
+
+Preserve each approved artifact and manifest outside Git, unchanged. Rollback is a separately approved upload of the preserved release; do not assume rebuilding old source recreates old content. Automated artifact retention and production CI/CD remain pending.

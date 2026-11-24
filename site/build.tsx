@@ -16,17 +16,19 @@
 // is still listed, with its thumbnail and a note instead of a player.
 
 import {spawnSync} from 'node:child_process';
-import {copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync} from 'node:fs';
+import {cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
 import {dirname, join} from 'node:path';
 import {renderToStaticMarkup} from 'react-dom/server';
 import type {ReactElement} from 'react';
 import {TAGS, type Tag} from '../lib/tags';
 import {listVideos, loadVideo, videoDate, videoSlug, VIDEOS_DIR} from '../lib/videos';
 import {SITE} from './config';
+import {copyMedia, prepareOutput} from './artifact';
 import {markdownToHtml, markdownToText} from './markdown';
 import {HomePage, TagPage, TagsIndexPage, VideoPage, type Entry} from './pages';
 
-const OUT = 'out/site';
+// --out allows review candidates without replacing the previous approved artifact.
+let OUT = 'out/site';
 const FFMPEG = process.env.FFMPEG ?? 'ffmpeg';
 /** Formats in the order the player offers them; the first available is the default. */
 const FORMAT_ORDER = ['wide', 'square', 'vertical'];
@@ -37,6 +39,7 @@ const flag = (name: string) => {
   const i = args.indexOf(name);
   return i >= 0 ? args[i + 1] : undefined;
 };
+OUT = flag('--out') ?? OUT;
 const target = flag('--target');
 const baseUrl = flag('--base-url') ?? (target ? targetBaseUrl(target) : undefined);
 if (baseUrl) SITE.baseUrl = baseUrl.endsWith('/') ? baseUrl : `${baseUrl}/`;
@@ -59,20 +62,8 @@ function write(path: string, content: string): void {
   writeFileSync(full, content);
 }
 
-/** Copies a file unless an identical-looking copy (same size, not older) is already there. */
-function copyIfChanged(from: string, to: string): void {
-  if (existsSync(to)) {
-    const a = statSync(from);
-    const b = statSync(to);
-    if (a.size === b.size && b.mtimeMs >= a.mtimeMs) return;
-  }
-  mkdirSync(dirname(to), {recursive: true});
-  copyFileSync(from, to);
-}
-
 /** Extracts one frame of a render as a JPEG poster. Returns false if ffmpeg isn't available. */
 function extractPoster(video: string, seconds: number, to: string): boolean {
-  if (existsSync(to) && statSync(to).mtimeMs >= statSync(video).mtimeMs) return true;
   mkdirSync(dirname(to), {recursive: true});
   const r = spawnSync(FFMPEG, ['-v', 'error', '-y', '-ss', seconds.toFixed(3), '-i', video, '-frames:v', '1', '-q:v', '3', to]);
   return r.status === 0;
@@ -109,9 +100,8 @@ ${items.join('\n')}
 }
 
 async function main() {
-  // Rebuild every page from scratch, but keep media/, which is only re-copied when it changes.
-  mkdirSync(OUT, {recursive: true});
-  for (const item of readdirSync(OUT)) if (item !== 'media') rmSync(join(OUT, item), {recursive: true, force: true});
+  // A clean artifact cannot accidentally republish deleted videos or removed formats.
+  OUT = prepareOutput(OUT);
   const warnings: string[] = [];
   const entries: Entry[] = [];
   const skipped: string[] = [];
@@ -119,8 +109,7 @@ async function main() {
   for (const name of listVideos().reverse()) {
     const {video} = await loadVideo(name);
     if (video.doNotPublish) {
-      // Not published: leave it out, and remove media left over from an earlier build.
-      rmSync(join(OUT, 'media', name), {recursive: true, force: true});
+      // Clean output means no earlier media survives for excluded videos.
       skipped.push(`${name}: ${video.doNotPublish}`);
       continue;
     }
@@ -130,7 +119,7 @@ async function main() {
 
     const thumbSrc = join(folder, 'thumb.jpg');
     if (!existsSync(thumbSrc)) throw new Error(`${name} has no thumb.jpg; see CONTRIBUTING.md.`);
-    copyIfChanged(thumbSrc, join(OUT, media, 'thumb.jpg'));
+    const thumb = copyMedia(thumbSrc, OUT, media);
 
     const formats = Object.entries(video.formats)
       .sort(([a], [b]) => rank(a) - rank(b))
@@ -140,11 +129,13 @@ async function main() {
           warnings.push(`${name}: no ${format} render (npm run render -- ${slug} ${format})`);
           return [];
         }
-        copyIfChanged(render, join(OUT, media, `${format}.mp4`));
-        const poster = `${media}/poster-${format}.jpg`;
-        const ok = extractPoster(render, video.posterFrame / video.fps, join(OUT, poster));
+        const src = copyMedia(render, OUT, media, `${format}.mp4`);
+        const temporaryPoster = join(OUT, media, `poster-${format}.jpg`);
+        const ok = extractPoster(render, video.posterFrame / video.fps, temporaryPoster);
+        const poster = ok ? copyMedia(temporaryPoster, OUT, media, `poster-${format}.jpg`) : thumb;
+        rmSync(temporaryPoster, {force: true});
         if (!ok) warnings.push(`${name}: couldn't extract the ${format} poster (is ffmpeg available?); using the thumbnail`);
-        return [{name: format, ...size, src: `${media}/${format}.mp4`, poster: ok ? poster : `${media}/thumb.jpg`}];
+        return [{name: format, ...size, src, poster}];
       });
 
     entries.push({
@@ -156,7 +147,7 @@ async function main() {
       summaryHtml: markdownToHtml(video.summary),
       summaryText: markdownToText(video.summary),
       tags: video.tags,
-      thumb: `${media}/thumb.jpg`,
+      thumb,
       formats,
     });
   }
