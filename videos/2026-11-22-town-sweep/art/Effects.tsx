@@ -4,9 +4,9 @@
 import type {FC} from 'react';
 import {hash, range} from '../../../lib/random';
 import {FONT, FONT_WEIGHT} from '../../../lib/text';
-import type {Arrival, Hit, Item, ItemKind, Kill} from '../sim';
-import {ITEM_SCORE} from '../sim';
-import {WORLD} from '../town';
+import type {Arrival, Hit, Item, ItemKind, Kill} from '../../../lib/town-sweep/sim';
+import {ITEM_LOOK, ITEM_SCORE} from '../../../lib/town-sweep/sim';
+import {WORLD} from '../../../lib/town-sweep/town';
 
 /** Gradients used by the effects. */
 export const EffectDefs: FC = () => (
@@ -142,12 +142,6 @@ export const HitSpark: FC<{h: Hit; age: number}> = ({h, age}) => {
 };
 
 /* -------------------------------------------------------------------- Items */
-
-export const ITEM_LOOK: Record<ItemKind, {color: string; light: string; label: string}> = {
-  rapid: {color: '#ff9a2e', light: '#ffd39a', label: 'RAPID FIRE'},
-  triple: {color: '#b56cff', light: '#e2c4ff', label: 'TRIPLE SHOT'},
-  star: {color: '#ffcf2e', light: '#fff0a8', label: 'BONUS STAR'},
-};
 
 const ItemIcon: FC<{kind: ItemKind}> = ({kind}) => {
   if (kind === 'rapid') return <polygon points="2,-9 -5,1 0,1 -2,9 5,-1 0,-1" fill="#fff" />;

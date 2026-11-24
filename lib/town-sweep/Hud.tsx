@@ -1,13 +1,13 @@
-// Screen-space layout and HUD. The camera never moves: the town is a square
-// playfield. In the wide format the score and status panels sit to its left and
-// right, in the vertical format above and below, and in the square format a
-// compact HUD is drawn over the playfield itself.
+// Town sweep's HUD, shared by the 2D and 3D videos. In the 2D video the town
+// is a square playfield: in the wide format the score and status panels sit to
+// its left and right, in the vertical format above and below, and in the
+// square format a compact HUD is drawn over the playfield itself. The 3D video
+// floats the same panels over its picture and uses the same cards.
 
 import type {FC, ReactElement} from 'react';
-import {interpolateColors, spring} from '../../lib/anim';
-import {FONT, FONT_WEIGHT, Label} from '../../lib/text';
-import {ITEM_LOOK} from './art/Effects';
-import {ARRIVALS, CLEAR_FRAME, ENEMY_TOTAL, ITEMS, KILLS, POWER_FRAMES, SPEC, TICKS, WAVES, type EnemyKind, type Tick} from './sim';
+import {interpolateColors, spring} from '../anim';
+import {FONT, FONT_WEIGHT, Label} from '../text';
+import {ARRIVALS, CLEAR_FRAME, ENEMY_TOTAL, ITEM_LOOK, ITEMS, KILLS, POWER_FRAMES, SPEC, TICKS, WAVES, type EnemyKind, type Tick} from './sim';
 import {FPS, INTRO_FRAMES} from './timeline';
 
 export const LEVEL = 3;
@@ -19,7 +19,7 @@ const BLUE = '#5fb2ff';
 const RED = '#ff5b4a';
 const PANEL = '#121826';
 
-type Box = {x: number; y: number; w: number; h: number};
+export type Box = {x: number; y: number; w: number; h: number};
 export type Layout = {field: {x: number; y: number; size: number}; info: Box | null; status: Box | null; u: number};
 
 export function layoutFor(width: number, height: number): Layout {
@@ -100,24 +100,37 @@ const EnemyGrid: FC<{x: number; y: number; frame: number; u: number; perRow: num
   </g>
 );
 
-const PanelFrame: FC<{box: Box; u: number; children: ReactElement | ReactElement[]}> = ({box, u, children}) => (
-  <g>
-    <rect x={box.x} y={box.y} width={box.w} height={box.h} fill={PANEL} />
-    <rect x={box.x} y={box.y} width={box.w} height={box.h} fill="url(#panelGrid)" />
-    <rect x={box.x + 14 * u} y={box.y + 14 * u} width={box.w - 28 * u} height={box.h - 28 * u} rx={18 * u} fill="none" stroke="#ffffff" strokeOpacity={0.08} strokeWidth={2 * u} />
-    {children}
-  </g>
-);
+/**
+ * A panel's background: a solid column beside the playfield, or (`floating`) a
+ * translucent rounded card over a picture, as in the 3D video.
+ */
+const PanelFrame: FC<{box: Box; u: number; floating?: boolean; children: ReactElement | ReactElement[]}> = ({box, u, floating, children}) =>
+  floating ? (
+    <g>
+      <rect x={box.x} y={box.y} width={box.w} height={box.h} rx={22 * u} fill={PANEL} fillOpacity={0.72} />
+      <rect x={box.x + 8 * u} y={box.y + 8 * u} width={box.w - 16 * u} height={box.h - 16 * u} rx={16 * u} fill="none" stroke="#ffffff" strokeOpacity={0.1} strokeWidth={2 * u} />
+      {children}
+    </g>
+  ) : (
+    <g>
+      <rect x={box.x} y={box.y} width={box.w} height={box.h} fill={PANEL} />
+      <rect x={box.x} y={box.y} width={box.w} height={box.h} fill="url(#panelGrid)" />
+      <rect x={box.x + 14 * u} y={box.y + 14 * u} width={box.w - 28 * u} height={box.h - 28 * u} rx={18 * u} fill="none" stroke="#ffffff" strokeOpacity={0.08} strokeWidth={2 * u} />
+      {children}
+    </g>
+  );
+
+type PanelProps = {box: Box; frame: number; u: number; floating?: boolean};
 
 /** Title, level and score. */
-const InfoPanel: FC<{box: Box; frame: number; u: number}> = ({box, frame, u}) => {
+export const InfoPanel: FC<PanelProps> = ({box, frame, u, floating}) => {
   const cx = box.x + box.w / 2;
   const cy = box.y + box.h / 2;
   const t = tickAt(frame);
   const score = shownScore(frame);
   const bump = Math.max(0, 1 - (frame - lastScoreChange(frame)) / 8);
   return (
-    <PanelFrame box={box} u={u}>
+    <PanelFrame box={box} u={u} floating={floating}>
       <Label x={cx} y={cy - 120 * u} size={22 * u} anchor="middle" fill={BLUE} spacing={0.4}>
         {TITLE}
       </Label>
@@ -146,16 +159,17 @@ const lastScoreChange = (frame: number) => {
 };
 
 /** Armour, active power-up and remaining enemies. */
-const StatusPanel: FC<{box: Box; frame: number; u: number}> = ({box, frame, u}) => {
+export const StatusPanel: FC<PanelProps> = ({box, frame, u, floating}) => {
   const t = tickAt(frame);
   const cx = box.x + box.w / 2;
-  const cy = box.y + box.h / 2;
+  // The content sits a little above the middle; a floating card is sized to fit it, so centre it.
+  const cy = box.y + box.h / 2 + (floating ? 25 * u : 0);
   const w = 320 * u;
   const x = cx - w / 2;
   const remaining = ENEMY_TOTAL - t.kills;
   const power = t.triple > 0 ? {kind: 'triple' as const, left: t.triple} : t.rapid > 0 ? {kind: 'rapid' as const, left: t.rapid} : null;
   return (
-    <PanelFrame box={box} u={u}>
+    <PanelFrame box={box} u={u} floating={floating}>
       <Label x={x} y={cy - 128 * u} size={18 * u} fill="#9aa3b8" spacing={0.35}>
         ARMOR
       </Label>

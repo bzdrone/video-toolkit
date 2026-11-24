@@ -6,6 +6,7 @@ export const TAGS = {
   game: {label: 'Game', description: 'Footage in the style of a video game.'},
   'side-scroller': {label: 'Side-scroller', description: 'Seen from the side, with the action moving across the screen.'},
   'top-down': {label: 'Top-down', description: 'Seen from directly above.'},
+  '3d': {label: '3D', description: 'Modelled and rendered in 3D (in Blender and Godot) rather than drawn in 2D.'},
   simulation: {label: 'Simulation', description: 'The action is played out by a small game simulation rather than animated by hand.'},
   scripted: {label: 'Scripted', description: 'The action is choreographed by hand, shot by shot.'},
   previs: {label: 'Previs', description: 'A pre-visualisation of how a game would look and play, made to show an idea.'},

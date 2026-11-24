@@ -3,8 +3,8 @@
 // shadows are offset to the bottom right.
 
 import type {FC} from 'react';
-import type {BulletSnap, EnemyKind, UnitSnap} from '../sim';
-import {SPEC, UNIT_SCALE} from '../sim';
+import type {BulletSnap, EnemyKind, UnitSnap} from '../../../lib/town-sweep/sim';
+import {SPEC, UNIT_SCALE} from '../../../lib/town-sweep/sim';
 import {shade} from './Town';
 
 const deg = (a: number) => (a * 180) / Math.PI;

@@ -13,6 +13,7 @@ The videos are not made by a text-to-video model. Each one is ordinary code, usu
 
 | | Video | Formats |
 |---|---|---|
+| <a href="videos/2026-11-23-town-sweep-3d/"><img src="videos/2026-11-23-town-sweep-3d/thumb.jpg" width="240" alt="Town sweep 3D: a 3D town of low-poly buildings seen from above at an angle, with an explosion and the score panels"></a> | **[Town sweep 3D](videos/2026-11-23-town-sweep-3d/)** (2026-11-23)<br>Town sweep's level replayed in 3D: models built in Blender, the town lit and rendered in Godot | wide |
 | <a href="videos/2026-11-23-command-seat/"><img src="videos/2026-11-23-command-seat/thumb.jpg" width="240" alt="Command Seat: teal vehicles fighting red ones across a lunar ridge, with the HUD and radar"></a> | **[Command Seat](videos/2026-11-23-command-seat/)** (2026-11-23)<br>A previs for a drive-and-command game style inspired by <i>Battlezone</i> (1998): a Cold War on the Moon, drawn like a space-race poster | wide |
 | <a href="videos/2026-11-22-navier-stokes/"><img src="videos/2026-11-22-navier-stokes/thumb.jpg" width="240" alt="Did an AI crack Navier-Stokes: the otter host shrugging beside a tangled chalkboard"></a> | **[Did an AI crack Navier-Stokes?](videos/2026-11-22-navier-stokes/)** (2026-11-22)<br>The otter host tries to explain the Navier–Stokes priority dispute, gets lost in the dates, and stops | wide, vertical |
 | <a href="videos/2026-11-22-battle-victory/"><img src="videos/2026-11-22-battle-victory/thumb.jpg" width="240" alt="Battle victory: a gunship over a burning enemy base at dusk"></a> | **[Battle victory](videos/2026-11-22-battle-victory/)** (2026-11-22)<br>A gunship-and-tanks assault on an enemy base, from base building to the final explosion | wide, vertical |
@@ -80,6 +81,8 @@ React components ──renderToStaticMarkup──▶ SVG ──resvg──▶ RG
 
 Everything is deterministic: rendering the same frame twice gives the same pixels. Frames render in parallel on worker threads, and each frame averages 4 sub-frames across half a frame interval for motion blur.
 
+**3D videos** add two tools before that pipeline: **Blender** builds the models from Python, and **Godot** renders the scene to PNG frames, which the video's frame component then draws as an image with the HUD over it. Both are driven from code, so the 3D videos stay reproducible; each one's README says how to build its frames. [Town sweep 3D](videos/2026-11-23-town-sweep-3d/) is the first.
+
 ```
 lib/                     the toolkit, shared by every video
   video.ts               the Video contract and common formats
@@ -96,6 +99,7 @@ lib/                     the toolkit, shared by every video
   otter/                 the otter host (characters/otter-host): figure, outfits, expressions, poses, props, tee prints
   explainer/             the host explaining at a chalkboard: script format, scene and soundtrack
   render/                CLIs (videos and stills), worker pool, SVG cleanup and rasterizing
+  town-sweep/            Town sweep's game (simulation, town, HUD, soundtrack), shared by its 2D and 3D videos
 characters/<name>/       design briefs for recurring characters, such as hosts
 shows/<name>/            episode formats: the structure, set and segments a series repeats
 site/                    the video log: a static website built from the videos

@@ -1,8 +1,8 @@
 import {FORMATS, defineVideo} from '../../lib/video';
-import {soundtrack} from './audio';
+import {soundtrack} from '../../lib/town-sweep/audio';
 import {TownFrame} from './Scene';
-import {DURATION_FRAMES} from './sim';
-import {FPS} from './timeline';
+import {DURATION_FRAMES} from '../../lib/town-sweep/sim';
+import {FPS} from '../../lib/town-sweep/timeline';
 
 export default defineVideo({
   title: 'Town sweep',

@@ -3,7 +3,7 @@
 // with buildings, parks and car parks. Units drive along a graph of the road
 // centrelines, which this file also builds.
 
-import {mulberry32} from '../../lib/random';
+import {mulberry32} from '../random';
 
 export const WORLD = 1000;
 /** Road centrelines, the same for columns (x) and rows (y). */

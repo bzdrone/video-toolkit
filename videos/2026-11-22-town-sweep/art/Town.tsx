@@ -6,7 +6,7 @@
 import type {FC, ReactElement} from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {hash, mulberry32} from '../../../lib/random';
-import {BLOCKS, CENTER, RING, ROADS, ROAD_HALF, SIDEWALK, WORLD, type Block, type Building, type Car, type Tree} from '../town';
+import {BLOCKS, CENTER, RING, ROADS, ROAD_HALF, SIDEWALK, WORLD, type Block, type Building, type Car, type Tree} from '../../../lib/town-sweep/town';
 
 export const SUN = {x: 0.55, y: 0.75};
 

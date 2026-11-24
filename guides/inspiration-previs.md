@@ -60,6 +60,16 @@ A brief for this kind of video has these parts. [Command Seat's README](../video
 - **Sound comes from the same event lists** as the picture: commands, shots and blasts.
 - **Shared code:** if a second video needs pieces of the first (the waypoint track, the poster palette, the HUD widgets), move them to `lib/`, as the [contributing guide](../CONTRIBUTING.md#sharing-code-between-videos) describes.
 
+## 3D versions
+
+A previs video can get a 3D companion that replays the same game: models built in Blender, the scene rendered in Godot, the HUD and soundtrack from the 2D video. [Town sweep 3D](../videos/2026-11-23-town-sweep-3d/) is the first and shows the pipeline.
+
+- **Same game, same timing.** Promote the 2D video's simulation or timeline, HUD and soundtrack to `lib/<game>/` so both videos read them, and check the 2D video renders byte for byte the same afterwards.
+- **Export, then build.** A script writes the level and every tick as JSON. Blender builds the models from Python, headless. Godot loads them at runtime and sets each frame from the ticks.
+- **Every frame a pure function of the frame number:** effects computed from their age with seeded randomness, no particles or physics, so any frame can be rendered alone and matches a full run.
+- **Keep the 2D video's camera idea** (a fixed camera stays fixed), the palette, and the HUD. The HUD is drawn by the toolkit over Godot's frames.
+- **Draw small things larger than life** (items, vehicles), as in 2D.
+
 ## Lessons so far
 
 From Command Seat:
@@ -68,6 +78,14 @@ From Command Seat:
 - Captions at the bottom of the screen covered the action. They sit at the top centre, between the HUD panels.
 - Units drawn at their true size next to the base were too small to read. Draw hardware a little larger than its footprint.
 - Check for vehicles crossing each other's paths; the first render had the scout drive through the player.
+
+From Town sweep 3D:
+
+- A tilted 3D camera sees past the map. Build filler scenery beyond it, and dim what's outside the play area (by world position, from the depth buffer) so the board still reads.
+- Godot's glow bloom and fog made the whole first render milky. Keep bloom off and fog light.
+- Unshaded spheres draw as flat discs. Fire and smoke puffs need a core-to-rim shader with a soft edge.
+- An effect that keys off an end frame (such as an item's "about to expire" blink) also fires when the end comes early (the item is collected). Check what the end frame means.
+- Render a few frames alone and compare them with the same frames from a full run, to prove the frame loop saves the frame it just set.
 
 ## Still open
 

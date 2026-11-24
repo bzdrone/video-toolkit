@@ -21,9 +21,9 @@ import {
   svf,
   whiteNoise,
   type Buf,
-} from '../../lib/audio/dsp';
-import {bass, brass, crash, hat, kick, midiHz, pad, riser, snare, tom} from '../../lib/audio/instruments';
-import {explosion} from '../../lib/audio/sfx';
+} from '../audio/dsp';
+import {bass, brass, crash, hat, kick, midiHz, pad, riser, snare, tom} from '../audio/instruments';
+import {explosion} from '../audio/sfx';
 import {CLEAR_FRAME, DURATION_FRAMES, HITS, ITEMS, KILLS, SHOTS, TICKS, WAVES} from './sim';
 import {BPM, FPS, FRAMES_PER_BEAT} from './timeline';
 

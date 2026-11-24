@@ -5,7 +5,7 @@
 // of events (shots, hits, kills, pickups) that the picture and sound read.
 // Nothing is random at render time, so every frame and every run match.
 
-import {mulberry32} from '../../lib/random';
+import {mulberry32} from '../random';
 import {FPS, INTRO_FRAMES, OUTRO_SECONDS} from './timeline';
 import {ADJ, EDGES, ENTRIES, MIDDLE_EDGES, NODES, WORLD, locate, nodeToLoc, onMap, pointAt, type Loc} from './town';
 
@@ -32,6 +32,12 @@ const SHELL_DAMAGE = 6;
 const ITEM_LIFE = 8;
 const POWER_SECONDS = 6;
 export const ITEM_SCORE: Record<ItemKind, number> = {rapid: 500, triple: 500, star: 1500};
+/** How each item looks and is named on screen, in 2D and 3D. */
+export const ITEM_LOOK: Record<ItemKind, {color: string; light: string; label: string}> = {
+  rapid: {color: '#ff9a2e', light: '#ffd39a', label: 'RAPID FIRE'},
+  triple: {color: '#b56cff', light: '#e2c4ff', label: 'TRIPLE SHOT'},
+  star: {color: '#ffcf2e', light: '#fff0a8', label: 'BONUS STAR'},
+};
 
 /* ----------------------------------------------------------------- Schedule */
 
