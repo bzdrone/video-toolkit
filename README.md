@@ -7,18 +7,23 @@ A toolkit for making videos with code, and the series of videos made with it.
 - **Stills** (`stills/`) are still images drawn the same way, such as character sheets, storyboards and slides, rendered to PNG.
 - **Characters and shows** (`characters/`, `shows/`) are written briefs for recurring hosts and reusable episode formats. They're explored in stills before videos use them (see [Exploring characters and formats](#exploring-characters-and-formats)).
 
-The videos are not made by a text-to-video model. Each one is ordinary code, usually written by an AI coding agent from a short brief and reviewed by a person (see [How videos are made](#how-videos-are-made)). Because the result is code, every video is reproducible, editable and versionable: change a line, re-render.
+The series has two kinds of video, and each video says which it is:
+
+- **Code-rendered:** the video is ordinary code, usually written by an AI coding agent from a short brief and reviewed by a person, and the toolkit draws every frame and synthesizes every sound from it (see [How videos are made](#how-videos-are-made)). No model generates the pictures or sound. Because the result is code, the video is reproducible, editable and versionable: change a line, re-render.
+- **Model-generated:** a video generation model produces the footage from prompts or reference images. These videos are not reproducible from code. A video can also be *mixed*: code-rendered, with model-generated parts.
+
+So far every video is code-rendered. Model-generated and mixed videos will be added; see [AI-ASSISTANCE.md](AI-ASSISTANCE.md) for the AI tools and models used across the project.
 
 ## Videos
 
-| | Video | Formats |
-|---|---|---|
-| <a href="videos/2026-11-24-command-seat-3d/"><img src="videos/2026-11-24-command-seat-3d/thumb.jpg" width="240" alt="Command Seat 3D: the player's teal vehicle seen from behind on a lunar ridge, with explosions ahead and the HUD and radar"></a> | **[Command Seat 3D](videos/2026-11-24-command-seat-3d/)** (2026-11-24)<br>Command Seat replayed in 3D from a chase camera: models built in Blender, a poster-style toon look rendered in Godot | wide |
-| <a href="videos/2026-11-23-town-sweep-3d/"><img src="videos/2026-11-23-town-sweep-3d/thumb.jpg" width="240" alt="Town sweep 3D: a 3D town of low-poly buildings seen from above at an angle, with an explosion and the score panels"></a> | **[Town sweep 3D](videos/2026-11-23-town-sweep-3d/)** (2026-11-23)<br>Town sweep's level replayed in 3D: models built in Blender, the town lit and rendered in Godot | wide |
-| <a href="videos/2026-11-23-command-seat/"><img src="videos/2026-11-23-command-seat/thumb.jpg" width="240" alt="Command Seat: teal vehicles fighting red ones across a lunar ridge, with the HUD and radar"></a> | **[Command Seat](videos/2026-11-23-command-seat/)** (2026-11-23)<br>A previs for a drive-and-command game style inspired by <i>Battlezone</i> (1998): a Cold War on the Moon, drawn like a space-race poster | wide |
-| <a href="videos/2026-11-22-navier-stokes/"><img src="videos/2026-11-22-navier-stokes/thumb.jpg" width="240" alt="Did an AI crack Navier-Stokes: the otter host shrugging beside a tangled chalkboard"></a> | **[Did an AI crack Navier-Stokes?](videos/2026-11-22-navier-stokes/)** (2026-11-22)<br>The otter host tries to explain the Navier–Stokes priority dispute, gets lost in the dates, and stops | wide, vertical |
-| <a href="videos/2026-11-22-battle-victory/"><img src="videos/2026-11-22-battle-victory/thumb.jpg" width="240" alt="Battle victory: a gunship over a burning enemy base at dusk"></a> | **[Battle victory](videos/2026-11-22-battle-victory/)** (2026-11-22)<br>A gunship-and-tanks assault on an enemy base, from base building to the final explosion | wide, vertical |
-| <a href="videos/2026-11-22-town-sweep/"><img src="videos/2026-11-22-town-sweep/thumb.jpg" width="240" alt="Town sweep: a top-down town map with the score panel"></a> | **[Town sweep](videos/2026-11-22-town-sweep/)** (2026-11-22)<br>A top-down arcade level, played by a small game simulation | square, wide, vertical |
+| | Video | Kind | Formats |
+|---|---|---|---|
+| <a href="videos/2026-11-24-command-seat-3d/"><img src="videos/2026-11-24-command-seat-3d/thumb.jpg" width="240" alt="Command Seat 3D: the player's teal vehicle seen from behind on a lunar ridge, with explosions ahead and the HUD and radar"></a> | **[Command Seat 3D](videos/2026-11-24-command-seat-3d/)** (2026-11-24)<br>Command Seat replayed in 3D from a chase camera: models built in Blender, a poster-style toon look rendered in Godot | Code-rendered | wide |
+| <a href="videos/2026-11-23-town-sweep-3d/"><img src="videos/2026-11-23-town-sweep-3d/thumb.jpg" width="240" alt="Town sweep 3D: a 3D town of low-poly buildings seen from above at an angle, with an explosion and the score panels"></a> | **[Town sweep 3D](videos/2026-11-23-town-sweep-3d/)** (2026-11-23)<br>Town sweep's level replayed in 3D: models built in Blender, the town lit and rendered in Godot | Code-rendered | wide |
+| <a href="videos/2026-11-23-command-seat/"><img src="videos/2026-11-23-command-seat/thumb.jpg" width="240" alt="Command Seat: teal vehicles fighting red ones across a lunar ridge, with the HUD and radar"></a> | **[Command Seat](videos/2026-11-23-command-seat/)** (2026-11-23)<br>A previs for a drive-and-command game style inspired by <i>Battlezone</i> (1998): a Cold War on the Moon, drawn like a space-race poster | Code-rendered | wide |
+| <a href="videos/2026-11-22-navier-stokes/"><img src="videos/2026-11-22-navier-stokes/thumb.jpg" width="240" alt="Did an AI crack Navier-Stokes: the otter host shrugging beside a tangled chalkboard"></a> | **[Did an AI crack Navier-Stokes?](videos/2026-11-22-navier-stokes/)** (2026-11-22)<br>The otter host tries to explain the Navier–Stokes priority dispute, gets lost in the dates, and stops | Code-rendered | wide, vertical |
+| <a href="videos/2026-11-22-battle-victory/"><img src="videos/2026-11-22-battle-victory/thumb.jpg" width="240" alt="Battle victory: a gunship over a burning enemy base at dusk"></a> | **[Battle victory](videos/2026-11-22-battle-victory/)** (2026-11-22)<br>A gunship-and-tanks assault on an enemy base, from base building to the final explosion | Code-rendered | wide, vertical |
+| <a href="videos/2026-11-22-town-sweep/"><img src="videos/2026-11-22-town-sweep/thumb.jpg" width="240" alt="Town sweep: a top-down town map with the score panel"></a> | **[Town sweep](videos/2026-11-22-town-sweep/)** (2026-11-22)<br>A top-down arcade level, played by a small game simulation | Code-rendered | square, wide, vertical |
 
 ## Getting started
 
@@ -142,6 +147,8 @@ Some kinds of video have a guide in `guides/` with the extra steps and house sty
 
 - [Inspiration previs](guides/inspiration-previs.md): an original game abstracted from a game we love (named as the inspiration), shown as a 2D gameplay previs.
 
+**Model-generated videos** are made differently: a video generation model (listed in [AI-ASSISTANCE.md](AI-ASSISTANCE.md)) produces the footage from prompts or reference images. Their folders keep the prompts, inputs, the generator and model used, and its settings, so the process is recorded even though the footage can't be re-rendered from code. A mixed video combines both: code-rendered scenes with generated clips, images or sound. Every model-generated or mixed video's README says which parts were generated and by what.
+
 Writing a video by hand works the same way without the agent; the toolkit doesn't depend on one. For the details of adding a video and changing the toolkit, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Exploring characters and formats
@@ -162,6 +169,8 @@ So far:
 
 ## Limitations
 
+These describe the toolkit and its code-rendered videos.
+
 - **Look:** flat, illustrated 2D vector art drawn in SVG. No photorealism, 3D rendering, real footage or photos. Lighting, depth and texture are faked with gradients and shapes.
 - **Sound:** everything is synthesized, in mono: game-style effects and music. No recorded or spoken audio yet; narration would need a voice recording or a text-to-speech service.
 - **No captions or subtitles yet.**
@@ -176,6 +185,8 @@ So far:
 ## Assets and licenses
 
 Each video's README records the source and license of any asset it uses, and the license of the video itself (CC BY 4.0, see [License](#license)). So far no video uses external assets: art is drawn in code and sound is synthesized.
+
+Model-generated footage is governed by the generating service's terms of use. A model-generated or mixed video's README records the generator, the model, the plan or account type it was made on, and what those terms allow (publication, commercial use, required attribution or labeling). Where those terms don't allow it, the generated parts aren't offered under CC BY 4.0, and the README says which license or terms apply instead.
 
 Text uses Arial Black and Arial, which are not bundled. `lib/render/rasterize.tsx` looks for them where Windows and macOS install them, and where Debian/Ubuntu's `ttf-mscorefonts-installer` package puts them. If they aren't found, resvg uses the installed system fonts and titles render in a substitute bold sans-serif (Liberation Sans or DejaVu Sans), so they will look different from the previews.
 
