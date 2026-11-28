@@ -224,4 +224,4 @@ Other tools could join the toolkit as real videos call for them:
 ## License
 
 - **Code** (everything you can run or edit, including each video's source): [MIT](LICENSE).
-- **The videos themselves** (rendered video and audio, and the `preview.jpg` and `thumb.jpg` images in this repository): [Creative Commons Attribution 4.0 (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/). You can reuse, remix and repost them, including commercially, as long as you credit bzdrone and link back to this repository.
+- **The videos themselves** (rendered video and audio, and the `preview.jpg` and `thumb.jpg` images in this repository): [Creative Commons Attribution 4.0 (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/). You can reuse, remix and repost them, including commercially, as long as you credit bzdrone and link back to this repository. The two music experiments (*Prelude, Rebuilt* and *Toccata, Thrashed*) are excluded: distribution of their audio or title-card videos requires a separate rights review.
