@@ -45,7 +45,15 @@ export type Outfit =
   | 'cardigan'
   | 'chore'
   | 'tee-beanie'
-  | 'tee';
+  | 'tee'
+  | 'denim'
+  | 'cord'
+  | 'bomber'
+  | 'shawl'
+  | 'flannel-teal'
+  | 'track';
+/** Small extras worn or carried with any outfit. */
+export type Accessory = 'square-glasses' | 'ear-pencil' | 'pins' | 'watch' | 'laptop';
 export type Eyes = 'open' | 'happy' | 'wide' | 'closed' | 'half';
 export type Mouth = 'smile' | 'talk' | 'o' | 'flat' | 'grin' | 'smirk';
 
@@ -245,7 +253,8 @@ const EarPencil: FC = () => (
   </g>
 );
 
-export const OtterHead: FC<{expr: Expression; outfit?: Outfit; blink?: boolean}> = ({expr, outfit = 'professor', blink = false}) => {
+export const OtterHead: FC<{expr: Expression; outfit?: Outfit; blink?: boolean; extras?: Accessory[]}> = ({expr, outfit = 'professor', blink = false, extras = []}) => {
+  const square = extras.includes('square-glasses');
   const [bl, br] = expr.brows ?? [0, 0];
   const tilt = expr.browTilt ?? 0;
   return (
@@ -294,12 +303,12 @@ export const OtterHead: FC<{expr: Expression; outfit?: Outfit; blink?: boolean}>
       <Eye x={46} e={expr} blink={blink} />
       <Brow side={-1} raise={bl} tilt={tilt} />
       <Brow side={1} raise={br} tilt={tilt} />
-      {ROUND_GLASSES.includes(outfit) && <Glasses kind="round" />}
+      {ROUND_GLASSES.includes(outfit) && <Glasses kind={square ? 'square' : 'round'} />}
       {(outfit === 'workshop' || outfit === 'lab') && <Glasses kind="square" />}
       {outfit === 'studio' && <HeadphonesOn />}
       {outfit === 'tee-beanie' && <Beanie />}
       {outfit === 'naturalist' && <BucketHat />}
-      {outfit === 'workshop' && <EarPencil />}
+      {(outfit === 'workshop' || extras.includes('ear-pencil')) && <EarPencil />}
     </g>
   );
 };
@@ -526,16 +535,16 @@ const ZipHoodie: FC = () => (
   </g>
 );
 
-const FlannelChecks: FC = () => (
+const FlannelChecks: FC<{cloth?: Cloth; line?: string}> = ({cloth = FLANNEL, line = C.mustard}) => (
   <g>
     {[-150, -122, -94, -66, -38].map((x) => (
-      <rect key={`v${x}`} x={x} y={-160} width={10} height={360} fill={FLANNEL.dark} fillOpacity={0.6} />
+      <rect key={`v${x}`} x={x} y={-160} width={10} height={360} fill={cloth.dark} fillOpacity={0.6} />
     ))}
     {[-140, -112, -84, -56, -28, 0, 28, 56, 84, 112, 140, 168].map((y) => (
-      <rect key={`h${y}`} x={-170} y={y} width={150} height={10} fill={FLANNEL.dark} fillOpacity={0.6} />
+      <rect key={`h${y}`} x={-170} y={y} width={150} height={10} fill={cloth.dark} fillOpacity={0.6} />
     ))}
     {[-136, -80, -24].map((x) => (
-      <rect key={`l${x}`} x={x} y={-160} width={2.5} height={360} fill={C.mustard} fillOpacity={0.7} />
+      <rect key={`l${x}`} x={x} y={-160} width={2.5} height={360} fill={line} fillOpacity={0.7} />
     ))}
   </g>
 );
@@ -554,24 +563,25 @@ const UnderTee: FC<{plain: Cloth; under?: Print}> = ({plain, under}) =>
   );
 const UNDER_GAP = 70;
 
-const Flannel: FC<{under?: Print}> = ({under}) => {
+const Flannel: FC<{under?: Print; cloth?: Cloth; line?: string}> = ({under, cloth = FLANNEL, line = C.mustard}) => {
   const gap = under ? UNDER_GAP : 34;
   const v = under ? -70 : -40;
+  const id = `flannel-panel-${gap}-${cloth.color.slice(1)}`;
   return (
     <g>
       <defs>
-        <clipPath id={`flannel-panel-${gap}`}>
+        <clipPath id={id}>
           <path d={panel(gap, v)} />
         </clipPath>
       </defs>
       <UnderTee plain={{color: C.mustard, dark: C.mustardDark}} under={under} />
       <OpenJacket
-        {...FLANNEL}
+        {...cloth}
         gap={gap}
         v={v}
-        clip={`flannel-panel-${gap}`}
-        pattern={<FlannelChecks />}
-        side={<path d="M -66 -148 L -26 -116 L -54 -94 L -84 -126 Z" fill={FLANNEL.dark} />}
+        clip={id}
+        pattern={<FlannelChecks cloth={cloth} line={line} />}
+        side={<path d="M -66 -148 L -26 -116 L -54 -94 L -84 -126 Z" fill={cloth.dark} />}
       />
     </g>
   );
@@ -675,7 +685,236 @@ const Beanie: FC = () => (
   </g>
 );
 
-const ROUND_GLASSES: Outfit[] = ['professor', 'explainer', 'mix', 'zip-hoodie', 'studio', 'flannel', 'cardigan', 'chore', 'tee-beanie', 'tee'];
+/* ---------- round 7: more jackets, and accessories ---------- */
+
+const DENIM: Cloth = {color: '#4d6f96', dark: '#36526f'};
+const CORD: Cloth = {color: '#76703f', dark: '#58532d'};
+const BOMBER: Cloth = {color: '#2e4a63', dark: '#213649'};
+const OATMEAL: Cloth = {color: '#d8c7a2', dark: '#b29e77'};
+const TEAL_FLANNEL: Cloth = {color: '#2f6f6b', dark: '#1d4a47'};
+const TRACK: Cloth = {color: '#c98a2e', dark: '#9f6a1f'};
+const BRASS = '#c9a24a';
+
+/** A pointed shirt collar on the left panel. */
+const Collar: FC<{fill: string}> = ({fill}) => <path d="M -66 -148 L -26 -116 L -54 -94 L -84 -126 Z" fill={fill} />;
+
+const Denim: FC<{under?: Print}> = ({under}) => {
+  const gap = under ? UNDER_GAP : 34;
+  const v = under ? -70 : -40;
+  const stitch = {stroke: C.mustard, strokeWidth: 2.5, strokeDasharray: '5 5', fill: 'none'};
+  return (
+    <g>
+      <UnderTee plain={OFF_WHITE} under={under} />
+      <OpenJacket
+        {...DENIM}
+        gap={gap}
+        v={v}
+        side={
+          <g>
+            <path d={panelEdge(gap, v)} transform="translate(-9 0)" {...stitch} />
+            <path d={`M -154 -40 L ${-gap - 4} -28`} {...stitch} />
+            <path d="M -118 40 L -118 172" {...stitch} />
+            <rect x={-146} y={-14} width={50} height={52} rx={4} fill={DENIM.dark} fillOpacity={0.35} />
+            <path d="M -148 -18 L -94 -18 L -96 6 L -121 14 L -146 6 Z" fill={DENIM.color} stroke={DENIM.dark} strokeWidth={3} />
+            <circle cx={-121} cy={4} r={5} fill={BRASS} />
+            {[-20, 40, 100, 156].map((y) => (
+              <circle key={y} cx={-gap - 13} cy={y} r={6} fill={BRASS} />
+            ))}
+            <Collar fill={DENIM.dark} />
+          </g>
+        }
+      />
+    </g>
+  );
+};
+
+const Cord: FC<{under?: Print}> = ({under}) => {
+  const gap = under ? UNDER_GAP : 34;
+  const v = under ? -70 : -40;
+  const id = `cord-panel-${gap}`;
+  return (
+    <g>
+      <defs>
+        <clipPath id={id}>
+          <path d={panel(gap, v)} />
+        </clipPath>
+      </defs>
+      <UnderTee plain={OFF_WHITE} under={under} />
+      <OpenJacket
+        {...CORD}
+        gap={gap}
+        v={v}
+        clip={id}
+        pattern={
+          <g>
+            {Array.from({length: 11}, (_, i) => -160 + i * 9).map((x) => (
+              <path key={x} d={`M ${x} -160 L ${x} 200`} stroke={CORD.dark} strokeWidth={2.5} strokeOpacity={0.45} />
+            ))}
+          </g>
+        }
+        side={
+          <g>
+            <rect x={-146} y={-6} width={52} height={60} rx={5} fill={CORD.color} stroke={CORD.dark} strokeWidth={4} />
+            <path d="M -146 10 L -94 10" stroke={CORD.dark} strokeWidth={4} />
+            {[-10, 50, 110, 160].map((y) => (
+              <circle key={y} cx={-gap - 13} cy={y} r={6} fill="#4a2f1c" />
+            ))}
+            <Collar fill={CORD.dark} />
+          </g>
+        }
+      />
+    </g>
+  );
+};
+
+/** Rib knit: a band with vertical ridges and two mustard stripes. */
+const Rib: FC<{x0: number; x1: number; y0: number; y1: number}> = ({x0, x1, y0, y1}) => (
+  <g>
+    <rect x={x0} y={y0} width={x1 - x0} height={y1 - y0} fill={BOMBER.dark} />
+    {Array.from({length: Math.floor((x1 - x0) / 8)}, (_, i) => x0 + 4 + i * 8).map((x) => (
+      <path key={x} d={`M ${x} ${y0 + 2} L ${x} ${y1 - 2}`} stroke="#18283a" strokeWidth={2} />
+    ))}
+    <rect x={x0} y={y0 + 8} width={x1 - x0} height={4} fill={C.mustard} />
+    <rect x={x0} y={y0 + 16} width={x1 - x0} height={4} fill={C.mustard} />
+  </g>
+);
+
+const Bomber: FC<{under?: Print}> = ({under}) => {
+  const gap = under ? UNDER_GAP : 30;
+  const v = under ? -70 : -50;
+  return (
+    <g>
+      <UnderTee plain={CHARCOAL} under={under} />
+      <OpenJacket
+        {...BOMBER}
+        gap={gap}
+        v={v}
+        side={
+          <g>
+            <Rib x0={-157} x1={-gap} y0={162} y1={198} />
+            <path d={panelEdge(gap, v)} stroke="#c9c2b2" strokeWidth={4} strokeDasharray="2 4" fill="none" />
+            <path d="M -66 -146 C -50 -124 -40 -112 -36 -100" stroke={BOMBER.dark} strokeWidth={22} fill="none" strokeLinecap="round" />
+            <path d="M -70 -150 C -54 -128 -44 -116 -40 -104" stroke={C.mustard} strokeWidth={4} fill="none" />
+            <path d="M -142 70 L -106 40" stroke={BOMBER.dark} strokeWidth={10} strokeLinecap="round" />
+          </g>
+        }
+      />
+    </g>
+  );
+};
+
+const ShawlCardigan: FC<{under?: Print}> = ({under}) => {
+  const gap = under ? 78 : 46;
+  const v = under ? -50 : 20;
+  return (
+    <g>
+      <UnderTee plain={OFF_WHITE} under={under} />
+      <OpenJacket
+        {...OATMEAL}
+        gap={gap}
+        v={v}
+        side={
+          <g>
+            {/* cable knit: a chain of twists down the front */}
+            {[-20, 14, 48, 82, 116, 150].map((y) => (
+              <path key={y} d={`M -128 ${y} C -112 ${y + 8} -112 ${y + 26} -128 ${y + 34} M -112 ${y} C -128 ${y + 8} -128 ${y + 26} -112 ${y + 34}`} stroke={OATMEAL.dark} strokeWidth={5} fill="none" />
+            ))}
+            <path d={panelEdge(gap, v)} transform="translate(-14 0)" stroke="#cbb88f" strokeWidth={30} fill="none" />
+            <path d={panelEdge(gap, v)} transform="translate(-30 0)" stroke={OATMEAL.dark} strokeWidth={3} fill="none" />
+            {[60, 126].map((y) => (
+              <g key={y}>
+                <rect x={-gap - 34} y={y - 6} width={26} height={12} rx={6} fill="#6e4f2a" />
+              </g>
+            ))}
+          </g>
+        }
+      />
+    </g>
+  );
+};
+
+const TrackJacket: FC<{under?: Print}> = ({under}) => {
+  const gap = under ? UNDER_GAP : 26;
+  const v = under ? -70 : -60;
+  return (
+    <g>
+      <UnderTee plain={OFF_WHITE} under={under} />
+      <OpenJacket
+        {...TRACK}
+        gap={gap}
+        v={v}
+        side={
+          <g>
+            <path d={panelEdge(gap, v)} transform="translate(-10 0)" stroke={C.creamLight} strokeWidth={8} fill="none" />
+            <path d={panelEdge(gap, v)} transform="translate(-20 0)" stroke={C.teal} strokeWidth={8} fill="none" />
+            <path d={panelEdge(gap, v)} stroke="#e8e1d2" strokeWidth={3} strokeDasharray="2 4" fill="none" />
+            <path d="M -66 -146 C -54 -132 -46 -122 -42 -112" stroke={TRACK.dark} strokeWidth={20} fill="none" strokeLinecap="round" />
+          </g>
+        }
+      />
+    </g>
+  );
+};
+
+/** A 5x4 pixel heart, as [column, row] cells. */
+const PIXEL_HEART: [number, number][] = [[0, 0], [1, 0], [3, 0], [4, 0], [0, 1], [1, 1], [2, 1], [3, 1], [4, 1], [1, 2], [2, 2], [3, 2], [2, 3]];
+
+/** Three enamel pins on the viewer's-left front: a pixel heart, an in-game blast and a star. */
+const Pins: FC = () => (
+  <g>
+    <g transform="translate(-94 -52)">
+      {PIXEL_HEART.map(([px, py]) => (
+        <rect key={`${px}${py}`} x={px * 6 - 15} y={py * 6 - 12} width={6} height={6} fill="#d24b3e" />
+      ))}
+    </g>
+    <g transform="translate(-98 -16)">
+      <path d="M 0 -18 L 5 -6 L 17 -9 L 9 1 L 17 12 L 4 8 L 0 19 L -5 8 L -17 12 L -9 1 L -17 -9 L -5 -6 Z" fill={C.mustard} stroke="#a04a20" strokeWidth={2.5} strokeLinejoin="round" />
+      <circle cx={0} cy={1} r={5} fill="#fff4d8" />
+    </g>
+    <g transform="translate(-102 24)">
+      <circle r={15} fill={C.teal} stroke={C.creamLight} strokeWidth={3} />
+      <path d="M 0 -9 L 2.6 -3 L 9 -3 L 4 1.5 L 5.6 8 L 0 4.4 L -5.6 8 L -4 1.5 L -9 -3 L -2.6 -3 Z" fill={C.creamLight} />
+    </g>
+  </g>
+);
+
+/** A chunky digital watch on the forearm, just above the paw. */
+const Watch: FC<{arm: ArmSpec}> = ({arm}) => {
+  const dx = arm.p[0] - arm.e[0];
+  const dy = arm.p[1] - arm.e[1];
+  const len = Math.hypot(dx, dy);
+  const x = arm.p[0] - (dx / len) * 34;
+  const y = arm.p[1] - (dy / len) * 34;
+  const angle = (Math.atan2(dy, dx) * 180) / Math.PI;
+  return (
+    <g transform={`translate(${x} ${y}) rotate(${angle})`}>
+      <rect x={-8} y={-27} width={16} height={54} rx={4} fill="#2c3038" />
+      <rect x={-13} y={-16} width={26} height={32} rx={6} fill="#4a4f59" />
+      <rect x={-8} y={-11} width={16} height={22} rx={3} fill="#b9c99a" />
+      <path d="M -3 -6 L -3 6 M 3 -6 L 3 6" stroke="#2e3a22" strokeWidth={2.5} />
+    </g>
+  );
+};
+
+/** A closed laptop with stickers, carried in place of the notebook. */
+const Laptop: FC<{x: number; y: number; rot: number}> = ({x, y, rot}) => (
+  <g transform={`translate(${x} ${y}) rotate(${rot})`}>
+    <rect x={-62} y={-84} width={124} height={168} rx={10} fill="#a9adb4" />
+    <rect x={-62} y={-84} width={10} height={168} rx={4} fill="#8c9097" />
+    <circle cx={30} cy={-50} r={18} fill={C.teal} />
+    <path d="M -8 -56 L -4 -46 L 6 -46 L -2 -40 L 1 -30 L -8 -36 L -17 -30 L -14 -40 L -22 -46 L -12 -46 Z" transform="translate(38 -6)" fill={C.creamLight} />
+    <rect x={14} y={-12} width={34} height={24} rx={4} fill={C.mustard} transform="rotate(-10 31 0)" />
+    {PIXEL_HEART.map(([px, py]) => (
+      <rect key={`${px}${py}`} x={14 + px * 7} y={22 + py * 7} width={7} height={7} fill="#d24b3e" />
+    ))}
+    <rect x={14} y={56} width={38} height={18} rx={9} fill="#f1ece2" />
+  </g>
+);
+
+const ROUND_GLASSES: Outfit[] = [
+  'professor', 'explainer', 'mix', 'zip-hoodie', 'studio', 'flannel', 'cardigan', 'chore', 'tee-beanie', 'tee',
+  'denim', 'cord', 'bomber', 'shawl', 'flannel-teal', 'track',
+];
 
 const SWEATER_CLOTH: Cloth = {color: C.mustard, dark: C.mustardDark};
 const SLEEVES: Partial<Record<Outfit, Cloth>> = {
@@ -689,6 +928,12 @@ const SLEEVES: Partial<Record<Outfit, Cloth>> = {
   chore: CANVAS,
   'tee-beanie': CHARCOAL,
   tee: CHARCOAL,
+  denim: DENIM,
+  cord: CORD,
+  bomber: BOMBER,
+  shawl: OATMEAL,
+  'flannel-teal': TEAL_FLANNEL,
+  track: TRACK,
 };
 
 const Arm: FC<{shoulder: [number, number]; arm: ArmSpec; sleeve?: Cloth}> = ({shoulder, arm, sleeve}) => {
@@ -715,8 +960,10 @@ export type OtterProps = {
   blink?: boolean;
   /** Drawn on the open notebook's pages in the `write` pose. */
   notebook?: ReactNode;
-  /** The print on the tee: for the tee outfit, or a tee under the flannel, cardigan or chore jacket. */
+  /** The print on the tee: for the tee outfit, or a tee under any open jacket. */
   print?: Print;
+  /** Small extras, such as rectangular glasses, pins or a watch. */
+  extras?: Accessory[];
   shadow?: boolean;
 };
 
@@ -731,12 +978,12 @@ const onJuggle = (t: number) => {
 const SHOULDER_L: [number, number] = [-112, -100];
 const SHOULDER_R: [number, number] = [112, -100];
 
-export const Otter: FC<OtterProps> = ({x, y, scale, expr, outfit = 'professor', pose = 'rest', tilt = 0, blink = false, notebook, print, shadow = true}) => {
+export const Otter: FC<OtterProps> = ({x, y, scale, expr, outfit = 'professor', pose = 'rest', tilt = 0, blink = false, notebook, print, extras = [], shadow = true}) => {
   const spec = typeof pose === 'string' ? POSES[pose] : pose;
   const book = spec.book;
   const head = (
     <g transform={`translate(0 ${HEAD_Y}) rotate(${tilt} 0 95)`}>
-      <OtterHead expr={expr} outfit={outfit} blink={blink} />
+      <OtterHead expr={expr} outfit={outfit} blink={blink} extras={extras} />
     </g>
   );
   return (
@@ -761,9 +1008,17 @@ export const Otter: FC<OtterProps> = ({x, y, scale, expr, outfit = 'professor', 
       {outfit === 'cardigan' && <Cardigan under={print} />}
       {outfit === 'chore' && <ChoreJacket under={print} />}
       {(outfit === 'tee-beanie' || outfit === 'tee') && <GraphicTee print={print} />}
+      {outfit === 'denim' && <Denim under={print} />}
+      {outfit === 'cord' && <Cord under={print} />}
+      {outfit === 'bomber' && <Bomber under={print} />}
+      {outfit === 'shawl' && <ShawlCardigan under={print} />}
+      {outfit === 'flannel-teal' && <Flannel under={print} cloth={TEAL_FLANNEL} line={C.creamLight} />}
+      {outfit === 'track' && <TrackJacket under={print} />}
+      {extras.includes('pins') && <Pins />}
       {head}
       {(outfit === 'lab' || outfit === 'mix') && <Headphones />}
-      {book?.kind === 'closed' && <ClosedNotebook x={book.x} y={book.y} rot={book.rot} />}
+      {book?.kind === 'closed' && !extras.includes('laptop') && <ClosedNotebook x={book.x} y={book.y} rot={book.rot} />}
+      {book?.kind === 'closed' && extras.includes('laptop') && <Laptop x={book.x} y={book.y} rot={book.rot} />}
       {book?.kind === 'open' && (
         <OpenNotebook x={book.x} y={book.y} rot={book.rot}>
           {notebook}
@@ -777,6 +1032,7 @@ export const Otter: FC<OtterProps> = ({x, y, scale, expr, outfit = 'professor', 
         </g>
       )}
       {spec.rightInFront && <Arm shoulder={SHOULDER_R} arm={spec.R} sleeve={SLEEVES[outfit]} />}
+      {extras.includes('watch') && <Watch arm={spec.L} />}
       {spec.pebbles && (
         <g>
           <path d={`M ${JUGGLE[0][0]} ${JUGGLE[0][1]} C ${JUGGLE[1][0]} ${JUGGLE[1][1]} ${JUGGLE[2][0]} ${JUGGLE[2][1]} ${JUGGLE[3][0]} ${JUGGLE[3][1]}`} stroke={C.ink} strokeWidth={3} strokeDasharray="4 14" strokeOpacity={0.3} fill="none" strokeLinecap="round" />

@@ -78,6 +78,8 @@ Round 6 keeps the flannel and the cardigan and tries six prints made as bold sil
 
 Feedback on round 6: all of them work except the controller.
 
+Round 7 widens the options again, at the person's request (more clothing and possibly accessories). Six more open layers over the kept print tee: a denim jacket, an olive cord overshirt, a navy bomber, a chunky shawl-collar cardigan, the flannel in teal, and a mustard track jacket. Then accessories on the flannel or cardigan: rectangular glasses (the open glasses question), a pencil behind the ear, enamel pins, a digital watch, a stickered laptop in place of the notebook, and a few of these together.
+
 ## Wardrobe
 
 The settled look, worked out over the rounds above:

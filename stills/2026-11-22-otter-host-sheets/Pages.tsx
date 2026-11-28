@@ -3,7 +3,7 @@
 import type {FC} from 'react';
 import {FONT, FONT_WEIGHT} from '../../lib/text';
 import type {PageProps} from '../../lib/still';
-import {C, Otter, OtterHead, type Expression, type Outfit, type Pose} from '../../lib/otter/Otter';
+import {C, Otter, OtterHead, type Accessory, type Expression, type Outfit, type Pose} from '../../lib/otter/Otter';
 import type {Print} from '../../lib/otter/Prints';
 import {ACCENT, BODY_FONT, Caption, grid, Heading, INK, Paper, unit} from '../../lib/sheet';
 
@@ -35,7 +35,7 @@ export const EXPRESSIONS: {name: string; note: string; expr: Expression; tilt?: 
 
 /* ---------- 1: outfit directions ---------- */
 
-type Direction = {outfit: Outfit; name: string; note: string; print?: Print};
+type Direction = {outfit: Outfit; name: string; note: string; print?: Print; extras?: Accessory[]};
 
 const DIRECTIONS: Direction[] = [
   {outfit: 'professor', name: 'A · Professor', note: 'round glasses, sweater vest, bow tie'},
@@ -100,6 +100,27 @@ const ROUND_6: Direction[] = [
   {outfit: 'flannel', print: 'sprite', name: 'Q6 · Pixel self-portrait', note: 'himself, 8x8'},
 ];
 
+// Round 7: the wardrobe is settled (flannel or cardigan over a print tee), but
+// the person wanted more clothing options and possibly accessories. Six more
+// open layers over the kept prints, then accessories on the two kept jackets.
+const ROUND_7_JACKETS: Direction[] = [
+  {outfit: 'denim', print: 'gunship-tilt', name: 'R1 · Denim jacket', note: 'brass buttons, mustard stitching'},
+  {outfit: 'cord', print: 'tank', name: 'R2 · Cord overshirt', note: 'olive corduroy, patch pocket'},
+  {outfit: 'bomber', print: 'rocket', name: 'R3 · Bomber', note: 'navy, striped rib knit'},
+  {outfit: 'shawl', print: 'shooter', name: 'R4 · Shawl cardigan', note: 'chunky oatmeal knit, cable'},
+  {outfit: 'flannel-teal', print: 'sprite', name: 'R5 · Teal flannel', note: 'the flannel in the series’ teal'},
+  {outfit: 'track', print: 'gunship-tilt', name: 'R6 · Track jacket', note: 'mustard, teal and cream stripes'},
+];
+
+const ROUND_7_EXTRAS: Direction[] = [
+  {outfit: 'flannel', print: 'gunship-tilt', extras: ['square-glasses'], name: 'S1 · Rectangular glasses', note: 'the open question: round or square'},
+  {outfit: 'cardigan', print: 'rocket', extras: ['ear-pencil'], name: 'S2 · Pencil behind the ear', note: 'from the brief’s props'},
+  {outfit: 'cardigan', print: 'tank', extras: ['pins'], name: 'S3 · Enamel pins', note: 'pixel heart, in-game blast, star'},
+  {outfit: 'flannel', print: 'shooter', extras: ['watch'], name: 'S4 · Digital watch', note: 'chunky, on the left wrist'},
+  {outfit: 'cardigan', print: 'gunship-tilt', extras: ['laptop'], name: 'S5 · Laptop', note: 'stickered, in place of the notebook'},
+  {outfit: 'flannel', print: 'sprite', extras: ['ear-pencil', 'pins', 'watch'], name: 'S6 · A few together', note: 'pencil, pins and watch'},
+];
+
 const Directions: FC<PageProps & {list: Direction[]; title: string; note: string; pose?: Pose}> = ({width, height, list, title, note, pose = 'rest'}) => {
   const u = unit(width, height);
   const cap = (list.length > 3 ? 80 : 90) * u;
@@ -115,7 +136,7 @@ const Directions: FC<PageProps & {list: Direction[]; title: string; note: string
         const top = c.cy - c.h / 2;
         return (
           <g key={d.name}>
-            <Otter x={c.cx} y={top + (c.h - cap) / 2 - fig.midY * s} scale={s} outfit={d.outfit} print={d.print} expr={{mouth: 'smile', browTilt: 0.2}} pose={pose} />
+            <Otter x={c.cx} y={top + (c.h - cap) / 2 - fig.midY * s} scale={s} outfit={d.outfit} print={d.print} extras={d.extras} expr={{mouth: 'smile', browTilt: 0.2}} pose={pose} />
             <Caption x={c.cx} y={top + c.h - cap + 32 * u} size={(list.length > 3 ? 28 : 30) * u} label={d.name} note={d.note} />
           </g>
         );
@@ -146,6 +167,14 @@ export const SeriesPrintsPage: FC<PageProps> = (p) => (
 
 export const Round6Page: FC<PageProps> = (p) => (
   <Directions {...p} list={ROUND_6} pose="stand" title="Round 6: prints that read" note="Flannel or cardigan, open; bold silhouettes that show between the fronts." />
+);
+
+export const Round7JacketsPage: FC<PageProps> = (p) => (
+  <Directions {...p} list={ROUND_7_JACKETS} pose="stand" title="Round 7: more jackets" note="Six more open layers, each over one of the kept prints." />
+);
+
+export const Round7ExtrasPage: FC<PageProps> = (p) => (
+  <Directions {...p} list={ROUND_7_EXTRAS} pose="stand" title="Round 7: accessories" note="Small extras on the kept flannel and cardigan." />
 );
 
 /* ---------- 2: expressions ---------- */

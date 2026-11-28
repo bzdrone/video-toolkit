@@ -1,6 +1,6 @@
 import {defineStill} from '../../lib/still';
 import {FORMATS} from '../../lib/video';
-import {Directions2Page, Directions3Page, DirectionsPage, PrintsPage, Round6Page, SeriesPrintsPage, ExpressionsPage, InUsePage, PosesPage} from './Pages';
+import {Directions2Page, Directions3Page, DirectionsPage, PrintsPage, Round6Page, Round7ExtrasPage, Round7JacketsPage, SeriesPrintsPage, ExpressionsPage, InUsePage, PosesPage} from './Pages';
 
 export default defineStill({
   title: 'Otter host sheets',
@@ -12,10 +12,12 @@ export default defineStill({
     prints: PrintsPage,
     'series-prints': SeriesPrintsPage,
     'round-6': Round6Page,
+    'round-7-jackets': Round7JacketsPage,
+    'round-7-accessories': Round7ExtrasPage,
     expressions: ExpressionsPage,
     poses: PosesPage,
     'in-use': InUsePage,
   },
   summary:
-    'Character sheets for the otter host: three outfit directions, an expression sheet, a pose sheet, and the host presenting a slide with a lower-third name banner.',
+    'Character sheets for the otter host: rounds of outfit directions, prints and accessories, an expression sheet, a pose sheet, and the host presenting a slide with a lower-third name banner.',
 });
