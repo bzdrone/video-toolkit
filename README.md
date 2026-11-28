@@ -174,7 +174,7 @@ So far:
 
 | Brief | Explored in | Shared code | Used by |
 |---|---|---|---|
-| [The otter host](characters/otter-host/README.md): a children's-show-style host for adults who make games | [otter host sheets](stills/2026-11-22-otter-host-sheets/): outfits, prints and accessories over seven rounds, expressions, poses, tee prints | `lib/otter/`, `lib/explainer/` | [Did an AI crack Navier-Stokes?](videos/2026-11-22-navier-stokes/) |
+| [The otter host](characters/otter-host/README.md): a children's-show-style host for adults who make games | [otter host sheets](stills/2026-11-22-otter-host-sheets/): outfits, prints, accessories and shoes over eight rounds, expressions, poses, tee prints | `lib/otter/`, `lib/explainer/` | [Did an AI crack Navier-Stokes?](videos/2026-11-22-navier-stokes/) |
 | [The Holt](shows/the-holt/README.md): a repeatable episode format with a home set, topic wheel and a TV for shorts | [Holt set](stills/2026-11-22-holt-set/): the set, labelled, and a storyboard of the episode flow | not yet | no episodes yet |
 
 ## Limitations

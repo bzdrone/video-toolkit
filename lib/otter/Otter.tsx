@@ -54,6 +54,8 @@ export type Outfit =
   | 'track';
 /** Small extras worn or carried with any outfit. */
 export type Accessory = 'square-glasses' | 'ear-pencil' | 'pins' | 'watch' | 'laptop';
+/** Footwear; without it he's barefoot. */
+export type Shoe = 'canvas' | 'trainers' | 'chukka' | 'high-tops' | 'wellies';
 export type Eyes = 'open' | 'happy' | 'wide' | 'closed' | 'half';
 export type Mouth = 'smile' | 'talk' | 'o' | 'flat' | 'grin' | 'smirk';
 
@@ -685,6 +687,55 @@ const Beanie: FC = () => (
   </g>
 );
 
+/* ---------- round 8: shoes ---------- */
+
+type ShoeLook = {
+  upper: string;
+  dark: string;
+  sole: string;
+  /** Top of the shaft, for shoes that come up the ankle. */
+  shaft?: number;
+  toe?: string;
+  laces?: string;
+  stripe?: string;
+  shine?: boolean;
+};
+
+const SHOES: Record<Shoe, ShoeLook> = {
+  canvas: {upper: '#efe8da', dark: '#cfc6b4', sole: '#fbf8f1', laces: '#a89f8e', stripe: C.mustard},
+  trainers: {upper: C.teal, dark: C.tealDark, sole: '#f4f0e8', laces: '#f4f0e8', stripe: C.mustard},
+  chukka: {upper: '#b98552', dark: '#93653a', sole: '#d9a15c', shaft: 262, laces: '#5a3a22'},
+  'high-tops': {upper: '#3b3f46', dark: C.teal, sole: '#f4f0e8', shaft: 256, laces: '#f4f0e8'},
+  wellies: {upper: C.mustard, dark: C.mustardDark, sole: '#3a2a20', shaft: 252, shine: true},
+};
+
+/** Both shoes, seen from the front, in place of the bare feet. */
+const Shoes: FC<{kind: Shoe}> = ({kind}) => {
+  const k = SHOES[kind];
+  return (
+    <g>
+      {[-1, 1].map((s) => {
+        const x = s * 64;
+        return (
+          <g key={s}>
+            {k.shaft && <rect x={x - 38} y={k.shaft} width={76} height={306 - k.shaft} rx={16} fill={k.upper} />}
+            {k.shaft && <rect x={x - 38} y={k.shaft} width={76} height={12} rx={6} fill={k.dark} />}
+            {k.shine && <rect x={x - 26} y={k.shaft! + 18} width={9} height={36} rx={4.5} fill="#fff" fillOpacity={0.35} />}
+            <ellipse cx={x} cy={316} rx={56} ry={15} fill={k.sole} />
+            <ellipse cx={x} cy={306} rx={52} ry={21} fill={k.upper} />
+            {k.toe && <ellipse cx={x} cy={312} rx={34} ry={10} fill={k.toe} />}
+            {k.stripe && <path d={`M ${x - s * 50} 304 Q ${x - s * 20} 316 ${x + s * 30} 300`} stroke={k.stripe} strokeWidth={5} fill="none" strokeLinecap="round" />}
+            {k.laces &&
+              [292, 300].map((y) => <path key={y} d={`M ${x - 11} ${y} L ${x + 11} ${y}`} stroke={k.laces} strokeWidth={4} strokeLinecap="round" />)}
+            {k.shaft && k.laces &&
+              [k.shaft + 16, k.shaft + 26].filter((y) => y < 290).map((y) => <path key={y} d={`M ${x - 9} ${y} L ${x + 9} ${y}`} stroke={k.laces} strokeWidth={4} strokeLinecap="round" />)}
+          </g>
+        );
+      })}
+    </g>
+  );
+};
+
 /* ---------- round 7: more jackets, and accessories ---------- */
 
 const DENIM: Cloth = {color: '#4d6f96', dark: '#36526f'};
@@ -964,6 +1015,7 @@ export type OtterProps = {
   print?: Print;
   /** Small extras, such as rectangular glasses, pins or a watch. */
   extras?: Accessory[];
+  shoes?: Shoe;
   shadow?: boolean;
 };
 
@@ -978,7 +1030,7 @@ const onJuggle = (t: number) => {
 const SHOULDER_L: [number, number] = [-112, -100];
 const SHOULDER_R: [number, number] = [112, -100];
 
-export const Otter: FC<OtterProps> = ({x, y, scale, expr, outfit = 'professor', pose = 'rest', tilt = 0, blink = false, notebook, print, extras = [], shadow = true}) => {
+export const Otter: FC<OtterProps> = ({x, y, scale, expr, outfit = 'professor', pose = 'rest', tilt = 0, blink = false, notebook, print, extras = [], shoes, shadow = true}) => {
   const spec = typeof pose === 'string' ? POSES[pose] : pose;
   const book = spec.book;
   const head = (
@@ -994,7 +1046,7 @@ export const Otter: FC<OtterProps> = ({x, y, scale, expr, outfit = 'professor', 
       <path d={TORSO} fill={C.fur} />
       <ellipse cx={0} cy={118} rx={104} ry={158} fill={C.cream} />
       <ellipse cx={0} cy={-116} rx={58} ry={50} fill={C.cream} />
-      <Feet />
+      {shoes ? <Shoes kind={shoes} /> : <Feet />}
       {outfit === 'professor' && <Professor />}
       {outfit === 'naturalist' && <Naturalist />}
       {outfit === 'workshop' && <Workshop />}

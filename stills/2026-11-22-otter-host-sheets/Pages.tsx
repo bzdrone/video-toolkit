@@ -3,7 +3,7 @@
 import type {FC} from 'react';
 import {FONT, FONT_WEIGHT} from '../../lib/text';
 import type {PageProps} from '../../lib/still';
-import {C, Otter, OtterHead, type Accessory, type Expression, type Outfit, type Pose} from '../../lib/otter/Otter';
+import {C, Otter, OtterHead, type Accessory, type Expression, type Shoe, type Outfit, type Pose} from '../../lib/otter/Otter';
 import type {Print} from '../../lib/otter/Prints';
 import {ACCENT, BODY_FONT, Caption, grid, Heading, INK, Paper, unit} from '../../lib/sheet';
 
@@ -35,7 +35,7 @@ export const EXPRESSIONS: {name: string; note: string; expr: Expression; tilt?: 
 
 /* ---------- 1: outfit directions ---------- */
 
-type Direction = {outfit: Outfit; name: string; note: string; print?: Print; extras?: Accessory[]};
+type Direction = {outfit: Outfit; name: string; note: string; print?: Print; extras?: Accessory[]; shoes?: Shoe};
 
 const DIRECTIONS: Direction[] = [
   {outfit: 'professor', name: 'A · Professor', note: 'round glasses, sweater vest, bow tie'},
@@ -136,7 +136,7 @@ const Directions: FC<PageProps & {list: Direction[]; title: string; note: string
         const top = c.cy - c.h / 2;
         return (
           <g key={d.name}>
-            <Otter x={c.cx} y={top + (c.h - cap) / 2 - fig.midY * s} scale={s} outfit={d.outfit} print={d.print} extras={d.extras} expr={{mouth: 'smile', browTilt: 0.2}} pose={pose} />
+            <Otter x={c.cx} y={top + (c.h - cap) / 2 - fig.midY * s} scale={s} outfit={d.outfit} print={d.print} extras={d.extras} shoes={d.shoes} expr={{mouth: 'smile', browTilt: 0.2}} pose={pose} />
             <Caption x={c.cx} y={top + c.h - cap + 32 * u} size={(list.length > 3 ? 28 : 30) * u} label={d.name} note={d.note} />
           </g>
         );
@@ -176,6 +176,57 @@ export const Round7JacketsPage: FC<PageProps> = (p) => (
 export const Round7ExtrasPage: FC<PageProps> = (p) => (
   <Directions {...p} list={ROUND_7_EXTRAS} pose="stand" title="Round 7: accessories" note="Small extras on the kept flannel and cardigan." />
 );
+
+// Round 8: shoes, which may not read from the front; a close-up page shows them larger.
+const ROUND_8: Direction[] = [
+  {outfit: 'cardigan', print: 'gunship-tilt', name: 'T1 · Barefoot', note: 'as he is now'},
+  {outfit: 'flannel', print: 'tank', shoes: 'canvas', name: 'T2 · Canvas low-tops', note: 'off-white, mustard stripe'},
+  {outfit: 'cardigan', print: 'rocket', shoes: 'trainers', name: 'T3 · Retro trainers', note: 'teal, mustard stripe'},
+  {outfit: 'flannel', print: 'shooter', shoes: 'chukka', name: 'T4 · Chukka boots', note: 'tan suede, crepe sole'},
+  {outfit: 'cardigan', print: 'sprite', shoes: 'high-tops', name: 'T5 · High-tops', note: 'charcoal, teal padded collar'},
+  {outfit: 'flannel', print: 'gunship-tilt', shoes: 'wellies', name: 'T6 · Wellies', note: 'mustard, for the riverbank'},
+];
+
+export const Round8ShoesPage: FC<PageProps> = (p) => (
+  <Directions {...p} list={ROUND_8} pose="stand" title="Round 8: shoes" note="Probably hard to read from the front; see the close-ups." />
+);
+
+/** The same six, cropped to the feet and drawn larger. */
+export const Round8CloseUpPage: FC<PageProps> = ({width, height}) => {
+  const u = unit(width, height);
+  const cap = 80 * u;
+  const cells = grid(ROUND_8.length, portrait(width, height) ? 2 : 3, contentBox(width, height));
+  // The region shown, in the otter's local units: the hem down to the ground.
+  const view = {x: -190, y: 150, w: 380, h: 190};
+  return (
+    <Paper width={width} height={height}>
+      <Heading width={width} height={height} kicker={KICKER} title="Round 8: shoes, close up" note="The same six, from the hem down." />
+      {cells.map((c, i) => {
+        const d = ROUND_8[i];
+        const s = Math.min((c.w * 0.9) / view.w, (c.h - cap - 20 * u) / view.h);
+        const top = c.cy - c.h / 2 + 10 * u;
+        const bw = view.w * s;
+        const bh = view.h * s;
+        const bx = c.cx - bw / 2;
+        const id = `shoe-crop-${i}`;
+        return (
+          <g key={d.name}>
+            <defs>
+              <clipPath id={id}>
+                <rect x={bx} y={top} width={bw} height={bh} rx={16 * u} />
+              </clipPath>
+            </defs>
+            <rect x={bx} y={top} width={bw} height={bh} rx={16 * u} fill="#efe5d0" />
+            <g clipPath={`url(#${id})`}>
+              <Otter x={bx - view.x * s} y={top - view.y * s} scale={s} outfit={d.outfit} print={d.print} shoes={d.shoes} expr={{mouth: 'smile'}} pose="stand" />
+            </g>
+            <Caption x={c.cx} y={top + bh + 36 * u} size={28 * u} label={d.name} note={d.note} />
+          </g>
+        );
+      })}
+    </Paper>
+  );
+};
 
 /* ---------- 2: expressions ---------- */
 
