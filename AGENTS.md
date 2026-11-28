@@ -20,6 +20,7 @@ Read README.md and CONTRIBUTING.md before changing the project. The README descr
 ## Kinds of video with a guide
 
 - **Inspiration previs:** when the person wants a video about a game they love or are influenced by, follow `guides/inspiration-previs.md`. Name the inspiration clearly; abstract and rename everything else.
+- **Music:** for music (public-domain compositions arranged in a band's style), follow `guides/music.md`. Every piece has a Credits section recording the composition, the style influence (named, never affiliated), the AI tool and model, and every sample library; no generative audio models; samples stay out of Git.
 
 ## Exploring characters and formats
 

@@ -160,6 +160,7 @@ The expected workflow is a person directing an AI coding agent (such as Claude C
 Some kinds of video have a guide in `guides/` with the extra steps and house style they need:
 
 - [Inspiration previs](guides/inspiration-previs.md): an original game abstracted from a game we love (named as the inspiration), shown as a 2D gameplay previs.
+- [Music](guides/music.md): a public-domain composition arranged in a modern band's style (named as the influence), made with code and licensed recorded samples, with full credits for every source.
 
 **Model-generated videos** are made differently: a video generation model (listed in [AI-ASSISTANCE.md](AI-ASSISTANCE.md)) produces the footage from prompts or reference images. Their folders keep the prompts, inputs, the generator and model used, and its settings, so the process is recorded even though the footage can't be re-rendered from code. A mixed video combines both: code-rendered scenes with generated clips, images or sound. Every model-generated or mixed video's README says which parts were generated and by what.
 
