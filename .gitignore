@@ -1,6 +1,11 @@
 node_modules/
 out/
 renders/
+# Still sets are code only; their sheets render to renders/.
+stills/**/*.png
+stills/**/*.jpg
+stills/**/*.jpeg
+stills/**/*.webp
 *.mp4
 *.mov
 *.webm

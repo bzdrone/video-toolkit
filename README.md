@@ -124,7 +124,7 @@ out/                     not committed: build output
 local/                   not committed: this machine's settings, such as hosting targets
 ```
 
-Source lives in `videos/`, `stills/` and `lib/`. Written briefs live in `characters/` and `shows/`. Everything rendered goes to `renders/` or `out/` and can be rebuilt from source. The only images committed are each video's `preview.jpg` and `thumb.jpg`.
+Source lives in `videos/`, `stills/` and `lib/`. Written briefs live in `characters/` and `shows/`. Everything rendered goes to `renders/` or `out/` and can be rebuilt from source. The only images committed are each video's `preview.jpg` and `thumb.jpg`. Still sets are committed as code only, never as rendered sheets.
 
 ## Video log
 
