@@ -114,7 +114,17 @@ videos/
   <date>-<slug>/         one video: video.tsx, its scenes, art, sound, README, preview.jpg
 stills/
   <date>-<slug>/         one set of still images: still.tsx, its pages and art, README
+guides/                  how-tos for particular kinds of video
+renders/                 not committed: what you look at
+  <video>/               <format>.mp4, and frames/<format>-<frame>.png
+  <still>/               <page>-<format>.png
+out/                     not committed: build output
+  <video>/               soundtrack.wav
+  site/                  the video log, ready to host
+local/                   not committed: this machine's settings, such as hosting targets
 ```
+
+Source lives in `videos/`, `stills/` and `lib/`. Written briefs live in `characters/` and `shows/`. Everything rendered goes to `renders/` or `out/` and can be rebuilt from source. The only images committed are each video's `preview.jpg` and `thumb.jpg`.
 
 ## Video log
 
@@ -156,7 +166,7 @@ Writing a video by hand works the same way without the agent; the toolkit doesn'
 Not everything starts as a video. Recurring pieces (a host, a set, an episode format) are worked out first, so that many videos can reuse them:
 
 1. **Write the brief.** A Markdown document describing the character or format, kept in `characters/<name>/` or `shows/<name>/`. It's a living draft: each round of feedback updates it, and Git keeps its history.
-2. **Explore in stills.** A still set in `stills/` draws the options as sheets: outfits side by side, expression and pose sheets, a labelled set, a storyboard of an episode. Each round is a new page, so earlier rounds stay for comparison, and the still set's README quotes the feedback that led to each one.
+2. **Explore in stills.** A still set in `stills/` draws the options as sheets: outfits side by side, expression and pose sheets, a labelled set, a storyboard of an episode. Each round is a new page in the same still set, not a new folder, so earlier rounds stay for comparison, and the still set's README quotes the feedback that led to each one. Each character or show has one still set. The set's folder holds only the code; its sheets render to `renders/<still>/` and aren't committed.
 3. **Settle and promote.** Once a design is chosen, its drawing code moves to `lib/`, so videos can use it.
 4. **Use it in videos.** Videos then build on the shared pieces, and a video that doesn't work out is kept but marked not to publish (see [CONTRIBUTING.md](CONTRIBUTING.md#when-a-video-doesnt-work-out)).
 
