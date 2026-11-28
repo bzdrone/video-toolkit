@@ -1,6 +1,8 @@
 node_modules/
 out/
 renders/
+# Recorded instrument samples: fetched by `npm run samples`, too large for Git.
+samples/
 # Still sets are code only; their sheets render to renders/.
 stills/**/*.png
 stills/**/*.jpg

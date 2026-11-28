@@ -11,6 +11,7 @@
     "audio": "tsx lib/render/cli.tsx --audio-only",
     "frame": "tsx lib/render/cli.tsx --frame",
     "render": "tsx lib/render/cli.tsx",
+    "samples": "tsx lib/audio/samples-cli.ts",
     "site": "tsx site/build.tsx",
     "site:serve": "tsx site/serve.ts",
     "site:publish": "node site/publish.mjs",

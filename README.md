@@ -60,6 +60,7 @@ npm run render -- --scale 0.5                    # half-resolution draft
 npm run render -- --blur 1                       # no motion blur (faster)
 npm run frame -- battle-victory 360,780 vertical # PNGs of single frames
 npm run audio -- battle-victory                  # soundtrack only
+npm run samples                                  # download recorded samples some music needs (~250 MB)
 npm run stills                                   # list still sets
 npm run still -- otter-host-sheets poses wide    # a still set's pages as PNGs (all pages and formats by default)
 npm run site                                     # build the video log -> out/site/
@@ -100,6 +101,8 @@ lib/                     the toolkit, shared by every video
   audio/dsp.ts           oscillators (sine, saw, pulse), noise, filters, reverb, mixing, limiter, WAV
   audio/instruments.ts   synthesized drums, bass, pad, brass
   audio/sfx.ts           sound effects used by several videos (explosion)
+  audio/guitar.ts        plucked-string electric guitar, power chords, amp distortion
+  audio/kit.ts           a recorded acoustic drum kit (samples fetched by `npm run samples`)
   text.tsx               font stack and shadowed text label
   sheet.tsx              sheet pages for stills: notebook-paper background, heading, grid, captions
   otter/                 the otter host (characters/otter-host): figure, outfits, expressions, poses, props, tee prints
@@ -121,6 +124,7 @@ renders/                 not committed: what you look at
 out/                     not committed: build output
   <video>/               soundtrack.wav
   site/                  the video log, ready to host
+samples/                 not committed: recorded instrument samples, fetched by `npm run samples`
 local/                   not committed: this machine's settings, such as hosting targets
 ```
 
@@ -194,7 +198,7 @@ These describe the toolkit and its code-rendered videos.
 
 ## Assets and licenses
 
-Each video's README records the source and license of any asset it uses, and the license of the video itself (CC BY 4.0, see [License](#license)). So far no video uses external assets: art is drawn in code and sound is synthesized.
+Each video's README records the source and license of any asset it uses, and the license of the video itself (CC BY 4.0, see [License](#license)). Art is drawn in code. Sound is synthesized, except where a README credits recorded samples: the music experiments use the MuldjordKit drum samples (CC BY 4.0), which aren't in Git and are fetched by `npm run samples`.
 
 Model-generated footage is governed by the generating service's terms of use. A model-generated or mixed video's README records the generator, the model, the plan or account type it was made on, and what those terms allow (publication, commercial use, required attribution or labeling). Where those terms don't allow it, the generated parts aren't offered under CC BY 4.0, and the README says which license or terms apply instead.
 
