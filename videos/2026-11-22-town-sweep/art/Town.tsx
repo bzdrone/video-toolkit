@@ -5,6 +5,7 @@
 
 import type {FC, ReactElement} from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
+import {shade} from '../../../lib/color';
 import {hash, mulberry32} from '../../../lib/random';
 import {BLOCKS, CENTER, RING, ROADS, ROAD_HALF, SIDEWALK, WORLD, type Block, type Building, type Car, type Tree} from '../../../lib/town-sweep/town';
 
@@ -25,19 +26,6 @@ const C = {
   water: '#5fa9d6',
   stone: '#cfc5b0',
 };
-
-/** Lightens (amount > 0) or darkens (amount < 0) a #rrggbb colour. */
-export function shade(hex: string, amount: number): string {
-  const n = parseInt(hex.slice(1), 16);
-  const ch = (v: number) => {
-    const out = amount >= 0 ? v + (255 - v) * amount : v * (1 + amount);
-    return Math.round(Math.max(0, Math.min(255, out)));
-  };
-  const r = ch((n >> 16) & 255);
-  const g = ch((n >> 8) & 255);
-  const b = ch(n & 255);
-  return `#${((r << 16) | (g << 8) | b).toString(16).padStart(6, '0')}`;
-}
 
 /* ------------------------------------------------------------------- Blocks */
 

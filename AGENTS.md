@@ -17,9 +17,10 @@ Read README.md and CONTRIBUTING.md before changing the project. The README descr
 - The otter host's running bit is that every game needs more explosions. Keep it explicitly about games and on-screen, in-game explosions, in scripts, prints, captions and docs.
 - On Windows, a PNG open in a viewer or Explorer preview can't be overwritten (`UNKNOWN: unknown error, open ...`). Retry, or render elsewhere with `npm run still -- --out <dir>`. To prove a refactor of shared code changes nothing, render to a separate folder before and after and compare hashes.
 
-## Kinds of video with a guide
+## Kinds of work with a guide
 
 - **Inspiration previs:** when the person wants a video about a game they love or are influenced by, follow `guides/inspiration-previs.md`. Name the inspiration clearly; abstract and rename everything else.
+- **Sprite sheets:** when the person wants a video's art as game assets, follow `guides/sprite-sheets.md`. The sheet draws from the video's own code (moved to `lib/` first, with the video's frames proven unchanged), on a transparent background, with its layout recorded in the still set's README.
 - **Music:** for music (public-domain compositions arranged in a band's style), follow `guides/music.md`. Every piece has a Credits section recording the composition, the style influence (named, never affiliated), the AI tool and model, and every sample library; no generative audio models; samples stay out of Git.
 
 ## Exploring characters and formats

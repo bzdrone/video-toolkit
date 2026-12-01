@@ -4,7 +4,7 @@ A toolkit for making videos with code, and the series of videos made with it.
 
 - **The toolkit** (`lib/`) turns code into finished video: frames drawn as SVG, sound and music synthesized in TypeScript, encoded to MP4 in several aspect ratios.
 - **The videos** (`videos/`) are a growing series, each in its own folder, made to be published. Each new video reuses the toolkit and adds to it.
-- **Stills** (`stills/`) are still images drawn the same way, such as character sheets, storyboards and slides, rendered to PNG.
+- **Stills** (`stills/`) are still images drawn the same way, such as character sheets, storyboards, slides and sprite sheets for games, rendered to PNG.
 - **Characters and shows** (`characters/`, `shows/`) are written briefs for recurring hosts and reusable episode formats. They're explored in stills before videos use them (see [Exploring characters and formats](#exploring-characters-and-formats)).
 
 The series has two kinds of video, and each video says which it is:
@@ -103,10 +103,12 @@ lib/                     the toolkit, shared by every video
   audio/sfx.ts           sound effects used by several videos (explosion)
   audio/guitar.ts        plucked-string electric guitar, power chords, amp distortion
   audio/kit.ts           a recorded acoustic drum kit (samples fetched by `npm run samples`)
+  color.ts               colour helpers (shade)
   text.tsx               font stack and shadowed text label
   sheet.tsx              sheet pages for stills: notebook-paper background, heading, grid, captions
   otter/                 the otter host (characters/otter-host): figure, outfits, expressions, poses, props, tee prints
   explainer/             the host explaining at a chalkboard: script format, scene and soundtrack
+  topdown/               top-down vehicles and items from Town sweep, shared with its sprite sheets
   render/                CLIs (videos and stills), worker pool, SVG cleanup and rasterizing
   town-sweep/            Town sweep's game (simulation, town, HUD, soundtrack), shared by its 2D and 3D videos
   command-seat/          Command Seat's game (script, terrain layout, HUD, posters, palette, soundtrack), shared by its 2D and 3D videos
@@ -117,7 +119,7 @@ videos/
   <date>-<slug>/         one video: video.tsx, its scenes, art, sound, README, preview.jpg
 stills/
   <date>-<slug>/         one set of still images: still.tsx, its pages and art, README
-guides/                  how-tos for particular kinds of video
+guides/                  how-tos for particular kinds of video, and for sprite sheets
 renders/                 not committed: what you look at
   <video>/               <format>.mp4, and frames/<format>-<frame>.png
   <still>/               <page>-<format>.png

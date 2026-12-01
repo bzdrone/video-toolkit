@@ -4,8 +4,9 @@
 import type {FC} from 'react';
 import {hash, range} from '../../../lib/random';
 import {FONT, FONT_WEIGHT} from '../../../lib/text';
-import type {Arrival, Hit, Item, ItemKind, Kill} from '../../../lib/town-sweep/sim';
-import {ITEM_LOOK, ITEM_SCORE} from '../../../lib/town-sweep/sim';
+import {ITEM_BADGE_POINTS, ITEM_LOOK, ItemIcon} from '../../../lib/topdown/items';
+import type {Arrival, Hit, Item, Kill} from '../../../lib/town-sweep/sim';
+import {ITEM_SCORE} from '../../../lib/town-sweep/sim';
 import {WORLD} from '../../../lib/town-sweep/town';
 
 /** Gradients used by the effects. */
@@ -143,23 +144,7 @@ export const HitSpark: FC<{h: Hit; age: number}> = ({h, age}) => {
 
 /* -------------------------------------------------------------------- Items */
 
-const ItemIcon: FC<{kind: ItemKind}> = ({kind}) => {
-  if (kind === 'rapid') return <polygon points="2,-9 -5,1 0,1 -2,9 5,-1 0,-1" fill="#fff" />;
-  if (kind === 'triple')
-    return (
-      <g fill="none" stroke="#fff" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round">
-        <polyline points="-6,-2 0,-8 6,-2" />
-        <polyline points="-6,4 0,-2 6,4" />
-        <polyline points="-6,10 0,4 6,10" transform="translate(0 -3)" />
-      </g>
-    );
-  const pts = Array.from({length: 10}, (_, i) => {
-    const a = (i / 10) * Math.PI * 2 - Math.PI / 2;
-    const r = i % 2 ? 4 : 9.5;
-    return `${Math.cos(a) * r},${Math.sin(a) * r}`;
-  }).join(' ');
-  return <polygon points={pts} fill="#fff" />;
-};
+export {ITEM_LOOK};
 
 /** An item on the road: beams in, pulses, blinks before it expires, bursts when collected. */
 export const ItemView: FC<{item: Item; frame: number}> = ({item, frame}) => {
@@ -192,7 +177,7 @@ export const ItemView: FC<{item: Item; frame: number}> = ({item, frame}) => {
       <ellipse cx={4} cy={6} rx={13 * appear} ry={11 * appear} fill="#000" fillOpacity={0.3 * blink} />
       <g transform={`scale(${appear * Math.max(0.15, Math.abs(spin))} ${appear})`}>
         <polygon
-          points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"
+          points={ITEM_BADGE_POINTS}
           fill={look.color}
           fillOpacity={blink}
           stroke={look.light}
