@@ -7,22 +7,24 @@ import {pathToFileURL} from 'node:url';
 import type {Video} from './video';
 
 export const VIDEOS_DIR = resolve('videos');
+export const MUSIC_DIR = resolve('music');
 
 /** A video folder and its loaded definition. */
 export type Loaded = {name: string; file: string; video: Video};
 
 /** Video folder names, oldest first (folders start with their date). */
-export function listVideos(): string[] {
-  return readdirSync(VIDEOS_DIR, {withFileTypes: true})
-    .filter((d) => d.isDirectory() && existsSync(join(VIDEOS_DIR, d.name, 'video.tsx')))
+export function listVideos(dir = VIDEOS_DIR): string[] {
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir, {withFileTypes: true})
+    .filter((d) => d.isDirectory() && existsSync(join(dir, d.name, 'video.tsx')))
     .map((d) => d.name)
     .sort();
 }
 
 /** Finds a video folder by its full name or its ending after the date prefix; the newest without one. */
-export function findVideo(arg: string | undefined): string {
-  const all = listVideos();
-  if (all.length === 0) throw new Error('No videos found in videos/.');
+export function findVideo(arg: string | undefined, dir = VIDEOS_DIR): string {
+  const all = listVideos(dir);
+  if (all.length === 0) throw new Error(`No renderable projects found in ${dir}.`);
   if (!arg) return all[all.length - 1];
   const matches = all.filter((n) => n === arg || n.endsWith(`-${arg}`));
   if (matches.length === 1) return matches[0];
@@ -31,8 +33,8 @@ export function findVideo(arg: string | undefined): string {
   );
 }
 
-export async function loadVideo(name: string): Promise<Loaded> {
-  const file = join(VIDEOS_DIR, name, 'video.tsx');
+export async function loadVideo(name: string, dir = VIDEOS_DIR): Promise<Loaded> {
+  const file = join(dir, name, 'video.tsx');
   const video: Video = (await import(pathToFileURL(file).href)).default;
   return {name, file, video};
 }

@@ -5,7 +5,7 @@
 //
 // The video is the first argument: a folder name in videos/ or its ending
 // (`battle-victory` finds `2026-11-22-battle-victory`). Without one, the newest
-// video is used.
+// video is used. Name a piece in music/ explicitly to render its WAV or title card.
 //
 // Usage:
 //   npm run render                               newest video, every format
@@ -21,7 +21,7 @@ import {mkdirSync, writeFileSync} from 'node:fs';
 import {availableParallelism} from 'node:os';
 import {Worker} from 'node:worker_threads';
 import {writeWav} from '../audio/dsp';
-import {findVideo, listVideos, loadVideo, type Loaded} from '../videos';
+import {MUSIC_DIR, VIDEOS_DIR, findVideo, listVideos, loadVideo, type Loaded} from '../videos';
 import type {FrameJob, FrameResult, WorkerData} from './frame-worker';
 import {rasterize} from './rasterize';
 
@@ -140,10 +140,14 @@ async function main() {
   };
   const isFrameList = (a: string) => /^[\d.,]+$/.test(a);
   const words = positional.filter((a) => !isFrameList(a));
-  const matchesVideo = (a: string) => listVideos().some((n) => n === a || n.endsWith(`-${a}`));
-  // The first word names the video if it matches one; the rest are formats.
-  const videoArg = words.length && matchesVideo(words[0]) ? words[0] : undefined;
-  const v = await loadVideo(findVideo(videoArg));
+  const matches = (dir: string) => words.length > 0 && listVideos(dir).some((n) => n === words[0] || n.endsWith(`-${words[0]}`));
+  const matchesVideo = matches(VIDEOS_DIR);
+  const matchesMusic = matches(MUSIC_DIR);
+  if (matchesVideo && matchesMusic) throw new Error(`"${words[0]}" matches both a video and a music piece; use the full folder name.`);
+  // A named music piece uses the same renderer; the default stays video-only.
+  const dir = matchesMusic ? MUSIC_DIR : VIDEOS_DIR;
+  const videoArg = matchesVideo || matchesMusic ? words[0] : undefined;
+  const v = await loadVideo(findVideo(videoArg, dir), dir);
   const formats = words.slice(videoArg ? 1 : 0);
   const unknown = formats.filter((a) => !(a in v.video.formats));
   if (unknown.length) {
@@ -151,7 +155,7 @@ async function main() {
   }
   const scale = Number(flag('--scale') ?? 1);
   const samples = Math.max(1, Math.round(Number(flag('--blur') ?? 4)));
-  console.log(`video: ${v.name}`);
+  console.log(`${matchesMusic ? 'music' : 'video'}: ${v.name}`);
 
   if (args.includes('--frame')) {
     const frames = (positional.find(isFrameList) ?? '0').split(',').map(Number);

@@ -1,15 +1,16 @@
 # Video Toolkit
 
-A toolkit for making videos with code, and the series of videos made with it.
+A toolkit for rendering videos, music, and still images from code, and a collection of work made with it.
 
-- **The toolkit** (`lib/`) turns code into finished video: frames drawn as SVG, sound and music synthesized in TypeScript, encoded to MP4 in several aspect ratios.
+- **The toolkit** (`lib/`) draws frames and mixes audio from code. It can render MP4 videos in several aspect ratios and export standalone soundtracks as WAV.
 - **The videos** (`videos/`) are a growing series, each in its own folder, made to be published. Each new video reuses the toolkit and adds to it.
+- **Music** (`music/`) is rendered from a score written in code. Instruments are synthesized or played using licensed samples of individual notes and drum hits. The code performs and mixes the arrangement locally; no generative audio model is used. See the [music guide](guides/music.md) and [how to build Toccata, Thrashed](music/2026-11-28-toccata-thrashed/README.md#build-and-listen).
 - **Stills** (`stills/`) are still images drawn the same way, such as character sheets, storyboards, slides and sprite sheets for games, rendered to PNG.
 - **Characters and shows** (`characters/`, `shows/`) are written briefs for recurring hosts and reusable episode formats. They're explored in stills before videos use them (see [Exploring characters and formats](#exploring-characters-and-formats)).
 
 The series has two kinds of video, and each video says which it is:
 
-- **Code-rendered:** the video is ordinary code, usually written by an AI coding agent from a short brief and reviewed by a person, and the toolkit draws every frame and synthesizes every sound from it (see [How videos are made](#how-videos-are-made)). No model generates the pictures or sound. Because the result is code, the video is reproducible, editable and versionable: change a line, re-render.
+- **Code-rendered:** the video is ordinary code, usually written by an AI coding agent from a short brief and reviewed by a person, and the toolkit draws every frame and produces the audio from synthesis or credited instrument samples (see [How videos are made](#how-videos-are-made)). No model generates the pictures or sound. Because the result is code, the video is reproducible, editable and versionable: change a line, re-render.
 - **Model-generated:** a video generation model produces the footage from prompts or reference images. These videos are not reproducible from code. A video can also be *mixed*: code-rendered, with model-generated parts.
 
 So far every video is code-rendered. Model-generated and mixed videos will be added; see [AI-ASSISTANCE.md](AI-ASSISTANCE.md) for the AI tools and models used across the project.
@@ -59,8 +60,9 @@ npm run render -- battle-victory wide            # one format
 npm run render -- --scale 0.5                    # half-resolution draft
 npm run render -- --blur 1                       # no motion blur (faster)
 npm run frame -- battle-victory 360,780 vertical # PNGs of single frames
-npm run audio -- battle-victory                  # soundtrack only
-npm run samples                                  # download recorded samples some music needs (~250 MB)
+npm run audio -- battle-victory                  # soundtrack from a video in videos/
+npm run audio -- toccata-thrashed                # standalone piece from music/
+npm run samples                                  # download recorded samples some music needs (~630 MB on disk)
 npm run stills                                   # list still sets
 npm run still -- otter-host-sheets poses wide    # a still set's pages as PNGs (all pages and formats by default)
 npm run site                                     # build the video log -> out/site/
@@ -68,7 +70,7 @@ npm run site:serve                               # preview it at http://localhos
 npm run typecheck
 ```
 
-Output goes to `renders/<video>/<format>.mp4`, frames to `renders/<video>/frames/`, still images to `renders/<still>/<page>-<format>.png`, soundtracks to `out/<video>/soundtrack.wav`, and the video log to `out/site/`. Rendered output is not committed.
+Music and video share the same output directories: WAVs go to `out/<name>/soundtrack.wav`, and MP4s (including optional music title-card videos) go to `renders/<name>/<format>.mp4`. Frames go to `renders/<name>/frames/`, still images to `renders/<still>/<page>-<format>.png`, and the video log to `out/site/`. Rendered output is not committed.
 
 ## How it works
 
@@ -82,7 +84,7 @@ React components ──renderToStaticMarkup──▶ SVG ──resvg──▶ RG
 - **React** (MIT) is used only as a templating language for SVG; nothing runs in a browser.
 - **resvg** (`@resvg/resvg-js`, MPL-2.0) rasterizes each frame in-process.
 - **ffmpeg** (installed system-wide; LGPL/GPL) encodes H.264 + AAC.
-- **Audio** is synthesized in TypeScript (oscillators and seeded noise) and mixed from the same event data that drives the picture, so sound and image stay in sync.
+- **Audio** is rendered in TypeScript from synthetic instruments, effects, and licensed instrument samples. A soundtrack can use the same event data as the picture, or be rendered as a standalone WAV.
 - **tsx** runs the TypeScript scripts.
 - **marked** (MIT) turns the video summaries' Markdown into HTML for the video log.
 
@@ -103,6 +105,10 @@ lib/                     the toolkit, shared by every video
   audio/sfx.ts           sound effects used by several videos (explosion)
   audio/guitar.ts        plucked-string electric guitar, power chords, amp distortion
   audio/kit.ts           a recorded acoustic drum kit (samples fetched by `npm run samples`)
+  audio/sampler.ts       plays recorded pitched instruments: nearest key re-pitched, dynamics, alternate takes
+  audio/sampled-guitar.ts  a recorded electric guitar, played clean into the amp in guitar.ts
+  audio/sampled-bass.ts  a recorded electric bass
+  audio/samples.ts       where sample libraries live, and download and decode helpers
   color.ts               colour helpers (shade)
   text.tsx               font stack and shadowed text label
   sheet.tsx              sheet pages for stills: notebook-paper background, heading, grid, captions
@@ -117,6 +123,8 @@ shows/<name>/            episode formats: the structure, set and segments a seri
 site/                    the video log: a static website built from the videos
 videos/
   <date>-<slug>/         one video: video.tsx, its scenes, art, sound, README, preview.jpg
+music/
+  <date>-<slug>/         one standalone piece: audio.ts, README with prompt and credits, title-card video.tsx
 stills/
   <date>-<slug>/         one set of still images: still.tsx, its pages and art, README
 guides/                  how-tos for particular kinds of video, and for sprite sheets
@@ -162,7 +170,7 @@ The expected workflow is a person directing an AI coding agent (such as Claude C
 Some kinds of video have a guide in `guides/` with the extra steps and house style they need:
 
 - [Inspiration previs](guides/inspiration-previs.md): an original game abstracted from a game we love (named as the inspiration), shown as a 2D gameplay previs.
-- [Music](guides/music.md): a public-domain composition arranged in a modern band's style (named as the influence), made with code and licensed recorded samples, with full credits for every source.
+- [Music](guides/music.md): a standalone piece in `music/`, such as a public-domain composition arranged with a named style influence and rendered from code and licensed instrument samples. A soundtrack written for a specific video stays with that video.
 
 **Model-generated videos** are made differently: a video generation model (listed in [AI-ASSISTANCE.md](AI-ASSISTANCE.md)) produces the footage from prompts or reference images. Their folders keep the prompts, inputs, the generator and model used, and its settings, so the process is recorded even though the footage can't be re-rendered from code. A mixed video combines both: code-rendered scenes with generated clips, images or sound. Every model-generated or mixed video's README says which parts were generated and by what.
 
@@ -189,7 +197,7 @@ So far:
 These describe the toolkit and its code-rendered videos.
 
 - **Look:** flat, illustrated 2D vector art drawn in SVG. No photorealism, 3D rendering, real footage or photos. Lighting, depth and texture are faked with gradients and shapes.
-- **Sound:** everything is synthesized, in mono: game-style effects and music. No recorded or spoken audio yet; narration would need a voice recording or a text-to-speech service.
+- **Sound:** audio is mixed in mono. It can use synthesis or individual notes and hits from licensed instrument sample libraries. There is no narration yet.
 - **No captions or subtitles yet.**
 - **The agent can't watch or listen.** It checks still frames and audio levels. Timing, pacing, feel and how the sound actually sounds need a person to watch and listen.
 - **Output needs review.** An agent writes a lot of code quickly (the first two videos are about 3,400 and 2,500 lines on top of a 900-line toolkit). It works and renders reproducibly, but it isn't hand-polished; review it like any generated code.
@@ -197,11 +205,11 @@ These describe the toolkit and its code-rendered videos.
 - **Render speed:** CPU only, about a minute per format for a 30-second 1080p video with motion blur on a desktop machine. The videos so far are around 30 seconds; much longer ones are untested.
 - **SVG subset:** resvg supports static SVG well but not CSS, scripts or animation tags, and crashes on some degenerate content (see [lib/render/README.md](lib/render/README.md)).
 - **Fonts:** text uses Arial Black, which isn't bundled; other systems may render titles in a substitute font (see [Assets and licenses](#assets-and-licenses)).
-- **Output format:** H.264 video with AAC audio in MP4.
+- **Output formats:** H.264 video with AAC audio in MP4, standalone audio in WAV, and still images in PNG.
 
 ## Assets and licenses
 
-Each video's README records the source and license of any asset it uses, and the license of the video itself (CC BY 4.0, see [License](#license)). Art is drawn in code. Sound is synthesized, except where a README credits recorded samples: the music experiments use the MuldjordKit drum samples (CC BY 4.0), which aren't in Git and are fetched by `npm run samples`.
+Each video's README records the source and license of any asset it uses, and the license of the video itself (CC BY 4.0, see [License](#license)). Art is drawn in code. Sound is synthesized, except where a README credits recorded samples: the music experiments use the MuldjordKit drum samples (CC BY 4.0) and the Black And Green Guitars and Growlybass samples (CC0), which aren't in Git and are fetched by `npm run samples`.
 
 Model-generated footage is governed by the generating service's terms of use. A model-generated or mixed video's README records the generator, the model, the plan or account type it was made on, and what those terms allow (publication, commercial use, required attribution or labeling). Where those terms don't allow it, the generated parts aren't offered under CC BY 4.0, and the README says which license or terms apply instead.
 
@@ -227,4 +235,4 @@ Other tools could join the toolkit as real videos call for them:
 ## License
 
 - **Code** (everything you can run or edit, including each video's source): [MIT](LICENSE).
-- **The videos themselves** (rendered video and audio, and the `preview.jpg` and `thumb.jpg` images in this repository): [Creative Commons Attribution 4.0 (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/). You can reuse, remix and repost them, including commercially, as long as you credit bzdrone and link back to this repository. The two music experiments (*Prelude, Rebuilt* and *Toccata, Thrashed*) are excluded: distribution of their audio or title-card videos requires a separate rights review.
+- **The videos themselves** (rendered video and audio, and the `preview.jpg` and `thumb.jpg` images in this repository): [Creative Commons Attribution 4.0 (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/). You can reuse, remix and repost them, including commercially, as long as you credit bzdrone and link back to this repository.
