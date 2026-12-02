@@ -1,0 +1,40 @@
+// The flat storybook palette: cream sky, teal roofs, rust fence, amber leaves,
+// bold ink outlines.
+
+export const C = {
+  ink: '#2a2320',
+  skyTop: '#f3d6a4',
+  sky: '#f8e9cc',
+  sun: '#f4b942',
+  cloud: '#fff7e6',
+  hillFar: '#e7cf9f',
+  hill: '#d6bd86',
+  teal: '#2f8f88',
+  tealDark: '#1f6863',
+  tealLight: '#86c7b8',
+  rust: '#b4532a',
+  rustDark: '#86391b',
+  cream: '#f7efdc',
+  creamShade: '#e6dbc1',
+  wood: '#a8693f',
+  woodDark: '#7d4a29',
+  amber: '#eba23a',
+  orange: '#d9702a',
+  leafRed: '#c4432c',
+  gold: '#f6c445',
+  dirt: '#7a5233',
+  dirtDark: '#5c3c24',
+  grass: '#9dbd58',
+  grassDark: '#77993f',
+  white: '#fffaf0',
+  red: '#d24a35',
+  skin: '#f0c49b',
+  denim: '#36527c',
+  shirt: '#d8513a',
+  cap: '#f0b43a',
+  glass: '#bfe0d6',
+  hud: '#2a2320',
+};
+
+/** Outline width in world units. */
+export const LINE = 4;
