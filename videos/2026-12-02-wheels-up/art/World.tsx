@@ -10,7 +10,7 @@ import {shade} from '../../../lib/color';
 import {mulberry32} from '../../../lib/random';
 import {FONT, FONT_WEIGHT} from '../../../lib/text';
 import {Sedan} from '../../../lib/topdown/cars';
-import {BuildingView, TOWN_COLORS, TreeShadow, TreeView, boxShadow, type Building, type Tree} from '../../../lib/topdown/town';
+import {BuildingView, TreeShadow, TreeView, boxShadow, type Building, type Tree} from '../../../lib/topdown/town';
 import {
   APRON,
   BASE_BUILDINGS,
@@ -33,24 +33,10 @@ import {
   TAXIWAY,
   TOWER,
   type Rect,
-} from '../world';
+} from '../../../lib/wheels-up/world';
+import {C} from '../../../lib/wheels-up/palette';
 
-export const C = {
-  ...TOWN_COLORS,
-  scrub: '#a59f63',
-  scrubDark: '#918b53',
-  scrubLight: '#b8b277',
-  baseGrass: '#93a05c',
-  concrete: '#bdb9ad',
-  concreteLine: '#a6a296',
-  runway: '#43464d',
-  sand: '#e2d3a4',
-  sea: '#3f87b8',
-  seaDeep: '#336f9b',
-  fence: '#d7d8d4',
-  taxiLine: '#e8c33a',
-  fields: ['#b9a860', '#8fa457', '#c7b878', '#a3934f'],
-};
+export {C};
 
 /* ------------------------------------------------------------------ Items */
 

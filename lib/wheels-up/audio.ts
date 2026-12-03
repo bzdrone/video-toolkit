@@ -5,10 +5,10 @@
 // the canopy, the jet spooling up, the afterburner, the in-game explosion and
 // the wind at height. Sounds are quieter the further they are from the camera.
 
-import {SAMPLE_RATE, TAU, crackle, env, master, mixInto, pulse, samples, saw, shape, sine, svf, whiteNoise, type Buf} from '../../lib/audio/dsp';
-import {bass, brass, crash, hat, kick, pad, riser, snare, tom} from '../../lib/audio/instruments';
-import {explosion} from '../../lib/audio/sfx';
-import {SKIDS} from './art/Effects';
+import {SAMPLE_RATE, TAU, crackle, env, master, mixInto, pulse, samples, saw, shape, sine, svf, whiteNoise, type Buf} from '../audio/dsp';
+import {bass, brass, crash, hat, kick, pad, riser, snare, tom} from '../audio/instruments';
+import {explosion} from '../audio/sfx';
+import {SKIDS} from './skids';
 import {camera} from './camera';
 import {BAR, BEAT, BLAST, BLASTS, CAR, DURATION_FRAMES, FPS, JEEPS, POLICE, T, altitude, jetPose, pose, type Mover} from './timeline';
 import {FENCE} from './world';

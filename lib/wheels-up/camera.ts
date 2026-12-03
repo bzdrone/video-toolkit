@@ -3,7 +3,7 @@
 // height. Targets are smoothed with a spring run once over every frame, so
 // the camera is still a pure function of the frame.
 
-import {interpolate} from '../../lib/anim';
+import {interpolate} from '../anim';
 import {BLASTS, CAR, DURATION_FRAMES, T, driver, jetPose, pose} from './timeline';
 import {JET_PARK} from './world';
 

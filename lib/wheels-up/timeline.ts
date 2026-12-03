@@ -2,9 +2,9 @@
 // action is choreographed by hand (this is a previs), on a 120 BPM grid, and
 // everything is sampled as a pure function of the frame.
 
-import {interpolate} from '../../lib/anim';
-import {CAR_SIZE, type CarKind} from '../../lib/topdown/cars';
-import {CAR_COLORS} from '../../lib/topdown/town';
+import {interpolate} from '../anim';
+import {CAR_SIZE, type CarKind} from '../topdown/cars';
+import {CAR_COLORS} from '../topdown/town';
 import {keyed, motion, route, type Pt, type Route, type RoutePt} from './route';
 import {BOOM, FUEL_TRUCK, GATE, JET_PARK, LANE, TAXIWAY} from './world';
 

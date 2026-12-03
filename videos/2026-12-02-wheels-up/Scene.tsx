@@ -4,8 +4,8 @@
 
 import type {FC} from 'react';
 import type {FrameProps} from '../../lib/video';
-import {camera, shake} from './camera';
-import {Cards} from './Cards';
+import {camera, shake} from '../../lib/wheels-up/camera';
+import {Cards} from '../../lib/wheels-up/Cards';
 import {
   Beacons,
   BlastTrail,
@@ -23,9 +23,9 @@ import {
 } from './art/Effects';
 import {DriverView, FuelTruckView, JetGroundShadow, JetView, MoverView} from './art/Vehicles';
 import {WorldLayers} from './art/World';
-import {Hud, Prompt} from './Hud';
-import {MOVERS, T, altitude} from './timeline';
-import {JET_PARK} from './world';
+import {Hud, Prompt} from '../../lib/wheels-up/Hud';
+import {MOVERS, T, altitude} from '../../lib/wheels-up/timeline';
+import {JET_PARK} from '../../lib/wheels-up/world';
 
 export const WheelsUpFrame: FC<FrameProps> = ({frame, width, height}) => {
   const showGame = frame >= T.titleEnd - 14 && frame < T.endWipe + 14;

@@ -6,8 +6,8 @@
 
 import {CAR_SIZE} from '../../lib/topdown/cars';
 import {JET_SIZE} from '../../lib/topdown/aircraft';
-import {BLASTS, CAR, DURATION_FRAMES, JEEPS, MOVERS, POLICE, T, altitude, jetPose, pose, type Mover} from './timeline';
-import {FENCE, GATE} from './world';
+import {BLASTS, CAR, DURATION_FRAMES, JEEPS, MOVERS, POLICE, T, altitude, jetPose, pose, type Mover} from '../../lib/wheels-up/timeline';
+import {FENCE, GATE} from '../../lib/wheels-up/world';
 
 const KMH = 0.11 * 30 * 3.6; // units per frame to km/h
 const problems: string[] = [];

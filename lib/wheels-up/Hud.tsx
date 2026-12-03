@@ -4,9 +4,9 @@
 // Laid out for 1920 x 1080 and scaled to the frame height.
 
 import type {FC, ReactElement} from 'react';
-import {interpolate} from '../../lib/anim';
-import {FONT, FONT_WEIGHT} from '../../lib/text';
-import {deg} from '../../lib/topdown/vehicles';
+import {interpolate} from '../anim';
+import {FONT, FONT_WEIGHT} from '../text';
+import {deg} from '../topdown/vehicles';
 import {CAR, JEEPS, POLICE, T, jetPose, pose} from './timeline';
 import {APRON, BASE_ROAD_Y, BEACH_Y, CITY, FENCE, JET_PARK, RUNWAY, STREET_X, STREET_Y, TAXIWAY} from './world';
 

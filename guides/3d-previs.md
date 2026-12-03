@@ -81,7 +81,7 @@ A model sheet (Command Seat 3D's `--sheet` mode, saved as `models.jpg`) helps th
 
 ## Not yet shared
 
-Each 3D video has its own `build.ts`, `paths.ts`, Blender helpers and Godot frame loop, and the second copied from the first. When a third video needs them, move these to `lib/3d/`:
+Each 3D video has its own `build.ts`, `paths.ts`, Blender helpers and Godot frame loop, each copied from the one before. [Wheels Up 3D](../videos/2026-12-02-wheels-up-3d/) is the third to copy them, so the next 3D video should move these to `lib/3d/` first (re-rendering the three to prove them unchanged):
 
 - the build runner and frame-range parsing,
 - the Blender helpers (boxes, prisms, palette materials, `save()`),
@@ -110,8 +110,16 @@ From Command Seat 3D:
 - For palette colours to come out exactly, turn ambient light off and use the linear tonemapper.
 - The camera's fastest turns (about 11° a frame) may feel like whip pans. Ask the person to watch those moments.
 
+From Wheels Up 3D:
+
+- A chase camera behind a car on a road needs set pieces of its own: pull back and drop at a gate so the pursuers show, crane up where vehicles converge, and cut to the side for a blast behind the subject. Key them as windows with smooth edges and check them in `summary.ts`.
+- Buildings hide a road chase. Model them as boxes in `world.ts` and check the line from the camera to the subject against them, as well as that the camera stays outside them.
+- Blender renames a material that already exists (`paint.001`), so Godot can't find it by name. Remove every mesh, curve and material between models, not just the objects.
+- Godot reports script errors without failing. `build.ts` captures Blender's and Godot's output and fails on any error line.
+- The 2D video's heights don't carry over: scale the jet's altitude for 3D, and lift the clouds above its cruise, or they fill the view.
+- Markings painted for a top-down view (road text) can read upside down to the driver. Turn them to face the way traffic comes.
+
 ## Still open
 
-- **Scripted road-and-route videos** such as [Wheels Up](../videos/2026-12-02-wheels-up/): its routes, drift and jet altitude are already computed per frame in `timeline.ts`, so exporting them should be direct. Flight and clouds over a large world haven't been tried in Godot.
 - **Other formats** (square, vertical): both conversions so far are wide only.
 - **Sprites from 3D renders,** as an alternative source for [sprite sheets](sprite-sheets.md).

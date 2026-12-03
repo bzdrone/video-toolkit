@@ -79,15 +79,22 @@ The action is choreographed by hand, as with Command Seat, but vehicles follow r
 | File | Role |
 |---|---|
 | `video.tsx` | Entry point |
-| `world.ts` | The map: city grid and blocks, the coast and harbour, the base (fence, gate, apron, taxiway, runway, buildings), fields, scrub, clouds |
-| `route.ts` | Routes with rounded corners; distance-keyed and speed-profile motion |
-| `timeline.ts` | The script: moments, the car, police, traffic, MP jeeps, the jet, the driver, the blast |
 | `summary.ts` | Prints the script with checks (see above) |
-| `camera.ts` | The following camera and screen shake |
 | `Scene.tsx` | Composes a frame |
 | `art/World.tsx` | The static world, in cells |
 | `art/Vehicles.tsx` | Vehicles placed in the world, the jet with height, the driver |
 | `art/Effects.tsx` | Gate boom and sparks, beacons, siren glows, skids and smoke, jet blast, the explosion and fire, clouds |
+
+The game itself lives in `lib/wheels-up/`, shared with [Wheels Up 3D](../2026-12-02-wheels-up-3d/):
+
+| File | Role |
+|---|---|
+| `world.ts` | The map: city grid and blocks, the coast and harbour, the base (fence, gate, apron, taxiway, runway, buildings), fields, scrub, clouds |
+| `route.ts` | Routes with rounded corners; distance-keyed and speed-profile motion |
+| `timeline.ts` | The script: moments, the car, police, traffic, MP jeeps, the jet, the driver, the blast |
+| `skids.ts` | Where and when tyres leave skid marks |
+| `camera.ts` | The following camera and screen shake (the sound's distances use it too) |
+| `palette.ts` | The ground, base and coast colours |
 | `Hud.tsx` | Name plate, heat meter, alert banner, speed and altitude, minimap, GET IN prompt, caption; the map drawing |
 | `Cards.tsx` | Title and end cards, hazard-stripe wipes |
 | `audio.ts` | The score, the effects and the mix |
@@ -103,7 +110,9 @@ Added to `lib/topdown/`, for sandbox games in the Town sweep look:
 - `people.tsx`: a person seen from above, running.
 - `town.tsx`: promoted from Town sweep's `art/Town.tsx`. It holds the ground and road colours, buildings with their shadows, trees, parked cars, and the roof and car palettes. Town sweep now imports them. Its frames were hashed before and after the move (wide 0, 120, 330, 900 and square 330) and are byte-identical.
 
-Candidates for `lib/` if another video needs them: `route.ts` (roads and keyed motion), the cell-cached world (`art/World.tsx`), the minimap and heat meter, and the explosion.
+Moved to `lib/wheels-up/` when [Wheels Up 3D](../2026-12-02-wheels-up-3d/) replayed the game: the map, routes, script, camera, sound, HUD and cards, plus the skid marks (from `art/Effects.tsx`) and the palette (from `art/World.tsx`). This video renders exactly as before: 15 key frames (0 to 1400) and the soundtrack were hashed before and after, and all match.
+
+Candidates for `lib/` if another 2D video needs them: the cell-cached world (`art/World.tsx`) and the explosion.
 
 ## Assets and licenses
 

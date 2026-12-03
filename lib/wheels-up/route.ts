@@ -2,7 +2,7 @@
 // motion along a route from a speed profile. A vehicle's position is then a
 // pure function of the frame: route.at(distance(frame)).
 
-import {smoothPath, type Key} from '../../lib/path';
+import {smoothPath, type Key} from '../path';
 
 export type Pt = {x: number; y: number};
 /** A corner of a route; `r` rounds it with an arc of that radius. */

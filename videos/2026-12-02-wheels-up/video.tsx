@@ -1,7 +1,7 @@
 import {FORMATS, defineVideo} from '../../lib/video';
-import {soundtrack} from './audio';
+import {soundtrack} from '../../lib/wheels-up/audio';
 import {WheelsUpFrame} from './Scene';
-import {DURATION_FRAMES, FPS} from './timeline';
+import {DURATION_FRAMES, FPS} from '../../lib/wheels-up/timeline';
 
 export default defineVideo({
   title: 'Wheels Up',

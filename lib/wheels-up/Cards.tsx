@@ -4,10 +4,10 @@
 // the next place to go lighting up.
 
 import type {FC, ReactElement} from 'react';
-import {interpolate} from '../../lib/anim';
-import {FONT, FONT_WEIGHT} from '../../lib/text';
-import {JetShadow} from '../../lib/topdown/aircraft';
-import {MuscleCar} from '../../lib/topdown/cars';
+import {interpolate} from '../anim';
+import {FONT, FONT_WEIGHT} from '../text';
+import {JetShadow} from '../topdown/aircraft';
+import {MuscleCar} from '../topdown/cars';
 import {MapDrawing} from './Hud';
 import {CAR, T, jetPose, pose} from './timeline';
 import {BEACH_Y, CITY, FENCE} from './world';

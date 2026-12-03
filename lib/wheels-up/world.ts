@@ -3,8 +3,8 @@
 // long (roughly 0.11 m per unit). y grows southwards; traffic drives on the
 // right, so eastbound traffic keeps to the south half of a street.
 
-import {mulberry32} from '../../lib/random';
-import {CAR_COLORS, ROOF_COLORS, type Building, type Car, type Tree} from '../../lib/topdown/town';
+import {mulberry32} from '../random';
+import {CAR_COLORS, ROOF_COLORS, type Building, type Car, type Tree} from '../topdown/town';
 
 export type Pt = {x: number; y: number};
 export type Rect = {x0: number; y0: number; x1: number; y1: number};

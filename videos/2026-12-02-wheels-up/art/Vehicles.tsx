@@ -7,8 +7,8 @@ import {deg} from '../../../lib/topdown/vehicles';
 import {CarShadow, FuelTruck, RoadVehicle} from '../../../lib/topdown/cars';
 import {Jet, JetShadow} from '../../../lib/topdown/aircraft';
 import {Person} from '../../../lib/topdown/people';
-import {BLAST, T, driver, jetPose, pose, type Mover} from '../timeline';
-import {FUEL_TRUCK} from '../world';
+import {BLAST, T, driver, jetPose, pose, type Mover} from '../../../lib/wheels-up/timeline';
+import {FUEL_TRUCK} from '../../../lib/wheels-up/world';
 
 /** Shadow offset per unit of height, matching the buildings' sun. */
 const SUN = {x: 0.55, y: 0.75};
