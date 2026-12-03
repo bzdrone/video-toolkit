@@ -91,7 +91,7 @@ React components ──renderToStaticMarkup──▶ SVG ──resvg──▶ RG
 
 Everything is deterministic: rendering the same frame twice gives the same pixels. Frames render in parallel on worker threads, and each frame averages 4 sub-frames across half a frame interval for motion blur.
 
-**3D videos** add two tools before that pipeline: **Blender** builds the models from Python, and **Godot** renders the scene to PNG frames, which the video's frame component then draws as an image with the HUD over it. Both are driven from code, so the 3D videos stay reproducible; each one's README says how to build its frames. [Town sweep 3D](videos/2026-11-23-town-sweep-3d/) was the first; [Command Seat 3D](videos/2026-11-24-command-seat-3d/) adds a chase camera and a toon look (palette colours, halftone shading and ink outlines) that keeps a 2D video's art style.
+**3D videos** add two tools before that pipeline: **Blender** builds the models from Python, and **Godot** renders the scene to PNG frames, which the video's frame component then draws as an image with the HUD over it. Both are driven from code, so the 3D videos stay reproducible. The [3D previs guide](guides/3d-previs.md) describes the process, and each video's README says how to build its frames. [Town sweep 3D](videos/2026-11-23-town-sweep-3d/) was the first; [Command Seat 3D](videos/2026-11-24-command-seat-3d/) adds a chase camera and a toon look (palette colours, halftone shading and ink outlines) that keeps a 2D video's art style.
 
 ```
 lib/                     the toolkit, shared by every video
@@ -171,6 +171,7 @@ The expected workflow is a person directing an AI coding agent (such as Claude C
 Some kinds of video have a guide in `guides/` with the extra steps and house style they need:
 
 - [Inspiration previs](guides/inspiration-previs.md): an original game abstracted from a game we love (named as the inspiration), shown as a 2D gameplay previs.
+- [3D previs](guides/3d-previs.md): a 3D companion to a 2D previs that replays the same game, with models built in Blender, the scene rendered in Godot, and the 2D video's HUD and soundtrack.
 - [Music](guides/music.md): a standalone piece in `music/`, such as a public-domain composition arranged with a named style influence and rendered from code and licensed instrument samples. A soundtrack written for a specific video stays with that video.
 
 **Model-generated videos** are made differently: a video generation model (listed in [AI-ASSISTANCE.md](AI-ASSISTANCE.md)) produces the footage from prompts or reference images. Their folders keep the prompts, inputs, the generator and model used, and its settings, so the process is recorded even though the footage can't be re-rendered from code. A mixed video combines both: code-rendered scenes with generated clips, images or sound. Every model-generated or mixed video's README says which parts were generated and by what.
