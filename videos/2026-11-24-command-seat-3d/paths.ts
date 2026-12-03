@@ -1,21 +1,8 @@
-// Where the 3D pipeline reads and writes. Everything here is generated, so it
-// lives under renders/ (ignored by Git) and can be rebuilt with `build.ts`.
+// Where Command Seat 3D's generated files go: under renders/ (ignored by Git), rebuilt
+// with build.ts. See lib/3d/pipeline.ts.
 
-import {dirname, resolve} from 'node:path';
-import {fileURLToPath} from 'node:url';
+import {paths3d} from '../../lib/3d/pipeline';
 
-export const HERE = dirname(fileURLToPath(import.meta.url));
-export const ROOT = resolve(HERE, '../..');
-export const OUT = resolve(ROOT, 'renders/2026-11-24-command-seat-3d');
-
-/** The scene as JSON: terrain, every unit's pose per frame, the camera, the events. */
-export const SCENE_JSON = resolve(OUT, 'data/scene.json');
-/** Models built by Blender: one glTF binary and one .blend file per model. */
-export const ASSETS = resolve(OUT, 'assets');
-/** Frames rendered by Godot: `f0000.png`. */
-export const GODOT_FRAMES = resolve(OUT, 'godot');
-export const framePath = (frame: number) => resolve(GODOT_FRAMES, `f${String(frame).padStart(4, '0')}.png`);
-
-/** Tool locations; override with the BLENDER and GODOT environment variables. */
-export const BLENDER = process.env.BLENDER ?? 'blender';
-export const GODOT = process.env.GODOT ?? 'godot';
+export const PATHS = paths3d('2026-11-24-command-seat-3d');
+export const SCENE_JSON = PATHS.data;
+export const framePath = PATHS.framePath;

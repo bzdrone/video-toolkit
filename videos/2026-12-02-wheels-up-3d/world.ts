@@ -4,11 +4,14 @@
 // World coordinates are the 2D video's (x east, y south, about 0.11 m per
 // unit) plus a height h, up. Godot gets (x, h, y) scaled by S.
 
+import {type Cam, type P3} from '../../lib/3d/projection';
 import {ease} from '../../lib/anim';
 import type {Building} from '../../lib/topdown/town';
 import {shake} from '../../lib/wheels-up/camera';
 import {BLAST, BLASTS, CAR, DURATION_FRAMES, JEEPS, T, altitude, driver, jetPose, pose, type Mover} from '../../lib/wheels-up/timeline';
 import {BASE_BUILDINGS, BLOCKS, FUEL_TRUCK, JET_PARK, TOWER} from '../../lib/wheels-up/world';
+
+export {projector, type Cam, type P3, type Screen} from '../../lib/3d/projection';
 
 /** Metres per world unit. */
 export const S = 0.11;
@@ -17,7 +20,6 @@ export const S = 0.11;
 export const FIRST = T.titleEnd - 14;
 export const LAST = T.endWipe + 14;
 
-export type P3 = {x: number; y: number; h: number};
 const clamp01 = (u: number) => Math.max(0, Math.min(1, u));
 const smooth = (u: number) => ease.inOutCubic(clamp01(u));
 const lerp = (a: number, b: number, u: number) => a + (b - a) * u;
@@ -87,7 +89,6 @@ export const FUEL = FUEL_TRUCK;
 
 /* ------------------------------------------------------------ The camera */
 
-export type Cam = {pos: P3; look: P3; fov: number};
 /** Vertical field of view, degrees. */
 export const FOV = 52;
 
@@ -217,34 +218,6 @@ export function camera(frame: number): Cam {
   const pos = {x: r.sx - dx * r.dist - dy * sh.x * k, y: r.sy - dy * r.dist + dx * sh.x * k, h: Math.max(18, r.sh + r.up + sh.y * k)};
   const look = {x: r.sx + dx * r.ahead, y: r.sy + dy * r.ahead, h: r.sh + r.lookUp};
   return {pos, look, fov: FOV};
-}
-
-/* ----------------------------------------------------------- Projection */
-
-type G = [number, number, number];
-const g = (p: P3): G => [p.x, p.h, p.y];
-const sub = (a: G, b: G): G => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
-const dot = (a: G, b: G) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-const cross = (a: G, b: G): G => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
-const norm = (a: G): G => {
-  const l = Math.hypot(...a);
-  return [a[0] / l, a[1] / l, a[2] / l];
-};
-
-export type Screen = {x: number; y: number; depth: number};
-
-/** World point to screen pixels, with the same maths as Godot's Camera3D (vertical FOV, looking at `look`). */
-export function projector(cam: Cam, width: number, height: number): (p: P3) => Screen {
-  const pos = g(cam.pos);
-  const z = norm(sub(pos, g(cam.look)));
-  const x = norm(cross([0, 1, 0], z));
-  const y = cross(z, x);
-  const k = height / 2 / Math.tan(((cam.fov / 2) * Math.PI) / 180);
-  return (p) => {
-    const d = sub(g(p), pos);
-    const depth = -dot(d, z);
-    return {x: width / 2 + (dot(d, x) / depth) * k, y: height / 2 - (dot(d, y) / depth) * k, depth};
-  };
 }
 
 /** Where the GET IN prompt is anchored: above the parked jet's cockpit. */

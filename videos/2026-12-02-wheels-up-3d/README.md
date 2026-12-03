@@ -63,7 +63,7 @@ TypeScript computes everything that moves, Blender builds the models, and Godot 
 4. **Godot** (`godot/`, Godot 4.6): `main.gd` loads the models and sets every vehicle, effect and the camera for each frame from the scene data. Every frame is a pure function of the frame number: effects are computed from their age with seeded randomness, with no particles or physics.
    - The light: a procedural sky, a warm sun with four shadow cascades that reach further as the camera climbs, ambient occlusion, glow and a light haze.
    - Effects: light bars and their lights, brake lights, the gate boom snapping and cartwheeling away, sparks, beacons, the afterburner flame and its light, the jet's dust on the runway, the jeep's trail, the explosion (flash, fireballs, shock ring, debris, scorch mark, lingering fire and smoke), and wrecks charred black.
-   - `skid.gdshader` draws every skid mark as one mesh and shows each mark from the frame it was laid. `smoke.gdshader` draws tyre smoke, dust and the smoke column; `fire.gdshader` (from Town sweep 3D) the fireballs; `cloud.gdshader` the clouds.
+   - `skid.gdshader` draws every skid mark as one mesh and shows each mark from the frame it was laid. The shared `smoke.gdshader` draws tyre smoke, dust and the smoke column, and `fire.gdshader` the fireballs; `cloud.gdshader` draws the clouds.
 
 Then `npm run render` treats it like any other video. `video.tsx` shows the title card, then each Godot frame with the shared HUD over it and the GET IN prompt projected onto the jet, then the end card, with the shared wipes and soundtrack.
 
@@ -85,15 +85,15 @@ The scale is 1 world unit = 0.11 m, so the muscle car is about 5 m long and the 
 | File | Role |
 |---|---|
 | `video.tsx` | Entry point: title card, Godot frames with the HUD and the projected prompt, end card |
-| `world.ts` | Building heights, the jet in 3D, the chase camera, projection |
+| `world.ts` | Building heights, the jet in 3D, the chase camera |
 | `summary.ts` | Checks the camera's framing (see above) |
 | `export.ts` | Writes the scene JSON |
-| `build.ts` | Runs the pipeline: export, Blender, Godot; checks for errors and that every frame arrived |
-| `paths.ts` | Where generated files go, and the Blender and Godot executables |
+| `build.ts` | Runs the shared pipeline (`lib/3d/`): export, Blender, Godot; checks for errors and that every frame arrived |
+| `paths.ts` | Where generated files go |
 | `blender/build_assets.py` | Builds and saves every model, one file each |
 | `godot/project.godot`, `godot/main.tscn` | The Godot project |
-| `godot/main.gd` | Loads the models, sets each frame, saves PNGs |
-| `godot/fire.gdshader`, `godot/smoke.gdshader`, `godot/cloud.gdshader`, `godot/skid.gdshader` | Fireballs, smoke and dust, clouds, skid marks |
+| `godot/main.gd` | Loads the models, sets each frame (the frame loop is shared) |
+| `godot/cloud.gdshader`, `godot/skid.gdshader` | Clouds, skid marks |
 
 ## Shared code
 
@@ -105,11 +105,11 @@ To share Wheels Up's game with this video, this video moved from Wheels Up into 
 
 Wheels Up renders exactly as before. Fifteen key frames across the video and its soundtrack were hashed before and after the move, and all match.
 
-Also from `lib/`: the vehicle looks and sizes (`lib/topdown/`), and the town's roof and car colours.
+Also from `lib/`: the vehicle looks and sizes (`lib/topdown/`), the town's roof and car colours, and the 3D pipeline in [`lib/3d/`](../../lib/3d/README.md) (the build runner, the Blender helpers, the Godot frame loop, the projection, and the fire and smoke shaders).
 
 ## Tools
 
-Blender 3.6 and Godot 4.6 (standard build, Forward+ renderer on Vulkan), both already installed. `paths.ts` looks for `blender` and `godot` on `PATH`; set `BLENDER` and `GODOT` to use others. Godot needs a GPU and opens a small preview window while it renders. Rendering on another GPU or driver may differ slightly in the last bits.
+Blender 3.6 and Godot 4.6 (standard build, Forward+ renderer on Vulkan), both already installed. [`lib/3d/pipeline.ts`](../../lib/3d/pipeline.ts) looks for `blender` and `godot` on `PATH`; set `BLENDER` and `GODOT` to use others. Godot needs a GPU and opens a small preview window while it renders. Rendering on another GPU or driver may differ slightly in the last bits.
 
 ## Assets and licenses
 

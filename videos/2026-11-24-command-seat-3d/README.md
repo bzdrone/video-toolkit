@@ -86,14 +86,14 @@ The scale is 1 world unit = 5 cm, so the player's vehicle is about 9 m long (dra
 | File | Role |
 |---|---|
 | `video.tsx` | Entry point: title poster, Godot frames with the brackets and HUD projected over them, end poster |
-| `world.ts` | Terrain heights and tones, unit poses, the 3D aim, the chase camera, projection |
+| `world.ts` | Terrain heights and tones, unit poses, the 3D aim, the chase camera |
 | `summary.ts` | Checks the camera's framing (see above) |
 | `export.ts` | Writes the scene JSON |
-| `build.ts` | Runs the pipeline: export, Blender, Godot; checks for errors and that every frame arrived |
-| `paths.ts` | Where generated files go, and the Blender and Godot executables |
+| `build.ts` | Runs the shared pipeline (`lib/3d/`): export, Blender, Godot; checks for errors and that every frame arrived |
+| `paths.ts` | Where generated files go |
 | `blender/build_assets.py` | Builds and saves every model, one file each |
 | `godot/project.godot`, `godot/main.tscn` | The Godot project |
-| `godot/main.gd` | Loads and assembles the models, sets each frame, saves PNGs; `--sheet` for the model sheet |
+| `godot/main.gd` | Loads and assembles the models, sets each frame (the frame loop is shared); `--sheet` for the model sheet |
 | `godot/toon.gdshaderinc`, `godot/toon.gdshader`, `godot/ground.gdshader` | Poster shading: palette colours, halftone, shadows |
 | `godot/outline.gdshader` | Ink outlines |
 | `godot/cutout.gdshader`, `godot/track.gdshader`, `godot/sky.gdshader` | Effects, tread tracks, the sky and Earth |
@@ -111,11 +111,13 @@ Small additions, with the 2D video's behaviour as the default: `timeline.ts` exp
 
 Command Seat renders exactly as before. Eleven key frames across the video and its soundtrack were hashed before and after the move, and all match.
 
-Likely candidates for `lib/` when the next 3D video needs them: the toon, outline and cut-out shaders, the palette-named materials and `save()` in the Blender script, the Godot frame loop, and the camera projection in `world.ts`.
+The 3D pipeline is shared with the other 3D videos in [`lib/3d/`](../../lib/3d/README.md): the build runner, the Blender helpers (the mesh builder's core, `save()`), the Godot frame loop and the projection. This video renders exactly as before: key frames, the model sheet and every model but the terrain were hashed before and after the move and match (the terrain's file differs from run to run even on the old code, and its frames match).
+
+Still only in this video, for `lib/3d/` when another needs them: the toon, outline and cut-out shaders, and the palette-named materials.
 
 ## Tools
 
-Blender 3.6 and Godot 4.6 (standard build, Forward+ renderer on Vulkan), both already installed. `paths.ts` looks for `blender` and `godot` on `PATH`; set `BLENDER` and `GODOT` to use others. Godot needs a GPU and opens a small preview window while it renders. Rendering on another GPU or driver may differ slightly in the last bits.
+Blender 3.6 and Godot 4.6 (standard build, Forward+ renderer on Vulkan), both already installed. [`lib/3d/pipeline.ts`](../../lib/3d/pipeline.ts) looks for `blender` and `godot` on `PATH`; set `BLENDER` and `GODOT` to use others. Godot needs a GPU and opens a small preview window while it renders. Rendering on another GPU or driver may differ slightly in the last bits.
 
 ## Assets and licenses
 

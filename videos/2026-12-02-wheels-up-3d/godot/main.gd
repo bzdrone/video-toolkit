@@ -1,5 +1,5 @@
-extends Node
-## Plays back Wheels Up in 3D and saves the frames as PNGs.
+extends "res://lib/frame_player.gd"
+## Plays back Wheels Up in 3D. The frame loop is lib/3d/godot/frame_player.gd.
 ##
 ## Everything that moves (vehicles, the jet, the driver, the camera) comes from
 ## the scene JSON written by export.ts. Every effect (light bars, the gate
@@ -7,21 +7,15 @@ extends Node
 ## computed from its age, with seeded randomness. There are no particles or
 ## physics, so any frame can be rendered on its own and renders always match.
 ##
-## User arguments (after `--`):
-##   --scene=<scene.json> --assets=<dir of .glb> --out=<dir for PNGs>
-##   --frames=106-1274 | 330,600 | 300-360    --size=1920x1080
+## User arguments (after `--`): --scene=<scene.json>, and the frame loop's.
 
 var scene: Dictionary
 var frames: Array
 var first := 0
 var S := 0.11
-var out_dir := ""
-var vp: SubViewport
-var world: Node3D
 var cam: Camera3D
 var sun: DirectionalLight3D
 
-var templates := {}
 var movers := {}  ## id -> {node, kind, mats, light}
 var jet: Node3D
 var jet_parts := {}
@@ -46,79 +40,20 @@ var fire_mat: ShaderMaterial
 var smoke_mat: ShaderMaterial
 
 
-func _ready() -> void:
-	var args := {}
-	for a in OS.get_cmdline_user_args():
-		var kv := a.trim_prefix("--").split("=", true, 1)
-		args[kv[0]] = kv[1] if kv.size() > 1 else ""
+func prepare() -> void:
 	scene = JSON.parse_string(FileAccess.get_file_as_string(args["scene"]))
 	frames = scene["frames"]
 	first = int(scene["first"])
 	S = float(scene["S"])
-	out_dir = args["out"]
-	DirAccess.make_dir_recursive_absolute(out_dir)
-	var size := Vector2i(1920, 1080)
-	if args.has("size"):
-		var wh: PackedStringArray = args["size"].split("x")
-		size = Vector2i(int(wh[0]), int(wh[1]))
-
-	vp = SubViewport.new()
-	vp.size = size
-	vp.own_world_3d = true
-	vp.msaa_3d = Viewport.MSAA_8X
-	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
-	vp.positional_shadow_atlas_size = 4096
-	add_child(vp)
-	var preview := TextureRect.new()
-	preview.texture = vp.get_texture()
-	preview.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	preview.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	preview.set_anchors_preset(Control.PRESET_FULL_RECT)
-	add_child(preview)
-
-	world = Node3D.new()
-	vp.add_child(world)
 	build_environment()
+
+
+func build() -> void:
 	build_scene(args["assets"])
 
-	var list := parse_frames(args.get("frames", "%d-%d" % [first, int(scene["last"])]))
-	print("rendering %d frames at %dx%d" % [list.size(), size.x, size.y])
-	# Draw the first frame twice so shaders are compiled before anything is saved.
-	apply(list[0])
-	await RenderingServer.frame_post_draw
-	await RenderingServer.frame_post_draw
-	var tasks: Array = []
-	var started := Time.get_ticks_msec()
-	var done := 0
-	for f in list:
-		apply(f)
-		await RenderingServer.frame_post_draw
-		var img := vp.get_texture().get_image()
-		var path := out_dir.path_join("f%04d.png" % f)
-		tasks.append(WorkerThreadPool.add_task(func(): img.save_png(path)))
-		if tasks.size() > 24:
-			WorkerThreadPool.wait_for_task_completion(tasks.pop_front())
-		done += 1
-		if f % 100 == 0:
-			print("frame %d (%.0f ms/frame)" % [f, float(Time.get_ticks_msec() - started) / done])
-	for t in tasks:
-		WorkerThreadPool.wait_for_task_completion(t)
-	print("done in %.1fs" % ((Time.get_ticks_msec() - started) / 1000.0))
-	for t in templates.values():
-		t.free()
-	get_tree().quit()
 
-
-func parse_frames(spec: String) -> Array:
-	var out: Array = []
-	if spec.contains("-"):
-		var ab := spec.split("-")
-		for f in range(int(ab[0]), int(ab[1]) + 1):
-			out.append(f)
-	else:
-		for s in spec.split(","):
-			out.append(int(s))
-	return out
+func frame_range() -> String:
+	return "%d-%d" % [first, int(scene["last"])]
 
 
 # ------------------------------------------------------------------- Helpers
@@ -289,9 +224,9 @@ func build_scene(assets: String) -> void:
 		templates[k] = load_glb(assets.path_join(k + ".glb"))
 
 	fire_mat = ShaderMaterial.new()
-	fire_mat.shader = load("res://fire.gdshader")
+	fire_mat.shader = load("res://lib/fire.gdshader")
 	smoke_mat = ShaderMaterial.new()
-	smoke_mat.shader = load("res://smoke.gdshader")
+	smoke_mat.shader = load("res://lib/smoke.gdshader")
 	charred = StandardMaterial3D.new()
 	charred.albedo_color = Color("#2b2725")
 	charred.roughness = 1.0

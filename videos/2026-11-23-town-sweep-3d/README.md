@@ -9,7 +9,7 @@ npx tsx videos/2026-11-23-town-sweep-3d/build.ts   # models (Blender) and frames
 npm run render -- town-sweep-3d                    # HUD and soundtrack over the frames, about 45 s
 ```
 
-`build.ts 0,330,876` or `build.ts 300-360` renders only some frames; follow it with `npm run frame -- town-sweep-3d 330`.
+`build.ts 0,330,876` or `build.ts 300-360` renders only some frames, and `--no-models` reuses the models already built. Follow it with `npm run frame -- town-sweep-3d 330`.
 
 ## Brief
 
@@ -44,7 +44,7 @@ The picture is made in three steps from the same simulation the 2D video uses (`
    - `fountain.glb` and `item_rapid.glb`, `item_triple.glb`, `item_star.glb`.
 3. **Godot** (`godot/`, Godot 4.6): `main.gd` loads the models at runtime, builds the lighting and camera, and sets every unit and effect for each frame from the recorded ticks. Every frame is a pure function of the frame number: explosions, smoke, debris, sparks, items and pop-ups are computed from their age with seeded randomness, with no particles or physics. So any frame can be rendered alone, and a frame rendered alone matches the same frame from a full run pixel for pixel. Frames are drawn in an offscreen 1920x1080 viewport and saved as PNGs.
    - `outside.gdshader` rebuilds each pixel's world position from the depth buffer and dims everything outside the map, so a building is dimmed by where it stands.
-   - `fire.gdshader` and `smoke.gdshader` give the spherical puffs a hot core or a soft edge so they read as billows.
+   - `fire.gdshader` and `smoke.gdshader` (now shared in `lib/3d/godot/`) give the spherical puffs a hot core or a soft edge so they read as billows.
 
 Then `npm run render` treats it like any other video: `video.tsx` draws each Godot frame as an image, puts the shared HUD over it, and adds the shared soundtrack.
 
@@ -55,14 +55,13 @@ The scale is 1 world unit = 0.1 m, so the town is 100 m square and the player's 
 | File | Role |
 |---|---|
 | `video.tsx` | Entry point: draws each Godot frame with the HUD over it, length and soundtrack from `lib/town-sweep/` |
-| `build.ts` | Runs the pipeline: export, Blender, Godot; checks every frame arrived |
+| `build.ts` | Runs the shared pipeline (`lib/3d/`): export, Blender, Godot; checks for errors and that every frame arrived |
 | `export.ts` | Writes the level JSON |
-| `paths.ts` | Where generated files go, and the Blender and Godot executables |
+| `paths.ts` | Where generated files go |
 | `blender/build_assets.py` | Builds and exports every model |
 | `godot/project.godot`, `godot/main.tscn` | The Godot project |
-| `godot/main.gd` | Loads the models, builds the scene, sets each frame, saves PNGs |
+| `godot/main.gd` | Loads the models, builds the scene, sets each frame (the frame loop is shared) |
 | `godot/outside.gdshader` | Dims the town outside the play area |
-| `godot/fire.gdshader`, `godot/smoke.gdshader` | Explosion fire and smoke puffs |
 
 ## Shared code
 
@@ -76,11 +75,11 @@ Town sweep renders exactly as before: key frames in all three formats and its so
 
 It also added the `3d` tag to `lib/tags.ts`.
 
-The Blender helpers (boxes, prisms, profiles, materials, glTF export) and the Godot frame loop are the likely candidates for `lib/` when the next 3D video needs them.
+The 3D pipeline is shared with the other 3D videos in [`lib/3d/`](../../lib/3d/README.md): the build runner, the Blender helpers (materials, the mesh builder, empties), the Godot frame loop, and the fire and smoke shaders, which moved there from this video. This video renders exactly as before: key frames and every model were hashed before and after the move, and all match.
 
 ## Tools
 
-Blender 3.6 and Godot 4.6 (standard build, Forward+ renderer on Vulkan), both already installed. `paths.ts` looks for `blender` and `godot` on `PATH`; set `BLENDER` and `GODOT` to use others. Godot needs a GPU and opens a small preview window while it renders. Rendering on another GPU or driver may differ slightly in the last bits.
+Blender 3.6 and Godot 4.6 (standard build, Forward+ renderer on Vulkan), both already installed. [`lib/3d/pipeline.ts`](../../lib/3d/pipeline.ts) looks for `blender` and `godot` on `PATH`; set `BLENDER` and `GODOT` to use others. Godot needs a GPU and opens a small preview window while it renders. Rendering on another GPU or driver may differ slightly in the last bits.
 
 ## Assets and licenses
 

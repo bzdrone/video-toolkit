@@ -1,5 +1,5 @@
-extends Node
-## Plays back Command Seat 3D and saves the frames as PNGs.
+extends "res://lib/frame_player.gd"
+## Plays back Command Seat 3D. The frame loop is lib/3d/godot/frame_player.gd.
 ##
 ## The scene JSON (written by export.ts) holds everything that moves: each
 ## unit's pose and the camera for every frame, and the events (shots, blasts,
@@ -7,19 +7,14 @@ extends Node
 ## hash as the 2D video, with no particles or physics, so any frame renders
 ## the same on its own as in a full run.
 ##
-## User arguments (after `--`):
-##   --scene=<scene.json> --assets=<dir of .glb> --out=<dir for PNGs>
-##   --frames=120-1499 | 180,600 | 300-360    --size=1920x1080
-##   --sheet=<png>   instead of frames, one picture of every model side by side
+## User arguments (after `--`): --scene=<scene.json>, and the frame loop's,
+## including --sheet=<png>: instead of frames, one picture of every model side
+## by side.
 
 var scene: Dictionary
 var S := 0.05
 var pal := {}
-var vp: SubViewport
-var world: Node3D
 var cam: Camera3D
-var out_dir := ""
-var size := Vector2i(1920, 1080)
 var assets := ""
 
 var first := 0
@@ -49,7 +44,6 @@ var crystals: Array = []
 var base := {}
 var beacon := {}
 var landing := {}
-var templates := {}
 
 const BEACON_SCALE := 1.7
 const PERIOD := 8.0  ## halftone dot spacing in pixels at 1080p
@@ -78,11 +72,7 @@ func shade_of(key: String) -> Color:
 	return pal["ink"]
 
 
-func _ready() -> void:
-	var args := {}
-	for a in OS.get_cmdline_user_args():
-		var kv := a.trim_prefix("--").split("=", true, 1)
-		args[kv[0]] = kv[1] if kv.size() > 1 else ""
+func prepare() -> void:
 	scene = JSON.parse_string(FileAccess.get_file_as_string(args["scene"]))
 	S = scene["S"]
 	for k in scene["palette"]:
@@ -92,83 +82,16 @@ func _ready() -> void:
 	grid = scene["grid"]
 	grid_h = grid["h"]
 	assets = args["assets"]
-	if args.has("size"):
-		var wh: PackedStringArray = args["size"].split("x")
-		size = Vector2i(int(wh[0]), int(wh[1]))
-
-	vp = SubViewport.new()
-	vp.size = size
-	vp.own_world_3d = true
-	vp.msaa_3d = Viewport.MSAA_8X
-	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
-	add_child(vp)
-	var preview := TextureRect.new()
-	preview.texture = vp.get_texture()
-	preview.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	preview.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	preview.set_anchors_preset(Control.PRESET_FULL_RECT)
-	add_child(preview)
-	world = Node3D.new()
-	vp.add_child(world)
-
 	build_materials()
 	build_environment()
 
-	if args.has("sheet"):
-		build_sheet()
-		for i in 3:
-			await RenderingServer.frame_post_draw
-		vp.get_texture().get_image().save_png(args["sheet"])
-		print("wrote ", args["sheet"])
-		cleanup()
-		get_tree().quit()
-		return
 
-	out_dir = args["out"]
-	DirAccess.make_dir_recursive_absolute(out_dir)
+func build() -> void:
 	build_scene()
-	var list := parse_frames(args.get("frames", "%d-%d" % [first, int(scene["last"])]))
-	print("rendering %d frames at %dx%d" % [list.size(), size.x, size.y])
-	# Draw the first frame twice so shaders are compiled before anything is saved.
-	apply(list[0])
-	await RenderingServer.frame_post_draw
-	await RenderingServer.frame_post_draw
-	var tasks: Array = []
-	var started := Time.get_ticks_msec()
-	var done := 0
-	for f in list:
-		apply(f)
-		await RenderingServer.frame_post_draw
-		var img := vp.get_texture().get_image()
-		var path := out_dir.path_join("f%04d.png" % f)
-		tasks.append(WorkerThreadPool.add_task(func(): img.save_png(path)))
-		if tasks.size() > 24:
-			WorkerThreadPool.wait_for_task_completion(tasks.pop_front())
-		done += 1
-		if f % 100 == 0:
-			print("frame %d (%.0f ms/frame)" % [f, float(Time.get_ticks_msec() - started) / done])
-	for t in tasks:
-		WorkerThreadPool.wait_for_task_completion(t)
-	print("done in %.1fs" % ((Time.get_ticks_msec() - started) / 1000.0))
-	cleanup()
-	get_tree().quit()
 
 
-func cleanup() -> void:
-	for t in templates.values():
-		t.free()
-
-
-func parse_frames(spec: String) -> Array:
-	var out: Array = []
-	if spec.contains("-"):
-		var ab := spec.split("-")
-		for f in range(int(ab[0]), int(ab[1]) + 1):
-			out.append(f)
-	else:
-		for s in spec.split(","):
-			out.append(int(s))
-	return out
+func frame_range() -> String:
+	return "%d-%d" % [first, int(scene["last"])]
 
 
 # ------------------------------------------------------------------- Helpers

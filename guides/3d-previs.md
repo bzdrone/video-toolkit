@@ -22,12 +22,12 @@ If the 3D camera can't show something the way the 2D view did, change the choreo
 ## Steps
 
 1. **Share the game.** Move the 2D video's script or simulation, HUD, cards and soundtrack into `lib/<game>/`, as the [contributing guide](../CONTRIBUTING.md#sharing-code-between-videos) describes. Before moving anything, render key frames of the 2D video (several across its length, in every format) and its soundtrack to a separate folder. Afterwards, render them again and compare hashes: they must match byte for byte. Add small options rather than changing behaviour, with the 2D video's behaviour as the default. For example, Command Seat's HUD gained an optional `scaleAt` for a 3D camera.
-2. **Create the video folder,** `videos/<date>-<slug>-3d/`, with the layout below.
-3. **Compute what moves in TypeScript** (`world.ts`): heights, every unit's pose for each frame, the camera, and the events. Godot only plays them back. If the camera moves, also compute its projection with the same maths as Godot's `Camera3D`, so world-anchored HUD pieces (reticle, brackets, menus) can be drawn over the frame.
+2. **Create the video folder,** `videos/<date>-<slug>-3d/`, with the layout below. The pipeline itself (the build runner, the Blender helpers, the Godot frame loop, the projection and the fire and smoke shaders) is shared in [`lib/3d/`](../lib/3d/README.md); the video's files fill in its parts.
+3. **Compute what moves in TypeScript** (`world.ts`): heights, every unit's pose for each frame, the camera, and the events. Godot only plays them back. If the camera moves, project world points with `lib/3d/projection.ts` (the same maths as Godot's `Camera3D`), so world-anchored HUD pieces (reticle, brackets, menus) can be drawn over the frame.
 4. **Check the camera before building** (`summary.ts`). Check what the 2D view showed for free: everything the player points at or the moment is about is on screen and clear of the HUD panels, the camera stays above the ground, units that wait off screen in 2D aren't in view, and the fastest turn. A fixed camera needs less checking than a moving one.
 5. **Export** (`export.ts`): the level or terrain, every frame's poses and camera, the events and the palette, written as JSON under `renders/<video>/data/`.
-6. **Build the models in Blender** (`blender/build_assets.py`, run headless). Save each model as its own `<name>.glb` for Godot and `<name>.blend` to open in Blender. Do this even for parts Godot assembles into one thing, such as a base. Give moving parts their own named nodes (`Turret`, `Barrel`, `Dish`). Name materials after palette colours (`pal_teal`) so Godot can swap them for shaders. Take proportions and colours from the 2D art. Draw small things larger than life, as the 2D video does (both used 1.3× for vehicles, and more for items and beacons).
-7. **Play it back in Godot** (`godot/main.gd`). Load the models at runtime, build the lights and camera, set every unit and effect for each frame from the JSON, render to an offscreen 1920x1080 viewport, and save PNGs. Every frame must be a pure function of the frame number. Compute effects from their age with seeded randomness, with no particles or physics.
+6. **Build the models in Blender** (`blender/build_assets.py`, run headless), with `lib/3d/blender/kit.py`'s builder and `save()`. Save each model as its own `<name>.glb` for Godot and `<name>.blend` to open in Blender. Do this even for parts Godot assembles into one thing, such as a base. Give moving parts their own named nodes (`Turret`, `Barrel`, `Dish`). Name materials after palette colours (`pal_teal`) so Godot can swap them for shaders. Take proportions and colours from the 2D art. Draw small things larger than life, as the 2D video does (both used 1.3× for vehicles, and more for items and beacons).
+7. **Play it back in Godot** (`godot/main.gd`, extending the shared frame loop, which renders to an offscreen 1920x1080 viewport and saves PNGs). Load the models at runtime, build the lights and camera, and set every unit and effect for each frame from the JSON. Every frame must be a pure function of the frame number. Compute effects from their age with seeded randomness, with no particles or physics.
 8. **Render a few frames first:** `build.ts 180,600,1300`, then `npm run frame -- <video> 600`. Look at them, then render the same frames from a full run and compare them. A frame rendered alone must match its counterpart pixel for pixel, which proves the loop saves the frame it just set.
 9. **Draw the HUD over the frames** (`video.tsx`). Draw the Godot frame as an `<image>` and put the shared HUD over it. Take the length and soundtrack from `lib/<game>/`, along with any title and end cards outside the 3D range.
 10. **Finish like any video:** `npm run typecheck`, a full `build.ts` and `npm run render`, a contact sheet from the MP4, then `summary`, `tags` and `posterFrame`, `npm run site`, the README, `preview.jpg`, `thumb.jpg` and the videos-table row ([checklist](../AGENTS.md#checklist-for-a-new-video)). If the shared soundtrack is unchanged, say so: it needs no new listening unless the picture changes how it feels.
@@ -37,13 +37,14 @@ If the 3D camera can't show something the way the 2D view did, change the choreo
 ```
 videos/<date>-<slug>-3d/
   video.tsx                 Godot frames with the HUD over them; length and soundtrack from lib/<game>/
-  world.ts                  heights, poses, camera and projection (when the camera moves)
+  world.ts                  heights, poses and the camera (when it moves)
   summary.ts                camera checks (when the camera moves)
   export.ts                 writes the scene JSON
-  build.ts                  runs export, Blender, Godot; fails on errors and missing frames
-  paths.ts                  where generated files go; the Blender and Godot executables
-  blender/build_assets.py   builds and saves every model
-  godot/                    project.godot, main.tscn, main.gd, shaders
+  build.ts                  calls lib/3d's build3d(): export, Blender, Godot; fails on errors and missing frames
+  paths.ts                  where generated files go: paths3d('<slug>')
+  blender/build_assets.py   builds and saves every model, with lib/3d/blender/kit.py
+  godot/                    project.godot, main.tscn, main.gd (extends lib/frame_player.gd), the video's own shaders
+                            (build.ts copies lib/3d/godot/ in as godot/lib/, ignored by Git)
 ```
 
 Everything generated goes under `renders/<video>/` (`data/`, `assets/`, `godot/f0000.png`), which Git ignores, and is rebuilt by `build.ts`.
@@ -59,11 +60,11 @@ npm run frame -- <video> 600                    # the HUD over one Godot frame
 npm run render -- <video>                       # HUD and soundtrack over every frame
 ```
 
-`build.ts` must fail if Blender or Godot reports a script or shader error, and if any frame is missing. Godot reports script errors without failing.
+`build.ts` fails if Blender or Godot reports a script or shader error, and if any frame is missing. Godot reports script errors without failing.
 
 ## Tools
 
-Blender 3.6 and Godot 4.6 (standard build, Forward+ renderer on Vulkan) are installed. `paths.ts` looks for `blender` and `godot` on `PATH`. Set `BLENDER` and `GODOT` to use other copies. Godot needs a GPU and opens a small preview window while it renders. Another GPU or driver may change the last bits of the output, so compare frames on the same machine.
+Blender 3.6 and Godot 4.6 (standard build, Forward+ renderer on Vulkan) are installed. `lib/3d/pipeline.ts` looks for `blender` and `godot` on `PATH`. Set `BLENDER` and `GODOT` to use other copies. Godot needs a GPU and opens a small preview window while it renders. Another GPU or driver may change the last bits of the output, so compare frames on the same machine.
 
 ## The README
 
@@ -79,15 +80,11 @@ As for any video, plus:
 
 A model sheet (Command Seat 3D's `--sheet` mode, saved as `models.jpg`) helps the person review the models on their own.
 
-## Not yet shared
+## Shared and not shared
 
-Each 3D video has its own `build.ts`, `paths.ts`, Blender helpers and Godot frame loop, each copied from the one before. [Wheels Up 3D](../videos/2026-12-02-wheels-up-3d/) is the third to copy them, so the next 3D video should move these to `lib/3d/` first (re-rendering the three to prove them unchanged):
+[`lib/3d/`](../lib/3d/README.md) holds the build runner, the Blender helpers, the Godot frame loop, the projection, and the fire and smoke shaders. When you change it, prove the three 3D videos unchanged by hashing their key frames and models before and after (its README says how).
 
-- the build runner and frame-range parsing,
-- the Blender helpers (boxes, prisms, palette materials, `save()`),
-- the Godot frame loop,
-- the camera projection,
-- the toon, outline and cut-out shaders.
+Still in the videos, to move when a second video needs them: Command Seat 3D's toon, outline and cut-out shaders and palette-named materials, Wheels Up 3D's skid and cloud shaders, and each video's camera springs (Command Seat 3D's and Wheels Up 3D's are written differently).
 
 ## Lessons so far
 

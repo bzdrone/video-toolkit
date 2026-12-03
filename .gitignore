@@ -17,3 +17,7 @@ local/
 
 # Godot editor and import cache
 .godot/
+
+# The shared 3D frame loop and shaders, copied into each 3D video's Godot project by build.ts
+videos/*/godot/lib/
+__pycache__/

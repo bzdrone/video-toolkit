@@ -1,5 +1,5 @@
-import {existsSync, readFileSync} from 'node:fs';
 import type {FC} from 'react';
+import {godotFrame as godotFrameAt} from '../../lib/3d/pipeline';
 import {soundtrack} from '../../lib/town-sweep/audio';
 import {Cards, HudDefs, InfoPanel, StatusPanel} from '../../lib/town-sweep/Hud';
 import {DURATION_FRAMES} from '../../lib/town-sweep/sim';
@@ -7,18 +7,8 @@ import {FPS} from '../../lib/town-sweep/timeline';
 import {FORMATS, defineVideo, type FrameProps} from '../../lib/video';
 import {framePath} from './paths';
 
-let cached: {frame: number; uri: string} | null = null;
-
-/** The frame Godot rendered, as a data URI (motion blur asks for each frame several times). */
-function godotFrame(frame: number): string {
-  if (cached?.frame === frame) return cached.uri;
-  const path = framePath('wide', frame);
-  if (!existsSync(path)) {
-    throw new Error(`No 3D frame at ${path}. Build the frames first: npx tsx videos/2026-11-23-town-sweep-3d/build.ts`);
-  }
-  cached = {frame, uri: `data:image/png;base64,${readFileSync(path).toString('base64')}`};
-  return cached.uri;
-}
+/** The frame Godot rendered. */
+const godotFrame = (frame: number) => godotFrameAt(framePath(frame), 'videos/2026-11-23-town-sweep-3d/build.ts');
 
 /** Godot's 3D frame with the game's HUD over it: score top left, status top right, cards in the middle. */
 const Frame: FC<FrameProps> = ({frame, width, height}) => {

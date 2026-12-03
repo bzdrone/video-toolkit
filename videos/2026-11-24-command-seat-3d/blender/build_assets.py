@@ -36,13 +36,15 @@ UNIT_SCALE = SCENE["unitScale"]
 PAL = SCENE["palette"]
 os.makedirs(OUT_DIR, exist_ok=True)
 
+# The shared model-building helpers (lib/3d/blender/kit.py).
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "lib", "3d", "blender"))
+import kit  # noqa: E402
+from kit import empty  # noqa: E402
+
 
 # ------------------------------------------------------------------ Materials
 
-def hex_lin(h):
-    h = h.lstrip("#")
-    srgb = [int(h[i : i + 2], 16) / 255 for i in (0, 2, 4)]
-    return [c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in srgb]
+hex_lin = kit.hex_rgb
 
 
 def mat(key, glow=False):
@@ -112,24 +114,11 @@ def inset(poly, d):
     return out
 
 
-class Builder:
-    """Collects faces into one bmesh with a material slot per material."""
+class Builder(kit.Builder):
+    """The shared builder with this video's own shapes (bevelled prisms, domes, art-unit polygons)."""
 
-    def __init__(self):
-        self.bm = bmesh.new()
-        self.mats = []
-
-    def _slot(self, m):
-        if m not in self.mats:
-            self.mats.append(m)
-        return self.mats.index(m)
-
-    def face(self, pts, m, smooth=False):
-        verts = [self.bm.verts.new(p) for p in pts]
-        f = self.bm.faces.new(verts)
-        f.material_index = self._slot(m)
-        f.smooth = smooth
-        return f
+    merge_distance = 1e-4
+    recalc_normals = False
 
     def loft(self, a, za, b, zb, m, smooth=False):
         """Side faces between two polygons with the same vertex count."""
@@ -238,49 +227,14 @@ class Builder:
             nf.smooth = smooth
         tmp.free()
 
-    def object(self, name, parent=None, location=(0, 0, 0)):
-        me = bpy.data.meshes.new(name)
-        bmesh.ops.remove_doubles(self.bm, verts=self.bm.verts, dist=1e-4)
-        self.bm.normal_update()
-        self.bm.to_mesh(me)
-        self.bm.free()
-        for m in self.mats:
-            me.materials.append(m)
-        ob = bpy.data.objects.new(name, me)
-        bpy.context.scene.collection.objects.link(ob)
-        ob.location = location
-        if parent:
-            ob.parent = parent
-        return ob
-
-
-def empty(name, parent=None, location=(0, 0, 0)):
-    ob = bpy.data.objects.new(name, None)
-    bpy.context.scene.collection.objects.link(ob)
-    ob.location = location
-    if parent:
-        ob.parent = parent
-    return ob
 
 
 def clear_scene():
-    for ob in list(bpy.data.objects):
-        bpy.data.objects.remove(ob, do_unlink=True)
-    for me in list(bpy.data.meshes):
-        bpy.data.meshes.remove(me)
+    kit.clear_scene(materials=False)
 
 
 def save(name):
-    """Exports the scene (one model) as <name>.glb and saves it as <name>.blend."""
-    bpy.ops.export_scene.gltf(
-        filepath=os.path.join(OUT_DIR, name + ".glb"),
-        export_format="GLB",
-        export_apply=True,
-        export_yup=True,
-        export_colors=True,
-    )
-    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT_DIR, name + ".blend"), compress=True)
-    print(f"saved {name}")
+    kit.save(OUT_DIR, name, export_colors=True)
 
 
 MODELS = []
