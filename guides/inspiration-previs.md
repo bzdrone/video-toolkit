@@ -98,6 +98,14 @@ From Command Seat 3D:
 - Something planted straight ahead of the player is hidden by the player's own vehicle from a chase camera. Swing the camera round for the closing shot.
 - In a toon shader, mesh outlines from the depth buffer need the Laplacian of 1/z (flat at any angle) rather than of depth, or the ground fills with lines. Fade outlines with distance, or small far objects turn into specks.
 
+From Wheels Up:
+
+- Ask what the thrill of the game is, not just its mechanics. Here the chase was the backdrop and the jet the payoff, and the first cut spent too long flying. The flight was cut to about 9 seconds.
+- At the camera's first zoom the cars read as map pins. Frame a top-down driving game so a car is about a twentieth of the screen width (around 90 px at 1080p).
+- Road vehicles need routes along the streets, not free curves: rounded corners, with distance keyed to frames at landmarks (corners, the gate on the beat). The summary checks cornering force, overlaps as oriented boxes, and that the jet clears the jeeps.
+- A large world has to be cut into cells serialized once, or resvg draws thousands of off-screen shapes every frame.
+- When the person asks for shared assets across games, draw new vehicles and scenery straight into `lib/topdown/` in the established style, rather than in the video.
+
 ## Still open
 
 - **Vertical versions.** Command Seat is wide only.

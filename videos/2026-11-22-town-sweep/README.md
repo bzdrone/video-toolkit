@@ -43,7 +43,7 @@ The game, its HUD and its soundtrack live in `lib/town-sweep/` because [Town swe
 | File | Role |
 |---|---|
 | `video.tsx` | Entry point: formats, length (from the simulation), frame, soundtrack |
-| `art/Town.tsx` | The town from above (serialized to SVG once and reused) and the fountain |
+| `art/Town.tsx` | The town from above (serialized to SVG once and reused) and the fountain; its buildings, trees and parked cars come from `lib/topdown/town.tsx` |
 | `art/Units.tsx` | Player tank, enemy buggies and tanks, wrecks, projectiles |
 | `art/Effects.tsx` | Explosions, scorch marks, sparks, items, score pop-ups, incoming-enemy warnings |
 | `Scene.tsx` | Composes one frame |
@@ -66,6 +66,8 @@ Uses `lib/` for the renderer, animation helpers, seeded randomness, audio buildi
 - `lib/audio/sfx.ts`, the explosion sound (promoted from the battle video)
 - `pulse()` in `lib/audio/dsp.ts`, a band-limited pulse wave for chiptune sounds
 - the note in `lib/video.ts` about sampling counters on whole frames under motion blur
+
+Its buildings, trees, parked cars, ground and road colours and roof and car palettes moved to `lib/topdown/town.tsx` when [Wheels Up](../2026-12-02-wheels-up/) needed them; key frames were hashed before and after and are byte-identical.
 
 The game itself (timeline, town, simulation, HUD and soundtrack) is shared with Town sweep 3D in `lib/town-sweep/`.
 

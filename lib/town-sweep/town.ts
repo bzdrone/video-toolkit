@@ -4,6 +4,7 @@
 // centrelines, which this file also builds.
 
 import {mulberry32} from '../random';
+import {CAR_COLORS, ROOF_COLORS, type Building, type Car, type Tree} from '../topdown/town';
 
 export const WORLD = 1000;
 /** Road centrelines, the same for columns (x) and rows (y). */
@@ -193,10 +194,7 @@ export const MIDDLE_EDGES = edges.filter((e) => {
 
 /* --------------------------------------------------------------- Town blocks */
 
-export type Roof = 'flat' | 'gable' | 'hip';
-export type Building = {x: number; y: number; w: number; h: number; height: number; roof: Roof; color: string; seed: number};
-export type Tree = {x: number; y: number; r: number; seed: number};
-export type Car = {x: number; y: number; angle: number; color: string};
+export type {Building, Car, Roof, Tree} from '../topdown/town';
 export type Block = {
   x0: number;
   y0: number;
@@ -208,8 +206,6 @@ export type Block = {
   cars: Car[];
 };
 
-const ROOF_COLORS = ['#b4553f', '#c2703f', '#8a5a44', '#6f7f8f', '#5f6b5a', '#c9a76b', '#9a4a4a', '#7c8c9c', '#b88a5a'];
-const CAR_COLORS = ['#d8d4cc', '#2f3640', '#c43b32', '#3b6fb6', '#e0b33a', '#6c7a3c', '#a0a4aa'];
 
 /** Block edges along one axis: from the map edge or a road's sidewalk to the next. */
 const spans: [number, number][] = (() => {

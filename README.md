@@ -19,6 +19,7 @@ So far every video is code-rendered. Model-generated and mixed videos will be ad
 
 | | Video | Kind | Formats |
 |---|---|---|---|
+| <a href="videos/2026-12-02-wheels-up/"><img src="videos/2026-12-02-wheels-up/thumb.jpg" width="240" alt="Wheels Up: a jet fighter flying over a top-down city between clouds, with the speed and altitude readout and minimap"></a> | **[Wheels Up](videos/2026-12-02-wheels-up/)** (2026-12-02)<br>A previs for a sandbox game inspired by <i>Grand Theft Auto</i> (1997): a stolen muscle car crashes an air base gate, and the driver takes off in a jet | Code-rendered | wide |
 | <a href="videos/2026-11-24-command-seat-3d/"><img src="videos/2026-11-24-command-seat-3d/thumb.jpg" width="240" alt="Command Seat 3D: the player's teal vehicle seen from behind on a lunar ridge, with explosions ahead and the HUD and radar"></a> | **[Command Seat 3D](videos/2026-11-24-command-seat-3d/)** (2026-11-24)<br>Command Seat replayed in 3D from a chase camera: models built in Blender, a poster-style toon look rendered in Godot | Code-rendered | wide |
 | <a href="videos/2026-11-23-town-sweep-3d/"><img src="videos/2026-11-23-town-sweep-3d/thumb.jpg" width="240" alt="Town sweep 3D: a 3D town of low-poly buildings seen from above at an angle, with an explosion and the score panels"></a> | **[Town sweep 3D](videos/2026-11-23-town-sweep-3d/)** (2026-11-23)<br>Town sweep's level replayed in 3D: models built in Blender, the town lit and rendered in Godot | Code-rendered | wide |
 | <a href="videos/2026-11-23-command-seat/"><img src="videos/2026-11-23-command-seat/thumb.jpg" width="240" alt="Command Seat: teal vehicles fighting red ones across a lunar ridge, with the HUD and radar"></a> | **[Command Seat](videos/2026-11-23-command-seat/)** (2026-11-23)<br>A previs for a drive-and-command game style inspired by <i>Battlezone</i> (1998): a Cold War on the Moon, drawn like a space-race poster | Code-rendered | wide |
@@ -114,7 +115,7 @@ lib/                     the toolkit, shared by every video
   sheet.tsx              sheet pages for stills: notebook-paper background, heading, grid, captions
   otter/                 the otter host (characters/otter-host): figure, outfits, expressions, poses, props, tee prints
   explainer/             the host explaining at a chalkboard: script format, scene and soundtrack
-  topdown/               top-down vehicles and items from Town sweep, shared with its sprite sheets
+  topdown/               top-down art for sandbox games in the Town sweep look: vehicles, items, cars, a jet, people, buildings and trees
   render/                CLIs (videos and stills), worker pool, SVG cleanup and rasterizing
   town-sweep/            Town sweep's game (simulation, town, HUD, soundtrack), shared by its 2D and 3D videos
   command-seat/          Command Seat's game (script, terrain layout, HUD, posters, palette, soundtrack), shared by its 2D and 3D videos
