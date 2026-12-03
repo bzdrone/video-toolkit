@@ -95,7 +95,7 @@ This is a previs, so the action is choreographed by hand, not simulated. `timeli
 
 Uses `lib/` for the renderer, `defineVideo`, animation helpers (`interpolate`, `ease`), seeded randomness, the font stack, and the audio building blocks and instruments (kick, snare, hat, tom, crash, riser, bass, pad, brass). It changes nothing in `lib/`, so no other video needed re-checking.
 
-Candidates for `lib/` if another side-scroller needs them: the posed puppet in `art/Characters.tsx`, the parabola-through-an-apex `arc()` and the segment route in `timeline.ts`, and the follow camera with set-shot blending.
+**Not for reuse.** This video was reviewed and not liked, so nothing from it is promoted to `lib/` or copied into other videos (see [CONTRIBUTING.md](../../CONTRIBUTING.md#when-a-video-doesnt-work-out)).
 
 ## Assets and licenses
 

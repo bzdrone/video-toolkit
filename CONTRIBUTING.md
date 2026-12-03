@@ -37,6 +37,8 @@ Keep it, but mark it so it isn't published: add `doNotPublish: '<why, in a sente
 
 Also add a **Status** line near the top of its README saying it isn't published and why, and remove its row from the videos table in the [README](README.md). To publish it after all, delete the field and add the row back.
 
+Reuse nothing from a video that was reviewed and not liked: none of its characters, art, effects, HUD, timing helpers, camera or sound is promoted to `lib/` or copied into another video, however good a piece looks. Missing a few good things costs less than carrying a disliked video's choices into new ones. Shared code it gave to liked videos before it was reviewed stays where it is. Its README's shared-code section says so instead of naming candidates. (This is about videos the person didn't like, not ones simply waiting for review.)
+
 ## Tags
 
 Tags are a curated list in `lib/tags.ts`, so they stay consistent and every tag page has a description. Prefer an existing tag. Add a new one only when it describes something a viewer would browse by (a kind of video, a viewpoint, a technique), and give it a label and a one-line description. Formats are not tags; the site lists them on each video's page.
@@ -45,7 +47,7 @@ Tags are a curated list in `lib/tags.ts`, so they stay consistent and every tag 
 
 - Each new video should look for ways to grow the shared code and assets: reuse what's in `lib/`, extend it where the new video needs a bit more, and promote pieces from earlier videos that it can use. Don't force it. A video that shares nothing is fine, and an abstraction made to share one thing is worse than a little duplication.
 - Code starts in the video that needs it. Move it to `lib/` when a second video wants it, generalizing only as far as both need.
-- Each video's README lists what it took from, added to or promoted into `lib/`, and names likely candidates for promotion.
+- Each video's README lists what it took from, added to or promoted into `lib/`, and names likely candidates for promotion (none for a video that was reviewed and not liked; see [When a video doesn't work out](#when-a-video-doesnt-work-out)).
 - Shared code is used by finished videos. After changing anything in `lib/`, run `npm run typecheck` and re-render the affected older videos (or at least key frames with `npm run frame`) to check they still work. If a change would alter how a finished video looks or sounds, prefer an option with the old behaviour as the default.
 - A video never imports from another video's folder. Copy it, or promote it to `lib/`.
 
