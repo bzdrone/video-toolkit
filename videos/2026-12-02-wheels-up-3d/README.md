@@ -1,5 +1,7 @@
 # Wheels Up 3D (2026-12-02)
 
+Status: **reviewed** (2026-12-02): watched, "looks good".
+
 Code-rendered. [Wheels Up](../2026-12-02-wheels-up/)'s game again, built in 3D and seen from a chase camera. The same 50 seconds play out beat for beat: the stolen muscle car's run through Port Calloway, the gate at Halberd Field, the sprint to the jet, the afterburner throwing an MP jeep into the fuel truck, and the climb out over the coast. The models are built in Blender and the scene is rendered in Godot with Town sweep 3D's toy-town look. The 2D video's HUD, title and end cards, and soundtrack sit over the frames. A 3D previs (see [the 3D previs guide](../../guides/3d-previs.md)). Format: `wide` (1920x1080).
 
 ![Frames from Wheels Up 3D](preview.jpg)

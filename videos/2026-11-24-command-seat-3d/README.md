@@ -1,5 +1,7 @@
 # Command Seat 3D (2026-11-24)
 
+Status: **reviewed** (2026-12-02): watched, "looks good".
+
 [Command Seat](../2026-11-23-command-seat/)'s game again, built in 3D and seen from a chase camera behind the player's vehicle. The same 56 seconds play out beat for beat: the drop, sending the scout to the ridge and the harvester to the ore, the tank built and sent round the flank, the fight, and the beacon on the ridge. The models are built in Blender and the scene is rendered in Godot with a toon look that keeps the 2D video's 1960s space-race poster style. The 2D video's HUD, title and end posters, and score sit over the frames. Format: `wide` (1920x1080).
 
 ![Frames from Command Seat 3D](preview.jpg)
