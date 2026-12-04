@@ -37,7 +37,7 @@ Keep it, but mark it so it isn't published: add `doNotPublish: '<why, in a sente
 - `npm run site` leaves it out of the video log (home page, tag pages and feed) and removes any media an earlier build published for it.
 - `npm run videos` lists it with "not published" and the reason.
 
-Also add a **Status** line near the top of its README saying it isn't published and why, and remove its row from the videos table in the [README](README.md). To publish it after all, delete the field and add the row back.
+Also add a **Status** line near the top of its README saying it isn't published and why, and remove its row from the videos table in the [README](README.md). Here "not published" means excluded from the video log; it does not make files private. In a public repository, the source, documentation, tracked previews and Git history remain accessible. To include the video in the log after all, delete the field and add the row back.
 
 Reuse nothing from a video that was reviewed and not liked: none of its characters, art, effects, HUD, timing helpers, camera or sound is promoted to `lib/` or copied into another video, however good a piece looks. Missing a few good things costs less than carrying a disliked video's choices into new ones. Shared code it gave to liked videos before it was reviewed stays where it is. Its README's shared-code section says so instead of naming candidates. (This is about videos the person didn't like, not ones simply waiting for review.)
 
