@@ -16,7 +16,7 @@
     "site:serve": "tsx site/serve.ts",
     "site:publish": "node site/publish.mjs",
     "site:publish:test": "node --test site/publish.test.mjs",
-    "site:test": "tsx --test site/artifact.test.ts && node --test site/publish.test.mjs site/player.test.mjs",
+    "site:test": "tsx --test site/artifact.test.ts site/serve.test.ts && node --test site/publish.test.mjs site/player.test.mjs",
     "still": "tsx lib/render/still-cli.tsx",
     "stills": "tsx lib/render/still-cli.tsx --list",
     "typecheck": "tsc --noEmit",

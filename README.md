@@ -68,7 +68,7 @@ npm run samples                                  # download recorded samples som
 npm run stills                                   # list still sets
 npm run still -- otter-host-sheets poses wide    # a still set's pages as PNGs (all pages and formats by default)
 npm run site                                     # build the video log -> out/site/
-npm run site:serve                               # preview it at http://localhost:4173/
+npm run site:serve                               # local preview at http://127.0.0.1:4173/
 npm run typecheck
 npm run test:ignore                             # check Git's output-ignore rules
 ```
@@ -147,7 +147,7 @@ Source lives in `videos/`, `stills/` and `lib/`. Written briefs live in `charact
 
 ## Video log
 
-`npm run site` builds a small static website from the videos: no server code, just files that any static host can serve. A video marked `doNotPublish` is left out (see [CONTRIBUTING.md](CONTRIBUTING.md#when-a-video-doesnt-work-out)).
+`npm run site` builds a small static website from the videos: no server code, just files that any static host can serve. The optional preview server binds to IPv4 loopback only; it is for trusted local builds, not internet-facing hosting. A video marked `doNotPublish` is left out (see [CONTRIBUTING.md](CONTRIBUTING.md#when-a-video-doesnt-work-out)).
 
 - **Home page:** every video, newest first, with its thumbnail, date, length, short summary and tags, and a search box that filters as you type (titles, summaries and tags).
 - **A page per video:** a player that loads nothing until you press play, a switch between the formats (vertical by default on phones), and download links.
