@@ -1,12 +1,12 @@
 # Publishing the video log
 
-This project owns the website source, publication choices, media, build and publishing command. Hosting supplies an approved deployment target and operates infrastructure; it does not build or store our content. The default artifact is **`out/site/`**. Alternate review artifacts use another named directory beneath `out/`.
+This project owns the website source, publication choices, media and build artifact. The intended direction is for the hosting operator to own infrastructure, access and deployment tooling, while this project selects the artifact and requests or initiates an explicitly approved release. The current `site:publish` command is still this project's publisher; migration to a hosting-provided tool has not been implemented. The default artifact is **`out/site/`**. Alternate review artifacts use another named directory beneath `out/`.
 
 ## Target handoff
 
 The hosting operator reviews the bucket, optional slash-terminated prefix, public base URL, AWS profile, region and expected account. Public URL and S3 prefix mappings must agree; the publisher cannot infer CloudFront routing.
 
-The hosting operator writes these settings into this project at **`local/hosting/<target>.json`**. It takes operator-reviewed settings, not automatic state discovery, and requires explicit replacement of an existing file. This project only reads the handoff; it never reads hosting files, Terraform state or credentials. `local/` is ignored by Git. Export does not verify live identity or grant upload approval.
+Supply the operator-reviewed settings at **`local/hosting/<target>.json`**, or pass them as publisher flags. This project reads the target file; it does not read hosting repositories, Terraform state or credential files. `local/` is ignored by Git; keep actual target settings and credentials out of tracked files. Receiving settings does not verify live identity or grant upload approval.
 
 ```json
 {
@@ -45,7 +45,7 @@ npm run site:publish -- --target development --artifact out/site-candidate --man
 
 Preview makes **no AWS requests**. It checks the feed URL, rejects hidden entries/symlinks and unexpected extensions, inventories every file's size, SHA-256, content type and cache policy, writes the manifest, and prints its SHA-256. Target settings—including bucket/prefix, account, profile, region and public URL—are included. Review all content and the destination; hashes do not establish publication safety. Manifest and actual settings stay ignored under `out/`/`local/`.
 
-Obtain explicit approval for that artifact, destination and **exact manifest digest**. Only then run the same command with:
+Obtain explicit approval for that artifact, destination and **exact manifest digest**. Check the delivery state first: uploading to an already-enabled distribution can publish content immediately as caches refresh, so approval must explicitly cover public publication. If delivery is disabled, enabling it requires separate approval. Only then run the same command with:
 
 ```sh
 # Placeholder only: substitute the explicitly approved digest.
@@ -58,7 +58,7 @@ Assets precede pages/feed. Publication is **not atomic**: failure or concurrent 
 
 ## Verification, caching, retirement and rollback
 
-After upload, verify S3 sizes, content types and cache headers with explicit profile, region and expected owner. After separately approved activation, verify HTTPS pages, links, range requests and playback. Upload does not activate CloudFront, test the cutoff or demonstrate playback.
+After upload, verify S3 sizes, content types and cache headers with explicit profile, region and expected owner. When delivery is enabled, verify HTTPS pages, links, range requests and playback; if it was disabled, activation requires separate approval first. Upload does not activate CloudFront, test the cutoff or demonstrate playback.
 
 - Full-SHA-256-named images and MP4s: `public, max-age=31536000, immutable`.
 - HTML, scripts, styles and feed: `public, max-age=60`.

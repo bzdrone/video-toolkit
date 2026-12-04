@@ -124,7 +124,7 @@ export function main(args, run = spawnSync, root) {
     call(['s3api', 'put-object', '--bucket', o.bucket, '--key', `${o.prefix}${f.key}`, '--body', join(root, f.key), '--content-type', f.type, '--cache-control', f.cache, '--expected-bucket-owner', o['expected-account']]);
     console.log(`Uploaded ${f.key}`);
   }
-  console.log('Uploads complete. No deletes, invalidation or CloudFront activation performed. Verify object metadata and, after approved activation, playback.');
+  console.log('Uploads complete. No deletes, invalidation or CloudFront activation performed. Verify object metadata and playback when delivery is enabled; if disabled, activation requires separate approval.');
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
