@@ -64,7 +64,7 @@ npm run render -- <video>                       # HUD and soundtrack over every 
 
 ## Tools
 
-Blender 3.6 and Godot 4.6 (standard build, Forward+ renderer on Vulkan) are installed. `lib/3d/pipeline.ts` looks for `blender` and `godot` on `PATH`. Set `BLENDER` and `GODOT` to use other copies. Godot needs a GPU and opens a small preview window while it renders. Another GPU or driver may change the last bits of the output, so compare frames on the same machine.
+The 3D videos were built with Blender 3.6 and Godot 4.6 (standard build, Forward+ renderer on Vulkan). The builder runs `blender` and `godot` from `PATH` by default. If either is installed somewhere else or under a different name, set its `BLENDER` or `GODOT` environment variable to the full executable path before running the build. Godot needs a GPU and opens a small preview window while it renders. Another GPU or driver may change the last bits of the output, so compare frames on the same machine.
 
 ## The README
 

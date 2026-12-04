@@ -14,7 +14,7 @@ import {fileURLToPath} from 'node:url';
 const LIB = dirname(fileURLToPath(import.meta.url));
 export const ROOT = resolve(LIB, '../..');
 
-/** Tool locations; override with the BLENDER and GODOT environment variables. */
+/** Find tools on PATH, or set BLENDER and GODOT to their executable paths. */
 export const BLENDER = process.env.BLENDER ?? 'blender';
 export const GODOT = process.env.GODOT ?? 'godot';
 

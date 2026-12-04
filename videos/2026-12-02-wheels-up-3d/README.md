@@ -111,7 +111,7 @@ Also from `lib/`: the vehicle looks and sizes (`lib/topdown/`), the town's roof 
 
 ## Tools
 
-Blender 3.6 and Godot 4.6 (standard build, Forward+ renderer on Vulkan), both already installed. [`lib/3d/pipeline.ts`](../../lib/3d/pipeline.ts) looks for `blender` and `godot` on `PATH`; set `BLENDER` and `GODOT` to use others. Godot needs a GPU and opens a small preview window while it renders. Rendering on another GPU or driver may differ slightly in the last bits.
+Built with Blender 3.6 and Godot 4.6 (standard build, Forward+ renderer on Vulkan). Put `blender` and `godot` on `PATH`, or set `BLENDER` and `GODOT` to the executable paths. See the [3D previs guide](../../guides/3d-previs.md#tools).
 
 ## Assets and licenses
 
