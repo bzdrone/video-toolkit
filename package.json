@@ -20,6 +20,7 @@
     "still": "tsx lib/render/still-cli.tsx",
     "stills": "tsx lib/render/still-cli.tsx --list",
     "typecheck": "tsc --noEmit",
+    "test:ignore": "node --test tests/ignore.test.mjs",
     "videos": "tsx lib/render/cli.tsx --list"
   },
   "dependencies": {

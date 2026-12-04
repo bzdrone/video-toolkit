@@ -4,13 +4,24 @@ renders/
 # Recorded instrument samples: fetched by `npm run samples`, too large for Git.
 samples/
 # Still sets are code only; their sheets render to renders/.
-stills/**/*.png
 stills/**/*.jpg
 stills/**/*.jpeg
 stills/**/*.webp
+# Rendered frames, audio and video; generated Blender/Godot models.
+*.png
+*.wav
+*.f32
+*.mp3
+*.flac
+*.ogg
+*.aac
+*.m4a
 *.mp4
 *.mov
 *.webm
+*.glb
+*.blend
+*.blend[0-9]*
 .env
 .env.*
 local/

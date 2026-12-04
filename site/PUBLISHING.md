@@ -33,7 +33,7 @@ npm run site -- --target development --out out/site-candidate
 
 `--target` supplies the public base URL; `--base-url <URL>` sets it directly. Without either the build is a localhost preview and cannot be published. `--out` defaults to `out/site`. The selected output directory is **deleted and rebuilt cleanly**: never point it at your only approved rollback artifact. A fresh candidate path preserves the previous artifact.
 
-Review home, video and tag pages, feed, licenses and publication choices. Missing renders produce warnings and missing players; resolve or explicitly accept them before publishing. `doNotPublish`, deleted videos and removed formats leave no old media in a clean build. Images and MP4s have full SHA-256 filenames. Browser playback and sound still require human review.
+Review home, video and tag pages, feed, licenses and publication choices. For any work using third-party material such as CC BY samples, check that the published page or accompanying credits carry the required attribution, license links and change notices; a credit in a local README alone does not automatically reach the site. Missing renders produce warnings and missing players; resolve or explicitly accept them before publishing. `doNotPublish`, deleted videos and removed formats leave no old media in a clean build. Images and MP4s have full SHA-256 filenames. Browser playback and sound still require human review.
 
 ## Preview and approve exact bytes
 

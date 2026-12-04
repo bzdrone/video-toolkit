@@ -35,7 +35,7 @@ So far every video is code-rendered. Model-generated and mixed videos will be ad
 Rendering a single frame needs only Node 24+ (no ffmpeg) and takes a few seconds:
 
 ```sh
-npm install
+npm ci
 npm run frame -- town-sweep 330 wide
 ```
 
@@ -54,7 +54,7 @@ Rendering whole videos also needs ffmpeg on `PATH`. A full render takes about a 
 Set `FFMPEG` to the executable's path if it isn't on `PATH`.
 
 ```sh
-npm install
+npm ci
 npm run videos                                   # list videos
 npm run render                                   # newest video, every format
 npm run render -- battle-victory                 # a video by folder name or its ending
@@ -70,9 +70,12 @@ npm run still -- otter-host-sheets poses wide    # a still set's pages as PNGs (
 npm run site                                     # build the video log -> out/site/
 npm run site:serve                               # preview it at http://localhost:4173/
 npm run typecheck
+npm run test:ignore                             # check Git's output-ignore rules
 ```
 
-Music and video share the same output directories: WAVs go to `out/<name>/soundtrack.wav`, and MP4s (including optional music title-card videos) go to `renders/<name>/<format>.mp4`. Frames go to `renders/<name>/frames/`, still images to `renders/<still>/<page>-<format>.png`, and the video log to `out/site/`. Rendered output is not committed.
+Music and video share the same output directories: WAVs go to `out/<name>/soundtrack.wav`, and MP4s (including optional music title-card videos) go to `renders/<name>/<format>.mp4`. Frames go to `renders/<name>/frames/`, still images to `renders/<still>/<page>-<format>.png`, and the video log to `out/site/`. Rendered output is not committed, except for the documented review images.
+
+`npm run samples` downloads and extracts third-party archives, runs local tools, and deletes its `samples/.download` working directory. Run it only if you trust the sources and tools, in a working directory you control; do not put files you need in `samples/.download` or use symlinks in the sample tree. The guitar and bass archives have SHA-256 checks; the drum kit is pinned to a Git commit but its downloaded archive has no checksum check. Existing sample directories are reused without rechecking their contents. Extraction and decoding are not sandboxed.
 
 ## How it works
 
@@ -88,9 +91,9 @@ React components ──renderToStaticMarkup──▶ SVG ──resvg──▶ RG
 - **ffmpeg** (installed system-wide; LGPL/GPL) encodes H.264 + AAC.
 - **Audio** is rendered in TypeScript from synthetic instruments, effects, and licensed instrument samples. A soundtrack can use the same event data as the picture, or be rendered as a standalone WAV.
 - **tsx** runs the TypeScript scripts.
-- **marked** (MIT) turns the video summaries' Markdown into HTML for the video log.
+- **marked** (MIT, with a separate Markdown notice in its license file) turns the video summaries' Markdown into HTML for the video log.
 
-Everything is deterministic: rendering the same frame twice gives the same pixels. Frames render in parallel on worker threads, and each frame averages 4 sub-frames across half a frame interval for motion blur.
+Code-rendered frames are designed to be deterministic for the same inputs and environment; installed fonts, tool versions and 3D rendering environments can affect results across machines. Frames render in parallel on worker threads, and each frame averages 4 sub-frames across half a frame interval for motion blur.
 
 **3D videos** add two tools before that pipeline: **Blender** builds the models from Python, and **Godot** renders the scene to PNG frames, which the video's frame component then draws as an image with the HUD over it. Both are driven from code, so the 3D videos stay reproducible, and the pipeline that drives them is shared in [`lib/3d/`](lib/3d/README.md). The [3D previs guide](guides/3d-previs.md) describes the process, and each video's README says how to build its frames. [Town sweep 3D](videos/2026-11-23-town-sweep-3d/) was the first; [Command Seat 3D](videos/2026-11-24-command-seat-3d/) adds a chase camera and a toon look (palette colours, halftone shading and ink outlines) that keeps a 2D video's art style; [Wheels Up 3D](videos/2026-12-02-wheels-up-3d/) follows a car down roads and a jet into the air.
 
@@ -140,7 +143,7 @@ samples/                 not committed: recorded instrument samples, fetched by 
 local/                   not committed: this machine's settings, such as hosting targets
 ```
 
-Source lives in `videos/`, `stills/` and `lib/`. Written briefs live in `characters/` and `shows/`. Everything rendered goes to `renders/` or `out/` and can be rebuilt from source. The only images committed are each video's `preview.jpg` and `thumb.jpg`. Still sets are committed as code only, never as rendered sheets.
+Source lives in `videos/`, `stills/` and `lib/`. Written briefs live in `characters/` and `shows/`. Normal render output goes to ignored `renders/` or `out/` and can be rebuilt from source. The tracked images are each video's `preview.jpg` and `thumb.jpg`, plus the Command Seat 3D `models.jpg` review sheet. Still sets are committed as code only, never as rendered sheets. Git also ignores common rendered audio, video, PNG frames, and generated 3D model formats outside those output folders; ignore rules do not prevent force-adding files.
 
 ## Video log
 
@@ -239,5 +242,5 @@ Other tools could join the toolkit as real videos call for them:
 
 ## License
 
-- **Code** (everything you can run or edit, including each video's source): [MIT](LICENSE).
+- **Project code** (including each video's source): [MIT](LICENSE). Third-party dependencies and tools have their own licenses; they are installed separately and are not covered by this repository's MIT license. See the dependency list in [How it works](#how-it-works) and the installed packages' license files.
 - **The videos themselves** (rendered video and audio, and the `preview.jpg` and `thumb.jpg` images in this repository): [Creative Commons Attribution 4.0 (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/). You can reuse, remix and repost them, including commercially, as long as you credit bzdrone and link back to this repository.
