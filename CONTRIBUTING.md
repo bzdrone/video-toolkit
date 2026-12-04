@@ -4,7 +4,9 @@ How to add a video to the series and how to change the shared toolkit. For setup
 
 ## Making a video with an AI coding agent
 
-This is the expected workflow (see [How videos are made](README.md#how-videos-are-made)). Open the repository in a coding agent that can edit files, run commands and view images, and give it a brief. The agent follows [AGENTS.md](AGENTS.md), including its checklist for a new video.
+This is the expected workflow (see [How videos are made](README.md#how-videos-are-made)). Open the repository in a coding agent that can edit files, run commands and view images, and give it a brief. Review its actions against [AGENTS.md](AGENTS.md), including its checklist for a new video; do not assume an agent will follow those instructions.
+
+Using AI agents is at your own risk. Agents act with your permissions: they can run commands, change or delete files, expose data, and follow malicious instructions. Run them only in an environment you control and are prepared to lose, such as a container, VM, or disposable account, and review what they do. The author accepts no liability; see the [license's warranty disclaimer](LICENSE).
 
 **A good brief** says what happens and what matters, and leaves the rest to the agent:
 

@@ -163,6 +163,8 @@ The look is a plain blog style in `site/static/theme.css`. Colours and fonts are
 
 The expected workflow is a person directing an AI coding agent (such as Claude Code) that can edit files, run commands and look at images:
 
+Using AI agents is at your own risk. Agents act with your permissions: they can run commands, change or delete files, expose data, and follow malicious instructions. Run them only in an environment you control and are prepared to lose, such as a container, VM, or disposable account, and review what they do. The author accepts no liability; see the [license's warranty disclaimer](LICENSE).
+
 1. **Brief.** Describe the video in a few sentences: what happens, roughly how long, which formats, the style, and whether it has sound or music. Each video's README starts with the brief it was made from.
 2. **Build.** The agent writes the video's code in a new folder under `videos/`, reusing the toolkit in `lib/` and adding to it where that makes sense. It follows the checklist in [AGENTS.md](AGENTS.md).
 3. **Check.** The agent renders sample frames in every format, looks at them, fixes what's wrong, then renders the full video and checks frames taken from the finished files.
@@ -199,7 +201,7 @@ So far:
 
 These describe the toolkit and its code-rendered videos.
 
-- **Look:** flat, illustrated 2D vector art drawn in SVG. No photorealism, 3D rendering, real footage or photos. Lighting, depth and texture are faked with gradients and shapes.
+- **Look:** code-rendered 2D videos use illustrated SVG art; 3D previs uses Blender-built models and Godot-rendered frames. The toolkit does not provide photorealism, real footage or photos.
 - **Sound:** audio is mixed in mono. It can use synthesis or individual notes and hits from licensed instrument sample libraries. There is no narration yet.
 - **No captions or subtitles yet.**
 - **The agent can't watch or listen.** It checks still frames and audio levels. Timing, pacing, feel and how the sound actually sounds need a person to watch and listen.
