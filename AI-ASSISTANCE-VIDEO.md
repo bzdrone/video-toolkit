@@ -11,10 +11,3 @@ identify the generated parts, generator and model, inputs, prompts, settings,
 and applicable usage terms. Label them wherever published. The project-wide
 notice lists tools and models used across the project; this notice should be
 updated to describe how video-generation tools are used here when applicable.
-
-## Math explainer experiments
-
-An Anthropic model assisted with the code and scripts for the two code-rendered
-math explainer experiments. That is a disclosure about production, not evidence
-about Anthropic's role in the events discussed. The experiments are unverified
-and should not be used as sources.
