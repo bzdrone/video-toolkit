@@ -23,7 +23,7 @@ Read README.md and CONTRIBUTING.md before changing the project. The README descr
 - **Inspiration previs:** when the person wants a video about a game they love or are influenced by, follow `guides/inspiration-previs.md`. Name the inspiration clearly; abstract and rename everything else.
 - **3D previs:** when the person wants a 3D version of a 2D previs video, follow `guides/3d-previs.md`. Replay the same game from `lib/<game>/`, with the 2D video proven unchanged after the move.
 - **Sprite sheets:** when the person wants a video's art as game assets, follow `guides/sprite-sheets.md`. The sheet draws from the video's own code (moved to `lib/` first, with the video's frames proven unchanged), on a transparent background, with its layout recorded in the still set's README.
-- **Music:** standalone pieces live in `music/<YYYY-MM-DD>-<slug>/`. For public-domain compositions arranged in a band's style, follow `guides/music.md`. Every piece has a Credits section recording the composition, the style influence (named, never affiliated), the AI tool and model, and every sample library; no generative audio models; samples stay out of Git.
+- **Music:** standalone pieces live in `music/<YYYY-MM-DD>-<slug>/`. For public-domain compositions arranged in a band's style, follow `guides/music.md`. Every piece has a Credits section recording the composition, the style influence (named, never affiliated), and every sample library; record AI assistance in `AI-ASSISTANCE-MUSIC.md`. No generative audio models; samples stay out of Git.
 
 ## Exploring characters and formats
 

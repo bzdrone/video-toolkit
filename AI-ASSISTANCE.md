@@ -38,10 +38,9 @@ Projects may contain media made in different ways. Each project's README
 says which kinds it contains.
 
 - **Code-rendered** — an AI coding agent (a text model) writes code, and
-  that code draws the frames and renders the audio locally. It can synthesize
-  instruments or play licensed samples of individual notes and drum hits. No
-  model produces the pixels or audio. Code-rendered media can be rebuilt from
-  the project's source and its documented inputs.
+  that code draws every frame and synthesizes every sound locally. No model
+  produces the pixels or audio. Code-rendered media is reproducible from the
+  project's source.
 - **Model-generated** — a generative model (see *Generated media* above)
   produces the frames, images or audio directly from prompts or reference
   inputs. Model-generated media is not reproducible from source.

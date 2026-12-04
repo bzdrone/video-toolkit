@@ -13,7 +13,7 @@ The series has two kinds of video, and each video says which it is:
 - **Code-rendered:** the video is ordinary code, usually written by an AI coding agent from a short brief and reviewed by a person, and the toolkit draws every frame and produces the audio from synthesis or credited instrument samples (see [How videos are made](#how-videos-are-made)). No model generates the pictures or sound. Because the result is code, the video is reproducible, editable and versionable: change a line, re-render.
 - **Model-generated:** a video generation model produces the footage from prompts or reference images. These videos are not reproducible from code. A video can also be *mixed*: code-rendered, with model-generated parts.
 
-So far every video is code-rendered. Model-generated and mixed videos will be added; see [AI-ASSISTANCE.md](AI-ASSISTANCE.md) for the AI tools and models used across the project.
+So far every video is code-rendered. See [AI-ASSISTANCE.md](AI-ASSISTANCE.md) for the shared AI notice, and the supplemental notices for [music](AI-ASSISTANCE-MUSIC.md) and [video generation](AI-ASSISTANCE-VIDEO.md) for this project's details.
 
 ## Videos
 
