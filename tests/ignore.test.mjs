@@ -14,7 +14,7 @@ function ignored(path) {
 
 test('rendered output is ignored without hiding source or review images', () => {
   for (const path of [
-    'renders/example/frame.png', 'out/example/soundtrack.wav', 'samples/example/input.wav',
+    'renders/example/frame.png', 'out/example/soundtrack.wav',
     'scratch/frame.png', 'scratch/audio.wav', 'scratch/audio.f32', 'scratch/audio.mp3', 'scratch/audio.flac',
     'scratch/audio.ogg', 'scratch/audio.aac', 'scratch/audio.m4a', 'scratch/video.mp4',
     'scratch/video.mov', 'scratch/video.webm', 'scratch/model.glb', 'scratch/model.blend',
@@ -23,6 +23,6 @@ test('rendered output is ignored without hiding source or review images', () => 
 
   for (const path of [
     'videos/example/preview.jpg', 'videos/example/thumb.jpg', 'videos/example/models.jpg',
-    'music/example/audio.ts', 'videos/example/video.tsx',
+    'videos/example/video.tsx',
   ]) assert.equal(ignored(path), false, `${path} should remain eligible for tracking`);
 });

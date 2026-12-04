@@ -7,7 +7,6 @@ import {pathToFileURL} from 'node:url';
 import type {Video} from './video';
 
 export const VIDEOS_DIR = resolve('videos');
-export const MUSIC_DIR = resolve('music');
 
 /** A video folder and its loaded definition. */
 export type Loaded = {name: string; file: string; video: Video};

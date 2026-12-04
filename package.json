@@ -11,7 +11,6 @@
     "audio": "tsx lib/render/cli.tsx --audio-only",
     "frame": "tsx lib/render/cli.tsx --frame",
     "render": "tsx lib/render/cli.tsx",
-    "samples": "tsx lib/audio/samples-cli.ts",
     "site": "tsx site/build.tsx",
     "site:serve": "tsx site/serve.ts",
     "site:publish": "node site/publish.mjs",
@@ -21,7 +20,6 @@
     "stills": "tsx lib/render/still-cli.tsx --list",
     "typecheck": "tsc --noEmit",
     "test:ignore": "node --test tests/ignore.test.mjs",
-    "test:samples": "tsx --test lib/audio/samples.test.ts",
     "videos": "tsx lib/render/cli.tsx --list"
   },
   "dependencies": {
