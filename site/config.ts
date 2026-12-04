@@ -4,7 +4,7 @@
 
 export const SITE = {
   title: 'Video Log',
-  description: 'Short videos made with code: game-style scenes, simulations and synthesized music.',
+  description: 'Short videos made with code: game-style scenes, simulations and synthesized soundtracks.',
   author: 'bzdrone',
   /** Where the site is served from; used for the feed and share previews. Must end with a slash. */
   baseUrl: 'http://127.0.0.1:4173/',

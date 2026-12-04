@@ -2,7 +2,7 @@
 
 A toolkit for rendering videos and still images from code, and a collection of work made with it.
 
-- **The toolkit** (`lib/`) draws frames and mixes audio from code. It can render MP4 videos in several aspect ratios and export standalone soundtracks as WAV.
+- **The toolkit** (`lib/`) draws frames and mixes audio from code. It can render MP4 videos in several aspect ratios, and write a video's soundtrack as a WAV for checking.
 - **The videos** (`videos/`) are a growing series, each in its own folder, made to be published. Each new video reuses the toolkit and adds to it.
 - **Stills** (`stills/`) are still images drawn the same way, such as character sheets, storyboards, slides and sprite sheets for games, rendered to PNG.
 - **Characters and shows** (`characters/`, `shows/`) are written briefs for recurring hosts and reusable episode formats. They're explored in stills before videos use them (see [Exploring characters and formats](#exploring-characters-and-formats)).
@@ -83,7 +83,7 @@ React components ──renderToStaticMarkup──▶ SVG ──resvg──▶ RG
 - **React** (MIT) is used only as a templating language for SVG; nothing runs in a browser.
 - **resvg** (`@resvg/resvg-js`, MPL-2.0) rasterizes each frame in-process.
 - **ffmpeg** (installed system-wide; LGPL/GPL) encodes H.264 + AAC.
-- **Audio** is rendered in TypeScript from synthetic instruments and effects. A soundtrack can use the same event data as the picture, or be rendered as a standalone WAV.
+- **Audio** is rendered in TypeScript from synthetic instruments and effects. A soundtrack uses the same event data as the picture, and can also be written out as a WAV.
 - **tsx** runs the TypeScript scripts.
 - **marked** (MIT, with a separate Markdown notice in its license file) turns the video summaries' Markdown into HTML for the video log.
 
@@ -211,7 +211,6 @@ Text uses Arial Black and Arial, which are not bundled. `lib/render/rasterize.ts
 - **Publishing the series:** an approved development [video log](#video-log) is hosted; newer local videos and release-tooling changes require separate review and upload. Production CI/CD and external monitoring remain pending. The videos may also be posted elsewhere, in the formats each platform needs.
 - **Episodes of the Holt:** the [episode format](shows/the-holt/README.md) built as a reusable scene, with the series' videos as its shorts.
 - **Other kinds of video:** explainers for technical concepts, animated diagrams, devlogs and portfolio material from other projects, and previs (camera blockouts, animatics).
-- **Audio-only episodes:** podcasts are a possibility. The audio half of the toolkit (synthesized music, effects, mixing and mastering) would carry over; spoken voice would need recording or a text-to-speech service.
 
 Other tools could join the toolkit as real videos call for them:
 
@@ -226,4 +225,4 @@ Other tools could join the toolkit as real videos call for them:
 ## License
 
 - **Project code** (including each video's source): [MIT](LICENSE). Third-party dependencies and tools have their own licenses; they are installed separately and are not covered by this repository's MIT license. See the dependency list in [How it works](#how-it-works) and the installed packages' license files.
-- **The videos themselves** (rendered video and audio, and the `preview.jpg` and `thumb.jpg` images in this repository): [Creative Commons Attribution 4.0 (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/). You can reuse, remix and repost them, including commercially, subject to the license: provide appropriate credit to bzdrone, link to this repository and the license, and indicate changes. Check the individual work's credits for any third-party material and its terms. The current standalone music renders are not offered for publication; see their individual READMEs for their status and third-party sample credits.
+- **The videos themselves** (rendered video and audio, and the `preview.jpg` and `thumb.jpg` images in this repository): [Creative Commons Attribution 4.0 (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/). You can reuse, remix and repost them, including commercially, subject to the license: provide appropriate credit to bzdrone, link to this repository and the license, and indicate changes. Check the individual work's credits for any third-party material and its terms.
