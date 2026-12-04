@@ -22,6 +22,6 @@ Godot only loads scripts from inside its project, so `build3d` copies `lib/3d/go
 
 ## Changing it
 
-Prove the three videos unchanged: render their key frames and models before and after, and compare hashes (Godot frames and Blender models rebuild byte for byte on the same machine; Command Seat 3D's `terrain.glb` is the exception, and its frames still match). Then render a few finished frames with `npm run frame` and compare those too.
+Check all three videos: rebuild representative Godot frames and the `.glb` models before and after, then compare hashes on the same machine. Render the matching finished frames with `npm run frame` and compare those too. The editable `.blend` files and Command Seat 3D's `terrain.glb` can differ across unchanged builds, so use the rendered frame comparison for those cases.
 
 What stays in each video: its `world.ts` (heights, poses, the camera and its springs), `export.ts`, the models themselves, its effects, and shaders only it uses (Command Seat 3D's toon, outline and cut-out shaders, Wheels Up 3D's skid and cloud shaders).

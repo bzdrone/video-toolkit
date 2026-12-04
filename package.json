@@ -21,6 +21,7 @@
     "stills": "tsx lib/render/still-cli.tsx --list",
     "typecheck": "tsc --noEmit",
     "test:ignore": "node --test tests/ignore.test.mjs",
+    "test:samples": "tsx --test lib/audio/samples.test.ts",
     "videos": "tsx lib/render/cli.tsx --list"
   },
   "dependencies": {

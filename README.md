@@ -43,7 +43,7 @@ Open `renders/2026-11-22-town-sweep/frames/wide-330.png`: a frame from the middl
 
 ### Full setup
 
-Rendering whole videos also needs ffmpeg on `PATH`. A full render takes about a minute per format.
+Rendering whole videos also needs ffmpeg on `PATH`. A full 2D render takes about a minute per format on a desktop. Start with a named 2D video such as Battle victory: `npm run render` without a name selects the newest video, which is currently a 3D project and needs its Blender/Godot frames built first. See the [3D previs guide](guides/3d-previs.md) and the selected video's README for that setup.
 
 | Platform | Install ffmpeg |
 |---|---|
@@ -56,11 +56,10 @@ Set `FFMPEG` to the executable's path if it isn't on `PATH`.
 ```sh
 npm ci
 npm run videos                                   # list videos
-npm run render                                   # newest video, every format
-npm run render -- battle-victory                 # a video by folder name or its ending
-npm run render -- battle-victory wide            # one format
-npm run render -- --scale 0.5                    # half-resolution draft
-npm run render -- --blur 1                       # no motion blur (faster)
+npm run render -- battle-victory wide            # first full render: 2D, one format
+npm run render -- battle-victory                 # all formats; use the folder name or its ending
+npm run render -- battle-victory wide --scale 0.5 # half-resolution draft
+npm run render -- battle-victory wide --blur 1    # no motion blur (faster)
 npm run frame -- battle-victory 360,780 vertical # PNGs of single frames
 npm run audio -- battle-victory                  # soundtrack from a video in videos/
 npm run audio -- toccata-thrashed                # standalone piece from music/
@@ -71,11 +70,12 @@ npm run site                                     # build the video log -> out/si
 npm run site:serve                               # local preview at http://127.0.0.1:4173/
 npm run typecheck
 npm run test:ignore                             # check Git's output-ignore rules
+npm run test:samples                            # test sample download helpers offline
 ```
 
 Music and video share the same output directories: WAVs go to `out/<name>/soundtrack.wav`, and MP4s (including optional music title-card videos) go to `renders/<name>/<format>.mp4`. Frames go to `renders/<name>/frames/`, still images to `renders/<still>/<page>-<format>.png`, and the video log to `out/site/`. Rendered output is not committed, except for the documented review images.
 
-`npm run samples` downloads and extracts third-party archives, runs local tools, and deletes its `samples/.download` working directory. Run it only if you trust the sources and tools, in a working directory you control; do not put files you need in `samples/.download` or use symlinks in the sample tree. The guitar and bass archives have SHA-256 checks; the drum kit is pinned to a Git commit but its downloaded archive has no checksum check. Existing sample directories are reused without rechecking their contents. Extraction and decoding are not sandboxed.
+`npm run samples` downloads and extracts third-party archives using `curl`, `tar`, and `unzip`, then prepares the drum samples using ffmpeg. It gives each download a fresh scratch directory under `samples/` and cleans that directory up afterward. Run it only if you trust the sources and tools, in a working directory you control; do not use symlinks in the sample tree. The guitar and bass archives have SHA-256 checks; the drum kit is pinned to a Git commit but its downloaded archive has no checksum check. Existing sample directories are reused without rechecking their contents. Extraction and decoding are not sandboxed.
 
 ## How it works
 
@@ -154,7 +154,7 @@ Source lives in `videos/`, `stills/` and `lib/`. Written briefs live in `charact
 - **A page per tag**, an index of tags, and an Atom feed (`feed.xml`) so people can follow new videos.
 - **Share previews:** each page has Open Graph tags, so a shared link shows the thumbnail and title.
 
-Render the videos first; the build copies the renders and pulls a poster image for each format at the video's `posterFrame`. Each video's summary (Markdown), tags and poster frame live in its `video.tsx`; tags must come from the curated list in `lib/tags.ts`. Builds clean their selected output and give media full SHA-256 filenames, so removed videos/formats cannot linger in a new artifact. `--out out/site-candidate` builds a separate review candidate without replacing `out/site/`.
+Render the videos first; the build copies the renders and pulls a poster image for each format at the video's `posterFrame`. Each video's summary (Markdown), tags and poster frame live in its `video.tsx`; tags must come from the curated list in `lib/tags.ts`. Build only source you trust: the builder runs the video definitions as code and does not sanitize the HTML generated from their Markdown summaries. Builds clean their selected output and give media full SHA-256 filenames, so removed videos/formats cannot linger in a new artifact. `--out out/site-candidate` builds a separate review candidate without replacing `out/site/`.
 
 Links between pages are relative and point at `index.html` files directly, so the site works from any folder of a static host. To build for publishing, pass the hosting target: `npm run site -- --target development` takes the site's public address from operator-supplied settings in `local/hosting/development.json` (see [publishing the video log](site/PUBLISHING.md)). `--base-url https://example.com/videos/` sets the address directly instead. Either way, the feed and share previews use absolute links.
 

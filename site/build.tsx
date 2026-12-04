@@ -23,26 +23,16 @@ import type {ReactElement} from 'react';
 import {TAGS, type Tag} from '../lib/tags';
 import {listVideos, loadVideo, videoDate, videoSlug, VIDEOS_DIR} from '../lib/videos';
 import {SITE} from './config';
-import {copyMedia, prepareOutput} from './artifact';
+import {copyMedia, parseBuildOptions, prepareOutput} from './artifact';
 import {markdownToHtml, markdownToText} from './markdown';
 import {HomePage, TagPage, TagsIndexPage, VideoPage, type Entry} from './pages';
 
 // --out allows review candidates without replacing the previous approved artifact.
-let OUT = 'out/site';
+let OUT: string;
 const FFMPEG = process.env.FFMPEG ?? 'ffmpeg';
 /** Formats in the order the player offers them; the first available is the default. */
 const FORMAT_ORDER = ['wide', 'square', 'vertical'];
 const rank = (format: string) => (FORMAT_ORDER.includes(format) ? FORMAT_ORDER.indexOf(format) : FORMAT_ORDER.length);
-
-const args = process.argv.slice(2);
-const flag = (name: string) => {
-  const i = args.indexOf(name);
-  return i >= 0 ? args[i + 1] : undefined;
-};
-OUT = flag('--out') ?? OUT;
-const target = flag('--target');
-const baseUrl = flag('--base-url') ?? (target ? targetBaseUrl(target) : undefined);
-if (baseUrl) SITE.baseUrl = baseUrl.endsWith('/') ? baseUrl : `${baseUrl}/`;
 
 /** The public base URL from a hosting target file (see site/PUBLISHING.md). */
 function targetBaseUrl(name: string): string {
@@ -100,8 +90,12 @@ ${items.join('\n')}
 }
 
 async function main() {
+  const opts = parseBuildOptions(process.argv.slice(2));
+  const baseUrl = opts.baseUrl ?? (opts.target ? targetBaseUrl(opts.target) : undefined);
+  if (baseUrl) SITE.baseUrl = baseUrl.endsWith('/') ? baseUrl : `${baseUrl}/`;
+
   // A clean artifact cannot accidentally republish deleted videos or removed formats.
-  OUT = prepareOutput(OUT);
+  OUT = prepareOutput(opts.out);
   const warnings: string[] = [];
   const entries: Entry[] = [];
   const skipped: string[] = [];

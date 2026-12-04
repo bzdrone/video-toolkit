@@ -357,4 +357,3 @@ export const Clouds: FC<{frame: number; cam: {x: number; y: number}; z: number; 
     </g>
   );
 };
-

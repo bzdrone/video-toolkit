@@ -75,4 +75,3 @@ export const DriverView: FC<{frame: number}> = ({frame}) => {
     </g>
   );
 };
-

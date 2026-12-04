@@ -372,4 +372,3 @@ export function camera(frame: number): Cam {
   const ly = cy + Math.sin(yaw) * ahead;
   return {pos: {x: px, y: py, h: ph}, look: {x: lx, y: ly, h: ground + 30 + alt * 0.85}, fov: FOV};
 }
-

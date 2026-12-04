@@ -100,4 +100,3 @@ export const Jet: FC<{frame: number; burner?: number; canopy?: number; bank?: nu
     </g>
   );
 };
-

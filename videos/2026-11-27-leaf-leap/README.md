@@ -34,7 +34,7 @@ It was turned into a game previs, agreed in conversation:
 
 Follow-up requests:
 
-- An earlier version of this video was written with a model that can't be used for published work. The person asked for the code to be rewritten from the prompt, with the models they use for the rest of the project, so the rendering code is consistent. This version is a clean-room rewrite: it was written from the brief and agreed choices above, without reading the earlier code.
+- An earlier version was made with a model the author reserves for private work. The author asked for a rewrite using the tools used elsewhere in this project. The author reports that the rewrite used only the brief and agreed choices above, without consulting the earlier code or render.
 - Keep the brief and choices, except the hazard: "its supposed to be a chicken. because you are jumping on top of a chicken coop."
 
 ## Choices left open by the brief

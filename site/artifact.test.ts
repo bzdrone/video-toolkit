@@ -1,7 +1,19 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync} from 'node:fs';
-import {copyMedia, prepareOutput} from './artifact';
+import {copyMedia, parseBuildOptions, prepareOutput} from './artifact';
+
+test('site build arguments require unique, explicit option values', () => {
+  assert.equal(parseBuildOptions([]).out, 'out/site');
+  assert.deepEqual(parseBuildOptions(['--target', 'development', '--out', 'out/review', '--base-url', 'https://example.com/']), {
+    out: 'out/review', target: 'development', baseUrl: 'https://example.com/',
+  });
+  assert.throws(() => parseBuildOptions(['--out']), /Missing value for --out/);
+  assert.throws(() => parseBuildOptions(['--out', '--target', 'development']), /Missing value for --out/);
+  assert.throws(() => parseBuildOptions(['--out', ' ']), /Missing value for --out/);
+  assert.throws(() => parseBuildOptions(['--out', 'out/first', '--out', 'out/second']), /Duplicate argument: --out/);
+  assert.throws(() => parseBuildOptions(['--output', 'out/review']), /Unknown argument: --output/);
+});
 
 test('clean releases exclude deleted videos and removed formats', () => {
   mkdirSync('out', {recursive: true});
