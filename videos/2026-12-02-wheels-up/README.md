@@ -64,12 +64,12 @@ Settled before building:
 
 The action is choreographed by hand, as with Command Seat, but vehicles follow roads rather than free paths:
 
-- **Routes** (`route.ts`) are polylines with rounded corners, sampled by distance.
+- **Routes** (`lib/route.ts`) are polylines with rounded corners, sampled by distance.
 - **Timing** is keyed by distance (`keyed()`), with landmarks on chosen frames: the turns at 330 and 396, the boom at 600 on the downbeat, the car's stop, the jet's line-up and the jeep behind it. `stop` keys bring a vehicle to rest. The jet's roll comes from a speed profile (`motion()`), and liftoff is when it reaches flying speed.
 - **The car drifts** through corners: its nose turns into the bend by an amount from curvature and speed. Skid marks, tyre smoke and screech are laid wherever a vehicle slides or brakes hard.
 - **The jet's height** scales it up and pulls its shadow away from it. Clouds and their shadows appear once it is high, with parallax.
 - **The camera** follows the car, the driver on foot, then the jet. It leads in the direction of travel and pulls back with speed and height, framing the apron and the blast on purpose. A spring smooths it, run once over every frame.
-- **The world** is drawn in cells serialized to SVG once (`art/World.tsx`), so a frame only includes the cells in view.
+- **The world** is drawn in cells serialized to SVG once (`art/World.tsx`, on `lib/topdown/cells.tsx`), so a frame only includes the cells in view.
 - **Sound** comes from the same script. Engine pitch follows speed and gear. The sirens, klaxon and tyres fade with their distance from the camera. The jet spools, roars and gives way to wind as it climbs.
 
 `summary.ts` prints the moments, the car's path and speeds, and the jet's climb. It checks that the car meets the boom on the beat, that cornering is believable, that the police stop outside the fence, that no two vehicles overlap (oriented boxes) and that the jet clears every jeep. Run it after changing the timeline.
@@ -81,16 +81,15 @@ The action is choreographed by hand, as with Command Seat, but vehicles follow r
 | `video.tsx` | Entry point |
 | `summary.ts` | Prints the script with checks (see above) |
 | `Scene.tsx` | Composes a frame |
-| `art/World.tsx` | The static world, in cells |
+| `art/World.tsx` | The static world, built in a cell world |
 | `art/Vehicles.tsx` | Vehicles placed in the world, the jet with height, the driver |
-| `art/Effects.tsx` | Gate boom and sparks, beacons, siren glows, skids and smoke, jet blast, the explosion and fire, clouds |
+| `art/Effects.tsx` | Gate boom and sparks, beacons, siren glows, skids and smoke, jet blast, clouds; the explosion and scorch from `lib/topdown/explosion.tsx` |
 
 The game itself lives in `lib/wheels-up/`, shared with [Wheels Up 3D](../2026-12-02-wheels-up-3d/):
 
 | File | Role |
 |---|---|
 | `world.ts` | The map: city grid and blocks, the coast and harbour, the base (fence, gate, apron, taxiway, runway, buildings), fields, scrub, clouds |
-| `route.ts` | Routes with rounded corners; distance-keyed and speed-profile motion |
 | `timeline.ts` | The script: moments, the car, police, traffic, MP jeeps, the jet, the driver, the blast |
 | `skids.ts` | Where and when tyres leave skid marks |
 | `camera.ts` | The following camera and screen shake (the sound's distances use it too) |
@@ -112,7 +111,7 @@ Added to `lib/topdown/`, for sandbox games in the Town sweep look:
 
 Moved to `lib/wheels-up/` when [Wheels Up 3D](../2026-12-02-wheels-up-3d/) replayed the game: the map, routes, script, camera, sound, HUD and cards, plus the skid marks (from `art/Effects.tsx`) and the palette (from `art/World.tsx`). This video renders exactly as before: 15 key frames (0 to 1400) and the soundtrack were hashed before and after, and all match.
 
-Candidates for `lib/` if another 2D video needs them: the cell-cached world (`art/World.tsx`) and the explosion.
+Promoted when [Time to Spare](../2026-12-09-time-to-spare/) needed them: the routes (now `lib/route.ts`), the cell-cached world (`lib/topdown/cells.tsx`) and the explosion (`lib/topdown/explosion.tsx`). This video renders exactly as before: 15 key frames (0 to 1400) and the soundtrack were hashed before and after, and all match.
 
 ## Assets and licenses
 

@@ -19,6 +19,7 @@ So far every video is code-rendered. See [AI-ASSISTANCE.md](AI-ASSISTANCE.md) fo
 
 | | Video | Kind | Formats |
 |---|---|---|---|
+| <a href="videos/2026-12-09-time-to-spare/"><img src="videos/2026-12-09-time-to-spare/thumb.jpg" width="240" alt="Time to Spare: a white rally car on spiked tyres racing across a snowy stage past a fuel truck exploding, with the stage clock, speedometer, tyre badge and minimap"></a> | **[Time to Spare](videos/2026-12-09-time-to-spare/)** (2026-12-09)<br>A previs for a top-down rally game against the clock, inspired by a late-1980s arcade racer the person can't name: the wrong tyres on ice, then spiked tyres bought with banked seconds | Code-rendered | wide |
 | <a href="videos/2026-12-02-wheels-up-3d/"><img src="videos/2026-12-02-wheels-up-3d/thumb.jpg" width="240" alt="Wheels Up 3D: seen from the side, a fuel truck explodes beside the runway as the jet rolls for takeoff, with the speedometer and minimap"></a> | **[Wheels Up 3D](videos/2026-12-02-wheels-up-3d/)** (2026-12-02)<br>Wheels Up replayed in 3D from a chase camera: models built in Blender, a toy-town look rendered in Godot | Code-rendered | wide |
 | <a href="videos/2026-12-02-wheels-up/"><img src="videos/2026-12-02-wheels-up/thumb.jpg" width="240" alt="Wheels Up: a jet fighter flying over a top-down city between clouds, with the speed and altitude readout and minimap"></a> | **[Wheels Up](videos/2026-12-02-wheels-up/)** (2026-12-02)<br>A previs for a sandbox game inspired by <i>Grand Theft Auto</i> (1997): a stolen muscle car crashes an air base gate, and the driver takes off in a jet | Code-rendered | wide |
 | <a href="videos/2026-11-24-command-seat-3d/"><img src="videos/2026-11-24-command-seat-3d/thumb.jpg" width="240" alt="Command Seat 3D: the player's teal vehicle seen from behind on a lunar ridge, with explosions ahead and the HUD and radar"></a> | **[Command Seat 3D](videos/2026-11-24-command-seat-3d/)** (2026-11-24)<br>Command Seat replayed in 3D from a chase camera: models built in Blender, a poster-style toon look rendered in Godot | Code-rendered | wide |
@@ -100,6 +101,7 @@ lib/                     the toolkit, shared by every video
   still.ts               the Still contract: named pages of still images
   sound-pack.ts          the SoundPack contract: named WAV clips
   anim.ts path.ts        easing, interpolation, springs, smooth keyframe paths
+  route.ts               roads as routes with rounded corners, and motion along them
   random.ts              seeded hash noise and PRNG
   tags.ts                the curated tags videos can carry
   videos.ts              finding and loading the videos in videos/
@@ -111,7 +113,8 @@ lib/                     the toolkit, shared by every video
   sheet.tsx              sheet pages for stills: notebook-paper background, heading, grid, captions
   otter/                 the otter host (characters/otter-host): figure, outfits, expressions, poses, props, tee prints
   explainer/             the host explaining at a chalkboard: script format, scene and soundtrack
-  topdown/               top-down art for sandbox games in the Town sweep look: vehicles, items, cars, a jet, people, buildings and trees
+  topdown/               top-down art for sandbox games in the Town sweep look: vehicles, items, cars, a rally car, a jet, people,
+                         buildings, trees, pines and rocks; an in-game explosion; a cell-cached world for large maps
   render/                CLIs (videos and stills), worker pool, SVG cleanup and rasterizing
   town-sweep/            Town sweep's game (simulation, town, HUD, soundtrack), shared by its 2D and 3D videos
   command-seat/          Command Seat's game (script, terrain layout, HUD, posters, palette, soundtrack), shared by its 2D and 3D videos

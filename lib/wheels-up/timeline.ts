@@ -5,7 +5,8 @@
 import {interpolate} from '../anim';
 import {CAR_SIZE, type CarKind} from '../topdown/cars';
 import {CAR_COLORS} from '../topdown/town';
-import {keyed, motion, route, type Pt, type Route, type RoutePt} from './route';
+import type {Blast} from '../topdown/explosion';
+import {keyed, motion, route, type Pt, type Route, type RoutePt} from '../route';
 import {BOOM, FUEL_TRUCK, GATE, JET_PARK, LANE, TAXIWAY} from './world';
 
 export const FPS = 30;
@@ -396,7 +397,7 @@ export const BLAST = {start: T.burner + 6, hit: T.burner + 34};
 
 /* ------------------------------------------------------------- Events */
 
-export type Blast = {id: string; f: number; x: number; y: number; size: number};
+export type {Blast};
 export const BLASTS: Blast[] = [{id: 'fuel', f: BLAST.hit, x: FUEL_TRUCK.x - 10, y: FUEL_TRUCK.y - 10, size: 1.6}];
 
 /** All road movers, for drawing and checks. */

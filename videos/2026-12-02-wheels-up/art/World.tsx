@@ -1,13 +1,13 @@
 // The static world from above: scrub, fields, the city (lots, streets,
 // buildings, trees, parked cars), the coast, and Halberd Field (fence, gate,
-// apron, runway, hangars). It is cut into square cells, each serialized to SVG
-// once, so a frame only includes the cells in view. Light comes from the top
-// left, so shadows fall to the bottom right.
+// apron, runway, hangars), built in a cell world (lib/topdown/cells.tsx) so a
+// frame only includes the cells in view. Light comes from the top left, so
+// shadows fall to the bottom right.
 
 import type {FC, ReactElement} from 'react';
-import {renderToStaticMarkup} from 'react-dom/server';
 import {shade} from '../../../lib/color';
 import {mulberry32} from '../../../lib/random';
+import {cellWorld} from '../../../lib/topdown/cells';
 import {FONT, FONT_WEIGHT} from '../../../lib/text';
 import {Sedan} from '../../../lib/topdown/cars';
 import {BuildingView, TreeShadow, TreeView, boxShadow, type Building, type Tree} from '../../../lib/topdown/town';
@@ -40,47 +40,8 @@ export {C};
 
 /* ------------------------------------------------------------------ Items */
 
-/** Draw order: 0 ground, 1 low things and cast shadows, 2 buildings and trees. */
-type Layer = 0 | 1 | 2;
-type Item = {x: number; y: number; layer: Layer; el: ReactElement};
-
-const CELL = 800;
-/** How far an item may reach outside the cell that holds it. */
-const REACH = 1100;
-
-const items: Item[] = [];
-let key = 0;
-const add = (x: number, y: number, layer: Layer, el: ReactElement) => items.push({x, y, layer, el: {...el, key: String(key++)}});
-
-/** A long rectangle, split so no piece reaches further than a cell. */
-const strip = (r: Rect, layer: Layer, fill: string, extra: Record<string, string | number> = {}) => {
-  const nx = Math.max(1, Math.ceil((r.x1 - r.x0) / 600));
-  const ny = Math.max(1, Math.ceil((r.y1 - r.y0) / 600));
-  for (let i = 0; i < nx; i++) {
-    for (let j = 0; j < ny; j++) {
-      const x0 = r.x0 + ((r.x1 - r.x0) * i) / nx;
-      const x1 = r.x0 + ((r.x1 - r.x0) * (i + 1)) / nx;
-      const y0 = r.y0 + ((r.y1 - r.y0) * j) / ny;
-      const y1 = r.y0 + ((r.y1 - r.y0) * (j + 1)) / ny;
-      // Overlap neighbours by half a unit so no seams show; translucent fills don't need it.
-      const pad = extra.fillOpacity === undefined ? 0.5 : 0;
-      add(x0, y0, layer, <rect x={x0} y={y0} width={x1 - x0 + pad} height={y1 - y0 + pad} fill={fill} {...extra} />);
-    }
-  }
-};
-
-/** A dashed line split into cell-sized pieces. */
-const dashes = (x0: number, y0: number, x1: number, y1: number, stroke: string, width: number, dash: string, layer: Layer = 0) => {
-  const len = Math.hypot(x1 - x0, y1 - y0);
-  const n = Math.max(1, Math.ceil(len / 600));
-  for (let k = 0; k < n; k++) {
-    const ax = x0 + ((x1 - x0) * k) / n;
-    const ay = y0 + ((y1 - y0) * k) / n;
-    const bx = x0 + ((x1 - x0) * (k + 1)) / n;
-    const by = y0 + ((y1 - y0) * (k + 1)) / n;
-    add(Math.min(ax, bx), Math.min(ay, by), layer, <line x1={ax} y1={ay} x2={bx} y2={by} stroke={stroke} strokeWidth={width} strokeDasharray={dash} />);
-  }
-};
+const world = cellWorld({cell: 800, reach: 1100});
+const {add, strip, dashes} = world;
 
 /* ----------------------------------------------------------- Countryside */
 
@@ -421,38 +382,7 @@ countryside();
 city();
 base();
 
-const cells = new Map<string, Item[]>();
-for (const it of items) {
-  const k = `${Math.floor(it.x / CELL)},${Math.floor(it.y / CELL)}`;
-  const list = cells.get(k);
-  if (list) list.push(it);
-  else cells.set(k, [it]);
-}
-const markup = new Map<string, string>();
-const cellMarkup = (k: string, layer: Layer) => {
-  const mk = `${k}/${layer}`;
-  let m = markup.get(mk);
-  if (m === undefined) {
-    const els = (cells.get(k) ?? []).filter((it) => it.layer === layer).map((it) => it.el);
-    m = els.length ? renderToStaticMarkup(<g>{els}</g>) : '';
-    markup.set(mk, m);
-  }
-  return m;
-};
-
 /** The static world's layers inside a view rectangle, as SVG markup. */
-export function worldMarkup(view: Rect, layers: Layer[]): string {
-  const cx0 = Math.floor((view.x0 - REACH) / CELL);
-  const cx1 = Math.floor((view.x1 + REACH) / CELL);
-  const cy0 = Math.floor((view.y0 - REACH) / CELL);
-  const cy1 = Math.floor((view.y1 + REACH) / CELL);
-  let out = '';
-  for (const layer of layers) {
-    for (let cy = cy0; cy <= cy1; cy++) {
-      for (let cx = cx0; cx <= cx1; cx++) out += cellMarkup(`${cx},${cy}`, layer);
-    }
-  }
-  return out;
-}
+export const worldMarkup = world.markup;
 
-export const WorldLayers: FC<{view: Rect; layers: Layer[]}> = ({view, layers}) => <g dangerouslySetInnerHTML={{__html: worldMarkup(view, layers)}} />;
+export const WorldLayers = world.Layers;

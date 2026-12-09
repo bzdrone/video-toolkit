@@ -1,8 +1,9 @@
-// Routes: polylines with rounded corners, sampled by distance along them, and
-// motion along a route from a speed profile. A vehicle's position is then a
-// pure function of the frame: route.at(distance(frame)).
+// Routes for vehicles on roads, first written for Wheels Up: polylines with
+// rounded corners, sampled by distance along them, and motion along a route
+// from distance keys or a speed profile. A vehicle's position is then a pure
+// function of the frame: route.at(distance(frame)).
 
-import {smoothPath, type Key} from '../path';
+import {smoothPath, type Key} from './path';
 
 export type Pt = {x: number; y: number};
 /** A corner of a route; `r` rounds it with an arc of that radius. */

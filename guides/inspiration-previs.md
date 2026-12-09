@@ -81,6 +81,13 @@ From Wheels Up:
 - A large world has to be cut into cells serialized once, or resvg draws thousands of off-screen shapes every frame.
 - When the person asks for shared assets across games, draw new vehicles and scenery straight into `lib/topdown/` in the established style, rather than in the video.
 
+From Time to Spare:
+
+- The person may not remember the game's name. Don't keep guessing titles; ask what they remember most (here, ice needing spiked tyres) and build the video around that. Say in the README that the inspiration is unidentified and described from memory.
+- A game about a mechanic (buy the right tyres) reads best as failure and then success on the same ground: the wrong tyres sliding off, then the same corners on the right ones.
+- Plan cornering from grip instead of hand-keying it: corner speed from curvature and grip in g, with acceleration and braking passes. Hand keys on tight corners gave 7 to 16 g.
+- resvg 2.6 panics on a clip path nested inside another, and drops faded groups inside a clip path. Render a frame from every transition before the full render.
+
 ## Still open
 
 - **Vertical versions.** Command Seat is wide only.
