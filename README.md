@@ -5,6 +5,7 @@ A toolkit for rendering videos and still images from code, and a collection of w
 - **The toolkit** (`lib/`) draws frames and mixes audio from code. It can render MP4 videos in several aspect ratios, and write a video's soundtrack as a WAV for checking.
 - **The videos** (`videos/`) are a growing series, each in its own folder, made to be published. Each new video reuses the toolkit and adds to it.
 - **Stills** (`stills/`) are still images drawn the same way, such as character sheets, storyboards, slides and sprite sheets for games, rendered to PNG.
+- **Sound packs** (`sounds/`) are standalone mono WAV sound effects exported directly from the toolkit's synthesized audio modules.
 - **Characters and shows** (`characters/`, `shows/`) are written briefs for recurring hosts and reusable episode formats. They're explored in stills before videos use them (see [Exploring characters and formats](#exploring-characters-and-formats)).
 
 The series has two kinds of video, and each video says which it is:
@@ -60,6 +61,8 @@ npm run render -- battle-victory wide --scale 0.5 # half-resolution draft
 npm run render -- battle-victory wide --blur 1    # no motion blur (faster)
 npm run frame -- battle-victory 360,780 vertical # PNGs of single frames
 npm run audio -- battle-victory                  # soundtrack from a video in videos/
+npm run sfx:list                                 # list sound packs
+npm run sfx -- town-sweep-sfx                    # export a sound pack's WAVs + preview.wav
 npm run stills                                   # list still sets
 npm run still -- otter-host-sheets poses wide    # a still set's pages as PNGs (all pages and formats by default)
 npm run site                                     # build the video log -> out/site/
@@ -68,7 +71,7 @@ npm run typecheck
 npm run test:ignore                             # check Git's output-ignore rules
 ```
 
-Soundtrack WAVs go to `out/<name>/soundtrack.wav`, and MP4s go to `renders/<name>/<format>.mp4`. Frames go to `renders/<name>/frames/`, still images to `renders/<still>/<page>-<format>.png`, and the video log to `out/site/`. Rendered output is not committed, except for the documented review images.
+Soundtrack WAVs go to `out/<name>/soundtrack.wav`, and MP4s go to `renders/<name>/<format>.mp4`. Frames go to `renders/<name>/frames/`, still images to `renders/<still>/<page>-<format>.png`, sound packs to `renders/<pack>/<clip>.wav`, and the video log to `out/site/`. Rendered output is not committed, except for the documented review images.
 
 
 ## How it works
@@ -95,6 +98,7 @@ Code-rendered frames are designed to be deterministic for the same inputs and en
 lib/                     the toolkit, shared by every video
   video.ts               the Video contract and common formats
   still.ts               the Still contract: named pages of still images
+  sound-pack.ts          the SoundPack contract: named WAV clips
   anim.ts path.ts        easing, interpolation, springs, smooth keyframe paths
   random.ts              seeded hash noise and PRNG
   tags.ts                the curated tags videos can carry
@@ -118,7 +122,9 @@ videos/
   <date>-<slug>/         one video: video.tsx, its scenes, art, sound, README, preview.jpg
 stills/
   <date>-<slug>/         one set of still images: still.tsx, its pages and art, README
-guides/                  how-tos for particular kinds of video, and for sprite sheets
+guides/                  how-tos for particular kinds of video, sprite sheets, and sound packs
+sounds/
+  <date>-<slug>/         one sound pack: pack.ts and README
 renders/                 not committed: what you look at
   <video>/               <format>.mp4, and frames/<format>-<frame>.png
   <still>/               <page>-<format>.png
@@ -128,7 +134,7 @@ out/                     not committed: build output
 local/                   not committed: this machine's settings, such as hosting targets
 ```
 
-Source lives in `videos/`, `stills/` and `lib/`. Written briefs live in `characters/` and `shows/`. Normal render output goes to ignored `renders/` or `out/` and can be rebuilt from source. The tracked images are each video's `preview.jpg` and `thumb.jpg`, plus the Command Seat 3D `models.jpg` review sheet. Still sets are committed as code only, never as rendered sheets. Git also ignores common rendered audio, video, PNG frames, and generated 3D model formats outside those output folders; ignore rules do not prevent force-adding files.
+Source lives in `videos/`, `stills/`, `sounds/` and `lib/`. Written briefs live in `characters/` and `shows/`. Normal render output goes to ignored `renders/` or `out/` and can be rebuilt from source. The tracked images are each video's `preview.jpg` and `thumb.jpg`, plus the Command Seat 3D `models.jpg` review sheet. Still sets are committed as code only, never as rendered sheets. Git also ignores common rendered audio, video, PNG frames, and generated 3D model formats outside those output folders; ignore rules do not prevent force-adding files.
 
 ## Video log
 

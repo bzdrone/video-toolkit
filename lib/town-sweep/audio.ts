@@ -33,7 +33,7 @@ const BEAT = 60 / BPM;
 /* ------------------------------------------------------------- Sound effects */
 
 /** The player's cannon: a bright laser-like zap over a short thump. */
-function playerShot(): Buf {
+export function playerShot(): Buf {
   const sec = 0.3;
   const n = samples(sec);
   const out = sine(sec, (t) => 180 + 1300 * Math.exp(-t / 0.025), (t) => env(t, 0.001, 0.06));
@@ -44,7 +44,7 @@ function playerShot(): Buf {
 }
 
 /** Enemy shells: a lower, rounder pop. */
-function enemyShot(): Buf {
+export function enemyShot(): Buf {
   const sec = 0.45;
   const n = samples(sec);
   const out = sine(sec, (t) => 85 + 260 * Math.exp(-t / 0.04), (t) => env(t, 0.001, 0.12));
@@ -54,7 +54,7 @@ function enemyShot(): Buf {
 }
 
 /** A round hitting armour: a metallic ping. */
-function armourHit(): Buf {
+export function armourHit(): Buf {
   const sec = 0.35;
   const n = samples(sec);
   const ping = sine(sec, 1850, (t) => env(t, 0.0005, 0.07));
@@ -65,7 +65,7 @@ function armourHit(): Buf {
 }
 
 /** The player's shield taking a hit: a falling electric zap. */
-function shieldHit(): Buf {
+export function shieldHit(): Buf {
   const sec = 0.4;
   const zap = saw(sec, (t) => 700 * Math.exp(-t / 0.12) + 110);
   const f = svf(zap, (t) => 600 + 3000 * Math.exp(-t / 0.08), 2, 'band');
@@ -73,7 +73,7 @@ function shieldHit(): Buf {
 }
 
 /** Collecting an item: a quick rising arpeggio. */
-function itemGet(): Buf {
+export function itemGet(): Buf {
   const sec = 0.7;
   const out = new Float32Array(samples(sec));
   [72, 76, 79, 84, 88].forEach((m, k) => {
@@ -86,7 +86,7 @@ function itemGet(): Buf {
 }
 
 /** An item appearing: a shimmering upward glide. */
-function itemSpawn(): Buf {
+export function itemSpawn(): Buf {
   const sec = 0.6;
   const out = sine(sec, (t) => 600 * 3 ** (t / sec), (t) => Math.min(1, t / 0.05) * Math.max(0, 1 - t / sec) * (0.6 + 0.4 * Math.sin(TAU * 18 * t)));
   const air = svf(whiteNoise(out.length, 304), 6000, 0.7, 'high');
@@ -95,7 +95,7 @@ function itemSpawn(): Buf {
 }
 
 /** Incoming-enemy warning: two short two-tone beeps. */
-function warning(): Buf {
+export function warning(): Buf {
   const sec = 0.5;
   const out = new Float32Array(samples(sec));
   [880, 660, 880, 660].forEach((hz, k) => {
@@ -106,7 +106,7 @@ function warning(): Buf {
 }
 
 /** One second of tank engine, looping seamlessly (all periods divide 1 s). */
-function engineLoop(): Buf {
+export function engineLoop(): Buf {
   const sec = 1;
   const n = samples(sec);
   const growl = saw(sec, 46);
@@ -120,6 +120,12 @@ function engineLoop(): Buf {
   for (let i = 0; i < n; i++) out[i] = body[i] * 1.2 + rumble[i] * 2.5;
   return normalize(out, 0.8);
 }
+
+/** Smaller explosion used for light targets (buggy). */
+export const boom = (): Buf => explosion(1.8, 0.8, 410);
+
+/** Larger explosion with raining debris (tank). */
+export const bigBoom = (): Buf => explosion(2.4, 1.15, 420);
 
 /* --------------------------------------------------------------------- Music */
 

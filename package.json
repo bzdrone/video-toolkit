@@ -16,6 +16,8 @@
     "site:publish": "node site/publish.mjs",
     "site:publish:test": "node --test site/publish.test.mjs",
     "site:test": "tsx --test site/artifact.test.ts site/serve.test.ts && node --test site/publish.test.mjs site/player.test.mjs",
+    "sfx": "tsx lib/render/sfx-cli.tsx",
+    "sfx:list": "tsx lib/render/sfx-cli.tsx --list",
     "still": "tsx lib/render/still-cli.tsx",
     "stills": "tsx lib/render/still-cli.tsx --list",
     "typecheck": "tsc --noEmit",
