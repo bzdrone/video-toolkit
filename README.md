@@ -5,7 +5,7 @@ A toolkit for rendering videos and still images from code, and a collection of w
 - **The toolkit** (`lib/`) draws frames and mixes audio from code. It can render MP4 videos in several aspect ratios, and write a video's soundtrack as a WAV for checking.
 - **The videos** (`videos/`) are a growing series, each in its own folder, made to be published. Each new video reuses the toolkit and adds to it.
 - **Stills** (`stills/`) are still images drawn the same way, such as character sheets, storyboards, slides and sprite sheets for games, rendered to PNG.
-- **Sound packs** (`sounds/`) are standalone mono WAV sound effects exported directly from the toolkit's synthesized audio modules.
+- **Sound packs** (`sounds/`) are mono WAV sound effects and soundtrack-derived game cues exported from the toolkit's synthesized audio modules.
 - **Characters and shows** (`characters/`, `shows/`) are written briefs for recurring hosts and reusable episode formats. They're explored in stills before videos use them (see [Exploring characters and formats](#exploring-characters-and-formats)).
 
 The series has two kinds of video, and each video says which it is:

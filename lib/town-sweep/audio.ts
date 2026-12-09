@@ -246,6 +246,84 @@ function music(): Buf {
   return normalize(softClip(normalize(mix, 1), 1.2));
 }
 
+function renderMainBars(mix: Buf, barOffset: number, bars: number): void {
+  const b = (beat: number) => beat * BEAT;
+  for (let i = 0; i < bars; i++) {
+    const bar = barOffset + i;
+    const s = bar * 4;
+    const {chord, root} = PROGRESSION[bar % 4];
+    const hot = i >= 8;
+    if (i === 0 || i === 8) crash(mix, b(s), hot ? 0.8 : 0.7);
+    pad(mix, b(s), 4 * BEAT, chord, hot ? 0.38 : 0.3);
+    for (let q = 0; q < 4; q++) kick(mix, b(s + q), q === 0 ? 1 : 0.85);
+    for (const q of [1, 3]) snare(mix, b(s + q), 0.7);
+    const hatStep = hot ? 0.25 : 0.5;
+    for (let h = 0; h < 4; h += hatStep) hat(mix, b(s + h), h % 0.5 ? 0.35 : h % 1 ? 0.55 : 0.75);
+    const pattern = [0, 12, 0, 12, 0, 12, 7, 12];
+    pattern.forEach((step, e) => {
+      bass(mix, b(s + e * 0.5), 0.18, root + step, (e % 2 === 0 ? 1 : 0.75) * 0.5);
+    });
+    const line = MELODY[bar % 8];
+    line.forEach((m, e) => {
+      if (m === null) return;
+      const held = line[e + 1] === null ? 2 : 1;
+      lead(mix, b(s + e * 0.5), BEAT * 0.5 * held * 0.9, m, 0.42);
+    });
+    if (hot) {
+      const tones = [...chord, chord[0] + 12];
+      for (let k = 0; k < 16; k++) blip(mix, b(s + k * 0.25), tones[k % 4] + 12, 0.18);
+    }
+  }
+}
+
+/**
+ * Seamless 16-bar Town Sweep level music loop at 150 BPM: 8 bars of main groove
+ * followed by 8 high-energy bars (16th hats + arpeggio). Rendered twice so
+ * reverb and note tails bleed cleanly across the loop boundary.
+ */
+export function musicLoop(): Buf {
+  const bars = 16;
+  const loopSec = bars * 4 * BEAT;
+  const loopSamples = samples(loopSec);
+  const tiled = new Float32Array(loopSamples * 2);
+  renderMainBars(tiled, 0, bars);
+  renderMainBars(tiled, bars, bars);
+  const wet = reverb(tiled, 0.8, 0.3);
+  const wetGain = (0.22 * peak(tiled)) / Math.max(1e-9, peak(wet));
+  for (let i = 0; i < tiled.length; i++) tiled[i] += wet[i] * wetGain;
+  const out = tiled.slice(loopSamples, loopSamples * 2);
+  return normalize(softClip(normalize(out, 1), 1.2));
+}
+
+/** G-major victory fanfare with sparkle tail when clearing the level. */
+export function winFanfare(): Buf {
+  const total = 13 * BEAT;
+  const mix = new Float32Array(samples(total));
+  const b = (beat: number) => beat * BEAT;
+  kick(mix, 0, 1.2);
+  crash(mix, 0, 0.9);
+  lead(mix, 0, BEAT * 0.3, 74, 0.6);
+  lead(mix, b(1 / 3), BEAT * 0.3, 74, 0.6);
+  lead(mix, b(2 / 3), BEAT * 0.3, 74, 0.6);
+  lead(mix, b(1), BEAT * 0.9, 79, 0.65);
+  lead(mix, b(2), BEAT * 0.9, 83, 0.65);
+  lead(mix, b(3), BEAT * 3.5, 86, 0.7);
+  brass(mix, b(3), BEAT * 3.5, [55, 62, 67, 71, 74], 0.8);
+  bass(mix, b(3), BEAT * 3.5, 43, 0.6);
+  kick(mix, b(3), 1.1);
+  crash(mix, b(3), 0.8);
+  for (let k = 0; k < 6; k++) snare(mix, b(2 + k / 6), 0.25 + (0.45 * k) / 5);
+  pad(mix, b(3), BEAT * 8, [55, 59, 62, 67], 0.4);
+  [79, 83, 86, 91].forEach((m, k) => blip(mix, b(7 + k * 0.25), m, 0.35));
+  tom(mix, b(7), 80, 0.4);
+
+  const wet = reverb(mix, 0.8, 0.3);
+  const wetGain = (0.22 * peak(mix)) / Math.max(1e-9, peak(wet));
+  for (let i = 0; i < mix.length; i++) mix[i] += wet[i] * wetGain;
+  shape(mix, (t) => Math.min(1, (total - t) / 0.6));
+  return normalize(softClip(normalize(mix, 1), 1.2));
+}
+
 /* ------------------------------------------------------------------- Mixdown */
 
 const MUSIC_GAIN = 1.8;

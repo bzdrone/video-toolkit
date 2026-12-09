@@ -1,15 +1,15 @@
 # Sound packs
 
-How to turn a video's synthesized sound effects into WAV clips that games can load: mono 44.1 kHz 16-bit PCM WAV files built directly from the toolkit's DSP code. The process follows the same model as [sprite sheets](sprite-sheets.md), worked out on the [Town sweep sound pack](../sounds/2026-12-08-town-sweep-sfx/).
+How to turn a video's synthesized sound effects and soundtrack-derived cues into WAV clips that games can load: mono 44.1 kHz 16-bit PCM WAV files built directly from the toolkit's DSP code. The process follows the same model as [sprite sheets](sprite-sheets.md), worked out on the [Town sweep sound pack](../sounds/2026-12-08-town-sweep-sfx/).
 
-The sounds are synthesized in code for a video first, usually an [inspiration previs](inspiration-previs.md). A sound pack reuses those exact generators, so the game and the video sound alike, and tuning an effect updates both.
+The sounds are synthesized in code for a video first, usually an [inspiration previs](inspiration-previs.md). A sound pack reuses those generators; a gameplay loop or stinger can adapt the video's existing score. Record the adaptation in the pack README and keep unrelated standalone music outside this project.
 
 ## Where the sounds come from
 
 From the video's own audio module, never copied and edited separately. A sound pack may not import from a video's folder, so the builders it needs live in `lib/`, as the [contributing guide](../CONTRIBUTING.md#sharing-code-between-videos) describes: the sound pack is that audio module's second user.
 
-1. Move or export the SFX functions the pack needs from a `lib/` module (for example `lib/town-sweep/audio.ts`).
-2. Leave soundtrack arrangement, music mixdown, and per-event placement in the video's soundtrack function.
+1. Move or export the sound builders the pack needs from a `lib/` module (for example `lib/town-sweep/audio.ts`). A game cue may arrange the video's existing material for looping or a stinger.
+2. Leave the video's soundtrack arrangement, music mixdown, and per-event placement in its soundtrack function.
 3. Prove the video didn't change. Before moving or exporting anything, render the video's soundtrack (`npm run audio -- <video>`) and record its SHA-256 hash; after, render it again and verify the hashes match bit-for-bit. Synthesis is deterministic, so they must match identically.
 
 ## The sound pack
