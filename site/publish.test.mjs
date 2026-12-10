@@ -46,6 +46,25 @@ test('preview makes no AWS calls; approved uploads check account and owner, neve
   assert.ok(calls.every(a => !a.includes('delete-object') && !a.includes('cloudfront')));
 }));
 
+test('a role-bound target rejects other sessions in the same account before bucket access', () => fixture(({root, preview}) => {
+  const noAws = () => assert.fail('AWS must not run');
+  const scoped = [...preview.slice(0, -2), '--expected-role', 'video-toolkit-release', ...preview.slice(-2)];
+  const manifest = main(scoped, noAws, root);
+  assert.equal(manifest.target['expected-role'], 'video-toolkit-release');
+  const upload = approvedArgs(scoped);
+  const account = '123456789012';
+  assert.throws(() => main(upload, (_exe, argv) => {
+    assert.equal(argv[0], 'sts');
+    return {status: 0, stdout: JSON.stringify({Account: account, Arn: `arn:aws:sts::${account}:assumed-role/video-recordings-release/test-session`})};
+  }, root), /does not match approved AWS role/);
+  const calls = [];
+  main(upload, (_exe, argv) => {
+    calls.push(argv[1]);
+    return {status: 0, stdout: argv[0] === 'sts' ? JSON.stringify({Account: account, Arn: `arn:aws:sts::${account}:assumed-role/video-toolkit-release/test-session`}) : '{}'};
+  }, root);
+  assert.deepEqual(calls, ['get-caller-identity', 'head-bucket', 'put-object', 'put-object']);
+}));
+
 test('changed bytes, added files, changed destination or manifest fail before AWS', () => fixture(({root, preview}) => {
   main(preview, () => assert.fail('AWS'), root);
   const upload = approvedArgs(preview);
@@ -59,6 +78,25 @@ test('changed bytes, added files, changed destination or manifest fail before AW
   assert.throws(() => main(upload.map(x => x === 'example-build-bucket' ? 'other-build-bucket' : x), noAws, root), /differs from approved/);
   writeFileSync(preview.at(-1), '{}');
   assert.throws(() => main(upload, noAws, root), /hash differs/);
+}));
+
+test('preview and upload reject final keys under the reserved recordings/ prefix before AWS', () => fixture(({root, preview, dir}) => {
+  const noAws = () => assert.fail('AWS must not run');
+  const denied = /reserved recordings\/ prefix/;
+  // Similar names elsewhere are not in the reserved S3 prefix.
+  writeFileSync(`${root}/recordings-notes.html`, 'synthetic');
+  main(preview, noAws, root);
+  const upload = approvedArgs(preview);
+  for (const prefix of ['recordings/', 'recordings/first/']) {
+    assert.throws(() => main([...preview, '--prefix', prefix], noAws, root), denied);
+    assert.throws(() => main([...upload, '--prefix', prefix], noAws, root), denied);
+  }
+  mkdirSync(`${root}/recordings`);
+  writeFileSync(`${root}/recordings/index.html`, 'synthetic');
+  const newManifest = `${dir}/reserved.json`;
+  assert.throws(() => main([...preview.slice(0, -1), newManifest], noAws, root), denied);
+  assert.throws(() => readFileSync(newManifest), {code: 'ENOENT'});
+  assert.throws(() => main(upload, noAws, root), denied);
 }));
 
 test('no overwrite of review manifests; manifest cannot be in artifact; URL mismatch fails', () => fixture(({root, preview}) => {

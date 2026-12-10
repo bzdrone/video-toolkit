@@ -4,7 +4,7 @@
 //
 // Usage:
 //   npm run site                                   build into out/site/
-//   npm run site -- --target development           build for a hosting target: the public base URL
+//   npm run site -- --target public-live           build for a hosting target: the public base URL
 //                                                  comes from local/hosting/<target>.json
 //   npm run site -- --base-url https://example.com/videos/
 //                                                  absolute URL for the feed and share previews

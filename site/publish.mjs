@@ -33,7 +33,7 @@ export function inventory(root) {
   return files.sort((a, b) => rank(a) - rank(b) || a.key.localeCompare(b.key));
 }
 
-const SETTINGS = ['bucket', 'prefix', 'profile', 'region', 'expected-account', 'base-url'];
+const SETTINGS = ['bucket', 'prefix', 'profile', 'region', 'expected-account', 'base-url', 'expected-role'];
 /** Where the hosting tools write each target's settings (untracked; see site/PUBLISHING.md). */
 export const TARGETS_DIR = 'local/hosting';
 
@@ -73,6 +73,7 @@ export function options(args, targetsDir = TARGETS_DIR) {
   for (const key of ['bucket', 'profile', 'region', 'expected-account', 'base-url']) if (!out[key]) throw new Error(`Required: --${key}`);
   if (!/^[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]$/.test(out.bucket)) throw new Error('Invalid bucket name');
   if (!/^\d{12}$/.test(out['expected-account'])) throw new Error('Invalid expected account');
+  if (out['expected-role'] !== undefined && !/^[\w+=,.@-]{1,64}$/.test(out['expected-role'])) throw new Error('Invalid expected role name');
   const url = new URL(out['base-url']);
   if (url.protocol !== 'https:' || url.username || url.password || url.search || url.hash) throw new Error('Base URL must be a public HTTPS URL without credentials, query or fragment');
   out['base-url'] = url.href.endsWith('/') ? url.href : `${url.href}/`;
@@ -91,6 +92,9 @@ export function main(args, run = spawnSync, root) {
   const rel = relative(root, manifestPath);
   if (!rel || (!isAbsolute(rel) && rel !== '..' && !rel.startsWith(`..${sep}`))) throw new Error('Manifest must be outside the artifact');
   const files = inventory(root);
+  // This publisher can target the bucket root, but the parallel collection owns recordings/.
+  const reserved = files.find(f => `${o.prefix}${f.key}`.startsWith('recordings/'));
+  if (reserved) throw new Error(`Destination is in the reserved recordings/ prefix: ${o.prefix}${reserved.key}`);
   const feed = readFileSync(join(root, 'feed.xml'), 'utf8');
   const escapedUrl = o['base-url'].replaceAll('&', '&amp;').replaceAll('"', '&quot;');
   if (!feed.includes(`<id>${escapedUrl}</id>`)) throw new Error('Build base URL differs from deployment URL. Rebuild with npm run site -- --target <name> (or --base-url <URL>)');
@@ -117,6 +121,11 @@ export function main(args, run = spawnSync, root) {
   }
   const identity = JSON.parse(call(['sts', 'get-caller-identity', '--output', 'json']));
   if (identity.Account !== o['expected-account']) throw new Error('AWS account does not match approved target');
+  if (o['expected-role'] !== undefined) {
+    const prefix = `arn:aws:sts::${o['expected-account']}:assumed-role/${o['expected-role']}/`;
+    const arn = identity.Arn ?? '';
+    if (!arn.startsWith(prefix) || !/^[\w+=,.@-]{2,64}$/.test(arn.slice(prefix.length))) throw new Error('Active session does not match approved AWS role');
+  }
   call(['s3api', 'head-bucket', '--bucket', o.bucket, '--expected-bucket-owner', o['expected-account']]);
   for (const f of files) {
     // Recheck after preflight and immediately before each write. Do not modify a release during upload.
