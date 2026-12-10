@@ -1,6 +1,6 @@
 # Time to Spare 3D (2026-12-09)
 
-Status: **draft**, awaiting review.
+Status: **reviewed** (2026-12-09): watched, "the sound was fine".
 
 Code-rendered. [Time to Spare](../2026-12-09-time-to-spare/)'s game again, built in 3D and seen from a chase camera. The same 50 seconds play out beat for beat: tarmac through the village, gravel through the woods, the ice stage on the wrong tyres ending nose-first in a snowbank, the service park and spiked tyres, and the same corners on spikes past the fuel truck going up. The models are built in Blender and the scene is rendered in Godot with the toy-town look of Town sweep 3D and Wheels Up 3D. The 2D video's HUD, title card, shops, wipes, end card and soundtrack sit over the frames. A 3D previs (see [the 3D previs guide](../../guides/3d-previs.md)). Format: `wide` (1920x1080).
 
@@ -16,7 +16,7 @@ npm run render -- time-to-spare-3d                      # HUD, shops, cards and 
 
 ## Brief
 
-> now do the 3d previs version
+> Now do the 3D previs version.
 
 Then, asked about the camera and the look:
 
@@ -25,7 +25,7 @@ Then, asked about the camera and the look:
 
 A note carried over from Wheels Up 3D, given while this was being built:
 
-> when the camera is straight behind you cant see the tires very well or the effect of having spikes. Can you have the camera not tie quite so tightly to directly behind so that you see the tires some times. And can you maek sure the tire models have a bit of spike.
+> When the camera is straight behind, you can't see the tires very well or the effect of having spikes. Can you have the camera not tie quite so tightly to directly behind so that you see the tires sometimes. And can you make sure the tire models have a bit of spike.
 
 So the camera drifts from side to side, the spiked run opens beside the rear wheels, and each tyre type has its own model (below).
 

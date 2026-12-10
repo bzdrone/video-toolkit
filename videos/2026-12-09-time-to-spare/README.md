@@ -1,6 +1,6 @@
 # Time to Spare
 
-Status: **draft**, awaiting review.
+Status: **reviewed** (2026-12-09): watched, "the sound was fine".
 
 Code-rendered. An inspiration previs: an original rally game abstracted from one the person played and loved, shown in 2D (see [the inspiration previs guide](../../guides/inspiration-previs.md)). 50 seconds, wide (1920x1080).
 
@@ -22,12 +22,12 @@ npx tsx videos/2026-12-09-time-to-spare/summary.ts   # the script, with checks
 
 ## Brief
 
-> It was an arcade game I played in the late 80s. I dont remember the name. Single player. Mostly about trying to finish a race before the time ran out. The thing that made it intesting was that the track characteristics would chnage from race to race, and you had to purchase the right equiptment for the upcoming race. Lets assume it was a general rally car but it started with normal street, next race was more dirt, next might be more mud, then one with ice. I think you could purchase better equptment if you finshed the races with time to spare.
+> It was an arcade game I played in the late 80s. I don't remember the name. Single player. Mostly about trying to finish a race before the time ran out. The thing that made it interesting was that the track characteristics would change from race to race, and you had to purchase the right equipment for the upcoming race. Let's assume it was a general rally car but it started with normal street, next race was more dirt, next might be more mud, then one with ice. I think you could purchase better equipment if you finished the races with time to spare.
 
 Settled before building:
 
-- **View:** "top down but i think maybe the camera followed the car. The track did not fit on one screen I dont think."
-- **The thrill:** "the main point i remember was the ice needing spiked tires".
+- **View:** "Top down, but I think maybe the camera followed the car. The track did not fit on one screen, I don't think."
+- **The thrill:** "The main point I remember was the ice needing spiked tires".
 - **The plan** (agreed with "Yes, start building"): working title *Time to Spare*; the Town sweep / Wheels Up top-down art, shared through `lib/topdown/`; a following camera; wide only, about 50 seconds, no captions. A quick tarmac and gravel montage with fast shop cuts, then the ice run on the wrong tyres ending in TIME UP and CONTINUE?, the shop buying spiked tyres, the same ice on spikes past an in-game explosion, and an end card with the route and "Next: Stage 4 · Mud". The HUD has the countdown, the stage and surface, speed, a tyre badge with a grip meter, a minimap and the time bank. A synthesized score with surface-dependent tyre sounds, timer beeps and shop chimes.
 
 ## Choices left open by the brief
