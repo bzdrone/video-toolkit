@@ -23,7 +23,7 @@ export const TANK_LENGTH = 46;
 /** Cell size in pixels for a tank `tankPixels` long: even, so the pivot is a pixel corner. */
 export const cellFor = (tankPixels: number) => 2 * Math.ceil((REACH * tankPixels) / TANK_LENGTH);
 
-const ITEMS: ItemKind[] = ['rapid', 'triple', 'star'];
+const ITEMS: ItemKind[] = ['rapid', 'triple', 'star', 'repair'];
 
 /** One row per part. Rotating parts fill all ANGLES columns; items fill one column each. */
 export const ROWS: {name: string; draw: (heading: number, column: number) => ReactNode}[] = [
@@ -58,7 +58,7 @@ export const ROWS: {name: string; draw: (heading: number, column: number) => Rea
   },
   {name: 'buggy gun', draw: () => <BuggyGun look={PALETTE.buggy} recoil={0} />},
   {
-    name: 'items (rapid, triple, star)',
+    name: 'items (rapid, triple, star, repair)',
     draw: (_h, column) => {
       const kind = ITEMS[column];
       if (!kind) return null;

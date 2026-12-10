@@ -46,7 +46,7 @@ Every cell is square, with the sprite's pivot at its centre. A game can read the
 | 3 | Enemy tank turret | As row 1 |
 | 4 | Buggy body | Includes its drop shadow |
 | 5 | Buggy gun | As row 1 |
-| 6 | Items | Columns 0–2 only: rapid fire, triple shot, bonus star. Upright, with their shadow; no headings |
+| 6 | Items | Columns 0–3 only: rapid fire, triple shot, bonus star, repair. Upright, with their shadow; no headings |
 
 **Lighting:** hull shadows fall to the bottom right in every column, as the light in Town sweep comes from the top left. The highlights painted on the hulls and turrets turn with them, as they do in the video.
 

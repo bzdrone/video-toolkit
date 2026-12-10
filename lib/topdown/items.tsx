@@ -3,12 +3,13 @@
 
 import type {FC} from 'react';
 
-export type ItemKind = 'rapid' | 'triple' | 'star';
+export type ItemKind = 'rapid' | 'triple' | 'star' | 'repair';
 
 export const ITEM_LOOK: Record<ItemKind, {color: string; light: string; label: string}> = {
   rapid: {color: '#ff9a2e', light: '#ffd39a', label: 'RAPID FIRE'},
   triple: {color: '#b56cff', light: '#e2c4ff', label: 'TRIPLE SHOT'},
   star: {color: '#ffcf2e', light: '#fff0a8', label: 'BONUS STAR'},
+  repair: {color: '#2ecc71', light: '#a8f5c8', label: 'REPAIR'},
 };
 
 /** The white symbol on an item's badge. */
@@ -20,6 +21,13 @@ export const ItemIcon: FC<{kind: ItemKind}> = ({kind}) => {
         <polyline points="-6,-2 0,-8 6,-2" />
         <polyline points="-6,4 0,-2 6,4" />
         <polyline points="-6,10 0,4 6,10" transform="translate(0 -3)" />
+      </g>
+    );
+  if (kind === 'repair')
+    return (
+      <g fill="#fff">
+        <rect x={-2.5} y={-8} width={5} height={16} rx={1} />
+        <rect x={-8} y={-2.5} width={16} height={5} rx={1} />
       </g>
     );
   const pts = Array.from({length: 10}, (_, i) => {
