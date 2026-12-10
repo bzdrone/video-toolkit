@@ -4,7 +4,7 @@
 //   npx tsx videos/2026-12-09-time-to-spare/summary.ts
 
 import {RALLY_SIZE} from '../../lib/topdown/rally';
-import {BLASTS, CLIPS, DURATION_FRAMES, FPS, LANDMARKS, SHOPS, T, TRUCK, bank, bonus, clock, pose, tyreInfo} from './timeline';
+import {BLASTS, CLIPS, DURATION_FRAMES, FPS, LANDMARKS, SHOPS, T, TRUCK, bank, bonus, clock, pose, tyreInfo} from '../../lib/time-to-spare/timeline';
 
 const KMH = 0.11 * FPS * 3.6;
 /** Lateral acceleration in g from speed (units per frame) and curvature (radians per unit). */

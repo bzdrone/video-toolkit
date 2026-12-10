@@ -4,7 +4,7 @@
 // are smoothed with a spring run once over each clip, so the camera is still a
 // pure function of the frame.
 
-import {interpolate} from '../../lib/anim';
+import {interpolate} from '../anim';
 import {BLASTS, CLIPS, T, TRUCK, pose, type Clip} from './timeline';
 
 export type Cam = {x: number; y: number; zoom: number};

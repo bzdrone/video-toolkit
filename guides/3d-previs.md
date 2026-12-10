@@ -116,7 +116,16 @@ From Wheels Up 3D:
 - The 2D video's heights don't carry over: scale the jet's altitude for 3D, and lift the clouds above its cruise, or they fill the view.
 - Markings painted for a top-down view (road text) can read upside down to the driver. Turn them to face the way traffic comes.
 
+From Time to Spare 3D:
+
+- A camera locked straight behind a car hides what makes it different (here, the tyres). Let it drift slowly from side to side, and give a dedicated shot to the detail the video is about. `summary.ts` can count how often the subject is seen off-axis.
+- Model what changes between clips (tyre types) as variants under one node and let Godot show the fitted one, rather than as separate models.
+- A camera placed relative to a drifting car lands off the road on a bend. Place it from the road (nearest point, clamped across the road), and model everything beside the road (snowbanks too) as solids in the checks.
+- When the 2D video keeps several scenes in one shared world (stages), build each as its own model and show only the one on screen.
+- Near-white snow under a strong sun washes out. Lower the exposure for that scene and tint its sky and haze.
+- Puffs that fly back from the wheels fog a camera that sits close to them. Thin the spray during low shots.
+
 ## Still open
 
-- **Other formats** (square, vertical): both conversions so far are wide only.
+- **Other formats** (square, vertical): every conversion so far is wide only.
 - **Sprites from 3D renders,** as an alternative source for [sprite sheets](sprite-sheets.md).

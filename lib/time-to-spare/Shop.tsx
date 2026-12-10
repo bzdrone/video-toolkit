@@ -6,8 +6,8 @@
 // Laid out for 1920 x 1080.
 
 import type {FC, ReactElement} from 'react';
-import {interpolate} from '../../lib/anim';
-import {TyreArt} from './art/Tyre';
+import {interpolate} from '../anim';
+import {TyreArt} from './Tyre';
 import {BankPanel} from './Hud';
 import {C, SURFACE_COLOR} from './palette';
 import type {Surface} from './stages';

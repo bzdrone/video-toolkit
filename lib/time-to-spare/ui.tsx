@@ -3,7 +3,7 @@
 // wipe between scenes.
 
 import type {FC, ReactElement} from 'react';
-import {FONT, FONT_WEIGHT} from '../../lib/text';
+import {FONT, FONT_WEIGHT} from '../text';
 import {C, SURFACE_COLOR} from './palette';
 import type {Surface} from './stages';
 

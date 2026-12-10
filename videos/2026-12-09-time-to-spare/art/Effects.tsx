@@ -10,7 +10,8 @@ import {Explosion, ExplosionDefs, Scorch} from '../../../lib/topdown/explosion';
 import {FuelTruck} from '../../../lib/topdown/cars';
 import {RallyCar, RallyShadow} from '../../../lib/topdown/rally';
 import {deg} from '../../../lib/topdown/vehicles';
-import {BLASTS, CLIPS, T, TRUCK, pose, type Clip, type Pose} from '../timeline';
+import {BLASTS, T, TRUCK, pose, type Clip} from '../../../lib/time-to-spare/timeline';
+import {REAR, TRACK, TRACKS, TRACK_KIND, onCar, type Sample, type TrackKind} from '../../../lib/time-to-spare/tracks';
 
 export const EffectDefs: FC = () => (
   <>
@@ -31,41 +32,7 @@ export const EffectDefs: FC = () => (
   </>
 );
 
-/* ------------------------------------------------------------- Wheels */
-
-/** A point on the car in world units: `fwd` along it, `side` to its left. */
-const onCar = (p: Pose, fwd: number, side: number) => ({
-  x: p.x + Math.cos(p.heading) * fwd + Math.sin(p.heading) * side,
-  y: p.y + Math.sin(p.heading) * fwd - Math.cos(p.heading) * side,
-});
-
-const REAR = -12;
-const TRACK = 8.5;
-
-type TrackKind = 'skid' | 'rut' | 'smear' | 'studs';
-const TRACK_KIND: Record<Clip['id'], TrackKind> = {s1: 'skid', s2: 'rut', ice1: 'smear', ice2: 'studs'};
-
-/** Whether a clip's wheels mark the ground at a frame. */
-function marking(c: Clip, f: number, p: Pose): boolean {
-  if (p.speed < 0.3 && !(c.id === 'ice1' && f > T.plow && f < T.timeUp)) return false;
-  if (c.id === 's1') return p.slip > 0.09 || c.speed(f) - c.speed(f + 1) > 0.25;
-  return true;
-}
-
-type Sample = {f: number; x: number; y: number; on: boolean};
-
-/** Each clip's rear-wheel paths, sampled once per frame from before it is shown. */
-const TRACKS = new Map<Clip['id'], Sample[][]>(
-  CLIPS.map((c) => {
-    const wheels: Sample[][] = [[], []];
-    for (let f = c.from - 90; f < c.to; f++) {
-      const p = pose(c, f);
-      const on = marking(c, f, p);
-      [-1, 1].forEach((side, i) => wheels[i].push({f, ...onCar(p, REAR, side * TRACK), on}));
-    }
-    return [c.id, wheels];
-  }),
-);
+/* ------------------------------------------------------------- Tracks */
 
 export const Tracks: FC<{c: Clip; frame: number}> = ({c, frame}) => {
   const kind = TRACK_KIND[c.id];

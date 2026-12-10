@@ -5,10 +5,10 @@
 // lighting up.
 
 import type {FC, ReactElement} from 'react';
-import {interpolate} from '../../lib/anim';
-import {mulberry32} from '../../lib/random';
-import {PineView} from '../../lib/topdown/country';
-import {RallyCar} from '../../lib/topdown/rally';
+import {interpolate} from '../anim';
+import {mulberry32} from '../random';
+import {PineView} from '../topdown/country';
+import {RallyCar} from '../topdown/rally';
 import {C, SURFACE_COLOR} from './palette';
 import type {Surface} from './stages';
 import {CLIPS, T, bank, bonus} from './timeline';

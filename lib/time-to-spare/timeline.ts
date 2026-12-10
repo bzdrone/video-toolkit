@@ -3,9 +3,9 @@
 // choreographed by hand (this is a previs) on a 120 BPM grid, and everything is
 // sampled as a pure function of the frame.
 
-import {interpolate} from '../../lib/anim';
-import type {Blast} from '../../lib/topdown/explosion';
-import {keyed, type Pt} from '../../lib/route';
+import {interpolate} from '../anim';
+import type {Blast} from '../topdown/explosion';
+import {keyed, type Pt} from '../route';
 import {GRAVEL, ICE, ICE_CORNERS, TARMAC, beside, type Stage, type Surface} from './stages';
 
 export const FPS = 30;

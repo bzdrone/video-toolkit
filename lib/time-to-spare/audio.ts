@@ -7,10 +7,10 @@
 // register, the studs clicking in, the bank counting, finish cheers, the
 // wipes and the in-game explosion.
 
-import {interpolate} from '../../lib/anim';
-import {SAMPLE_RATE, TAU, crackle, env, master, mixInto, pulse, samples, saw, shape, sine, svf, whiteNoise, type Buf} from '../../lib/audio/dsp';
-import {bass, brass, crash, hat, kick, pad, riser, snare, tom} from '../../lib/audio/instruments';
-import {explosion} from '../../lib/audio/sfx';
+import {interpolate} from '../anim';
+import {SAMPLE_RATE, TAU, crackle, env, master, mixInto, pulse, samples, saw, shape, sine, svf, whiteNoise, type Buf} from '../audio/dsp';
+import {bass, brass, crash, hat, kick, pad, riser, snare, tom} from '../audio/instruments';
+import {explosion} from '../audio/sfx';
 import {BANK_TICKS, BAR, BEAT, BLASTS, CLIPS, DURATION_FRAMES, FPS, SHOPS, T, WIPE, clock, pose, type Clip} from './timeline';
 
 const SR = SAMPLE_RATE;

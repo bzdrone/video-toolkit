@@ -1,7 +1,7 @@
 import {FORMATS, defineVideo} from '../../lib/video';
-import {soundtrack} from './audio';
+import {soundtrack} from '../../lib/time-to-spare/audio';
 import {TimeToSpareFrame} from './Scene';
-import {DURATION_FRAMES, FPS} from './timeline';
+import {DURATION_FRAMES, FPS} from '../../lib/time-to-spare/timeline';
 
 export default defineVideo({
   title: 'Time to Spare',

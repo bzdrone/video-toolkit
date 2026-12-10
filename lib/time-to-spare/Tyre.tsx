@@ -6,7 +6,7 @@
 // close-up; `spin` turns the wheel, in degrees.
 
 import type {FC, ReactElement} from 'react';
-import type {Tyre} from '../timeline';
+import type {Tyre} from './timeline';
 
 const RUBBER = '#22242a';
 const RUBBER_LIGHT = '#3a3d45';

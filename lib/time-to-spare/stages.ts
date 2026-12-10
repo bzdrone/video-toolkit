@@ -3,7 +3,7 @@
 // line, and the scenery the art places along it. Stage 4 (mud) is only on the
 // end card.
 
-import {route, type Pt, type Route, type RoutePt} from '../../lib/route';
+import {route, type Pt, type Route, type RoutePt} from '../route';
 
 export type Surface = 'tarmac' | 'gravel' | 'mud' | 'ice';
 

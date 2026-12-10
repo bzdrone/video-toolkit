@@ -5,9 +5,9 @@
 // the arcade's CONTINUE? countdown. Laid out for 1920 x 1080.
 
 import type {FC} from 'react';
-import {interpolate} from '../../lib/anim';
-import {deg} from '../../lib/topdown/vehicles';
-import {TyreArt} from './art/Tyre';
+import {interpolate} from '../anim';
+import {deg} from '../topdown/vehicles';
+import {TyreArt} from './Tyre';
 import {C} from './palette';
 import {LAKE} from './stages';
 import {FPS, T, WIPE, bank, bonus, clock, pose, tyreInfo, type Clip} from './timeline';

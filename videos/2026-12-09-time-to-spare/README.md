@@ -59,11 +59,13 @@ Settled before building:
 
 ## How it works
 
+The game itself (stages, script, camera, HUD, shop, cards, sound and the scenery as data) is in [`lib/time-to-spare/`](../../lib/time-to-spare/), shared with [Time to Spare 3D](../2026-12-09-time-to-spare-3d/). This folder draws it from above.
+
 - **Stages** (`stages.ts`) are routes with rounded corners (`lib/route.ts`), each on its own patch of a shared world: a village bend, a gravel S-bend in the woods, and two tight switchbacks on the ice that open onto a frozen lake.
 - **Driving:** tarmac and gravel are keyed by distance to frames. The failed ice run is keyed too, with a lateral slide, yaw and a hold on the heading as the car ploughs into the bank. The spiked run is planned (`drive()` in `timeline.ts`). Corner speed comes from curvature and grip in g, and acceleration and braking passes run forward and back from the finish frame. The car drifts in proportion to the cornering force over its grip.
 - **The clock and the bank** are functions of the frame. Each finish counts its bonus into the bank a second at a time, each purchase counts it out, and the sound uses the same ticks.
 - **The camera** follows the car, leading along the road and pulling back with speed, closing in once the car is stuck, and widening to frame the truck as it goes up. A spring smooths it, run once over every frame. It shakes on the snowbank hits and the blast.
-- **The world** is drawn in cells serialized to SVG once (`lib/topdown/cells.tsx`), so a frame only includes the cells in view.
+- **The world:** what stands where (patches, fields, houses, trees, pines, rocks, spectators, snowbanks, poles, the checkpoint) is placed with seeded draws in `world.ts`. `art/World.tsx` draws it in cells serialized to SVG once (`lib/topdown/cells.tsx`), so a frame only includes the cells in view.
 - **Sound** comes from the same script. Engine pitch follows speed through the gears and screams as the wheels spin in the snow. Each surface has its own tyre noise: tarmac hum and squeal, gravel crunch, the hiss of sliding on ice, and stud chatter on spikes.
 - **The renderer:** resvg 2.6 panics on a clip path inside another clip path, and drops faded groups inside a clip path. So the minimap and the shop's surface swatch are cut to shape in code, and the wipes cover the screen rather than splitting it.
 
@@ -75,21 +77,31 @@ Settled before building:
 |---|---|
 | `video.tsx` | Entry point |
 | `summary.ts` | Prints the script with checks (see above) |
+| `Scene.tsx` | Draws a stage clip from above: the world under the camera, tracks, spray, the car, the truck and its blast, and the HUD |
+| `art/World.tsx` | The village, the gravel woods and the ice stage, in cells, from `lib/time-to-spare/world.ts` |
+| `art/Effects.tsx` | Tyre tracks per surface, dust, snow and ice spray, snowbank hits, the car, the fuel truck and its blast |
+
+In [`lib/time-to-spare/`](../../lib/time-to-spare/):
+
+| File | Role |
+|---|---|
 | `stages.ts` | The three stages' routes, finish lines, the ice corners and the lake |
 | `timeline.ts` | The script: moments, tyres and prices, the shop visits, each run's motion, the clock and time bank, the truck and the blast |
+| `world.ts` | The scenery of each stage, as data |
+| `tracks.ts` | Where and when each wheel leaves a track, and what kind |
 | `camera.ts` | The following camera and screen shake |
 | `palette.ts` | Colours for each surface and the HUD |
-| `Scene.tsx` | Composes a frame: the scene that's on, and the wipe |
+| `Sequence.tsx` | The run of scenes (title, stages, shops, end card) and the wipes between them |
 | `Hud.tsx` | Stage plate, clock, time bank, speedometer, tyre badge, minimap; stage intro, FINISH, TIME UP and CONTINUE? |
 | `Shop.tsx` | The service park: next stage, tyre rack, the spiked tyre close-up |
 | `Cards.tsx` | Title and end cards |
 | `ui.tsx` | Text, digits, surface icons, grip meter, the chequered-flag wipe |
-| `art/World.tsx` | The village, the gravel woods and the ice stage, in cells |
-| `art/Effects.tsx` | Tyre tracks per surface, dust, snow and ice spray, snowbank hits, the car, the fuel truck and its blast |
-| `art/Tyre.tsx` | A tyre seen from the side, with tread by type and studs |
+| `Tyre.tsx` | A tyre seen from the side, with tread by type and studs |
 | `audio.ts` | The score, the effects and the mix |
 
 ## Shared code
+
+The game moved to `lib/time-to-spare/` when [Time to Spare 3D](../2026-12-09-time-to-spare-3d/) needed it (see the table above). Twenty key frames across the video and its soundtrack were hashed before and after the move, and all match.
 
 Uses `lib/` for the renderer, `interpolate`, seeded randomness, the font stack, the audio building blocks, the instruments and the explosion sound.
 

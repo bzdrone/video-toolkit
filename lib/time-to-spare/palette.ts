@@ -1,6 +1,6 @@
 // Time to Spare's colours: the ground and road of each surface, and the HUD.
 
-import {TOWN_COLORS} from '../../lib/topdown/town';
+import {TOWN_COLORS} from '../topdown/town';
 
 export const C = {
   ...TOWN_COLORS,
