@@ -52,3 +52,7 @@ Drop shadows fall to the bottom right in every column (light from top-left via `
 ## Feedback
 
 None yet.
+
+## Assets and licenses
+
+No external assets: everything is drawn in code. The rendered sprite sheets are licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (credit `bzdrone`, link to this repository and the license, and indicate changes); the source code is [MIT](../../LICENSE).

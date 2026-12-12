@@ -7,7 +7,8 @@
 
 import {mulberry32} from '../random';
 import {FPS, INTRO_FRAMES, OUTRO_SECONDS} from './timeline';
-import {ADJ, EDGES, ENTRIES, MIDDLE_EDGES, NODES, WORLD, locate, nodeToLoc, onMap, pointAt, type Loc} from './town';
+import type {RoadNetwork} from './network';
+import {ADJ, EDGES, ENTRIES, MIDDLE_EDGES, NODE_DIST, NODES, WORLD, locDist, locate, nodeToLoc, onMap, pointAt, type Loc} from './town';
 
 const DT = 1 / FPS;
 /** Vehicles are drawn this much larger than their base artwork; collision radii below match. */
@@ -41,11 +42,33 @@ export const ITEM_LOOK: Record<ItemKind, {color: string; light: string; label: s
 
 /* ----------------------------------------------------------------- Schedule */
 
-type Spawn = {kind: EnemyKind; side: Side; lane: number; delay?: number};
+export type Spawn = {kind: EnemyKind; side: Side; lane: number; delay?: number};
+export type WaveSpec = {frame: number; spawns: Spawn[]};
+export type ItemSpec = {frame: number; kind: ItemKind; loc?: Loc};
+export type SimResult = {
+  ticks: Tick[];
+  shots: Shot[];
+  hits: Hit[];
+  kills: Kill[];
+  arrivals: Arrival[];
+  items: Item[];
+  clearFrame: number;
+};
+export type LevelSimConfig = {
+  network: RoadNetwork;
+  waves: WaveSpec[];
+  items: ItemSpec[];
+  startLoc: Loc;
+  holdLoc: Loc;
+  seed?: number;
+  introFrames?: number;
+  outroSeconds?: number;
+  initialScore?: number;
+};
 const BAR = 48; // frames per bar at 150 BPM
 
 /** Enemy waves, starting on bar lines. `lane` indexes the road rows (left/right) or columns (top). */
-export const WAVES: {frame: number; spawns: Spawn[]}[] = [
+export const WAVES: WaveSpec[] = [
   {frame: INTRO_FRAMES, spawns: [{kind: 'buggy', side: 'left', lane: 1}, {kind: 'buggy', side: 'right', lane: 1, delay: 8}]},
   {
     frame: INTRO_FRAMES + 3 * BAR,
@@ -147,10 +170,10 @@ const turnToward = (from: number, to: number, maxStep: number) => {
 };
 
 /** Moves a unit up to `dist` along the roads towards `goal`, choosing the shortest way at each junction. */
-function travel(u: Unit, goal: Loc, dist: number): void {
+function travel(net: RoadNetwork, u: Unit, goal: Loc, dist: number): void {
   let remaining = dist;
   for (let guard = 0; guard < 24 && remaining > 1e-6; guard++) {
-    const e = EDGES[u.loc.e];
+    const e = net.edges[u.loc.e];
     if (u.loc.e === goal.e) {
       const delta = goal.d - u.loc.d;
       u.loc.d += Math.sign(delta) * Math.min(Math.abs(delta), remaining);
@@ -161,13 +184,13 @@ function travel(u: Unit, goal: Loc, dist: number): void {
     if (atA || atB) {
       // At a junction: take the road that leads to the goal soonest.
       const node = atA ? e.a : e.b;
-      if (nodeToLoc(node, goal) < 1e-6) return;
+      if (net.nodeToLoc(node, goal) < 1e-6) return;
       let best = Infinity;
       let choice = {edge: u.loc.e, start: u.loc.d};
-      for (const {edge, to} of ADJ[node]) {
-        const f = EDGES[edge];
+      for (const {edge, to} of net.adj[node]) {
+        const f = net.edges[edge];
         const start = f.a === node ? 0 : f.len;
-        const cost = edge === goal.e ? Math.abs(goal.d - start) : f.len + nodeToLoc(to, goal);
+        const cost = edge === goal.e ? Math.abs(goal.d - start) : f.len + net.nodeToLoc(to, goal);
         if (cost < best - 1e-9) {
           best = cost;
           choice = {edge, start};
@@ -178,20 +201,20 @@ function travel(u: Unit, goal: Loc, dist: number): void {
       if (choice.edge === goal.e) continue;
     } else {
       // Mid-road: turn around only if the other way is clearly shorter.
-      const costA = u.loc.d + nodeToLoc(e.a, goal);
-      const costB = e.len - u.loc.d + nodeToLoc(e.b, goal);
+      const costA = u.loc.d + net.nodeToLoc(e.a, goal);
+      const costB = e.len - u.loc.d + net.nodeToLoc(e.b, goal);
       if (costA < costB - 1) u.dir = -1;
       else if (costB < costA - 1) u.dir = 1;
     }
-    const f = EDGES[u.loc.e];
+    const f = net.edges[u.loc.e];
     const step = Math.min(u.dir > 0 ? f.len - u.loc.d : u.loc.d, remaining);
     u.loc.d += u.dir * step;
     remaining -= step;
   }
 }
 
-const onScreen = (u: {x: number; y: number}, margin = 12) =>
-  u.x > margin && u.x < WORLD - margin && u.y > margin && u.y < WORLD - margin;
+const onScreen = (world: number, u: {x: number; y: number}, margin = 12) =>
+  u.x > margin && u.x < world - margin && u.y > margin && u.y < world - margin;
 
 function segmentHits(x0: number, y0: number, x1: number, y1: number, cx: number, cy: number, r: number): boolean {
   const dx = x1 - x0;
@@ -203,8 +226,12 @@ function segmentHits(x0: number, y0: number, x1: number, y1: number, cx: number,
 
 /* ---------------------------------------------------------------- Simulation */
 
-function run() {
-  const rand = mulberry32(2026);
+/** Runs a deterministic Town Sweep level on any road network and wave/item schedule. */
+export function simulateLevel(config: LevelSimConfig): SimResult {
+  const {network: net, waves, items: itemSchedule, startLoc, holdLoc} = config;
+  const introFrames = config.introFrames ?? INTRO_FRAMES;
+  const outroSeconds = config.outroSeconds ?? OUTRO_SECONDS;
+  const rand = mulberry32(config.seed ?? 2026);
   const ticks: Tick[] = [];
   const shots: Shot[] = [];
   const hits: Hit[] = [];
@@ -212,15 +239,13 @@ function run() {
   const arrivals: Arrival[] = [];
   const items: Item[] = [];
   let nextId = 1;
-  let score = 0;
+  let score = config.initialScore ?? 0;
   let rapidUntil = -1;
   let tripleUntil = -1;
   let clearFrame = -1;
 
-  const startLoc = locate({x: 500, y: 965}, (e) => NODES[e.b].entry === 'bottom' && Math.abs(NODES[e.b].x - 500) < 1);
-  const holdLoc = locate({x: 500, y: 760}, onMap);
   const makeUnit = (kind: Kind, loc: Loc): Unit => {
-    const p = pointAt(loc);
+    const p = net.pointAt(loc);
     return {
       id: nextId++,
       kind,
@@ -248,9 +273,10 @@ function run() {
   const enemies: Unit[] = [];
   let bullets: Bullet[] = [];
 
-  const pending = WAVES.flatMap((w) => w.spawns.map((s) => ({...s, frame: w.frame + (s.delay ?? 0)}))).sort((a, b) => a.frame - b.frame);
-  const itemQueue = ITEM_SCHEDULE.map((s) => {
-    const edge = MIDDLE_EDGES[Math.floor(rand() * MIDDLE_EDGES.length)];
+  const pending = waves.flatMap((w) => w.spawns.map((s) => ({...s, frame: w.frame + (s.delay ?? 0)}))).sort((a, b) => a.frame - b.frame);
+  const itemQueue = itemSchedule.map((s) => {
+    if (s.loc) return {...s, loc: s.loc};
+    const edge = net.middleEdges[Math.floor(rand() * net.middleEdges.length)];
     const loc: Loc = {e: edge.id, d: edge.len * (0.25 + rand() * 0.5)};
     return {...s, loc};
   });
@@ -262,8 +288,8 @@ function run() {
   const drive = (u: Unit, goal: Loc | null, speed: number) => {
     const before = {...u.loc};
     const dir = u.dir;
-    if (goal) travel(u, goal, speed * DT);
-    const p = pointAt(u.loc);
+    if (goal) travel(net, u, goal, speed * DT);
+    const p = net.pointAt(u.loc);
     const minGap = (o: Unit) => SPEC[u.kind].radius + SPEC[o.kind].radius + 8;
     const blocked = all().some(
       (o) => o !== u && Math.hypot(p.x - o.x, p.y - o.y) < minGap(o) && Math.hypot(p.x - o.x, p.y - o.y) < Math.hypot(u.x - o.x, u.y - o.y),
@@ -272,7 +298,7 @@ function run() {
       u.loc = before;
       u.dir = dir;
     }
-    const q = pointAt(u.loc);
+    const q = net.pointAt(u.loc);
     const moved = Math.hypot(q.x - u.x, q.y - u.y);
     u.vx = (q.x - u.x) / DT;
     u.vy = (q.y - u.y) / DT;
@@ -314,19 +340,19 @@ function run() {
     // Arrivals.
     while (pending.length && pending[0].frame <= frame) {
       const s = pending.shift()!;
-      const node = ENTRIES[s.side][s.lane];
-      const edge = ADJ[node][0].edge;
-      const u = makeUnit(s.kind, {e: edge, d: EDGES[edge].a === node ? 0 : EDGES[edge].len});
-      const inward = pointAt({e: edge, d: EDGES[edge].len / 2});
+      const node = net.entries[s.side][s.lane];
+      const edge = net.adj[node][0].edge;
+      const u = makeUnit(s.kind, {e: edge, d: net.edges[edge].a === node ? 0 : net.edges[edge].len});
+      const inward = net.pointAt({e: edge, d: net.edges[edge].len / 2});
       u.heading = u.turret = Math.atan2(inward.y - u.y, inward.x - u.x);
       enemies.push(u);
-      const edgePoint = {x: Math.max(0, Math.min(WORLD, u.x)), y: Math.max(0, Math.min(WORLD, u.y))};
+      const edgePoint = {x: Math.max(0, Math.min(net.world, u.x)), y: Math.max(0, Math.min(net.world, u.y))};
       arrivals.push({frame, id: u.id, kind: s.kind, side: s.side, ...edgePoint});
     }
     // Items.
     while (itemQueue.length && itemQueue[0].frame <= frame && clearFrame < 0) {
       const s = itemQueue.shift()!;
-      const p = pointAt(s.loc);
+      const p = net.pointAt(s.loc);
       const item: Item = {id: nextId++, kind: s.kind, x: p.x, y: p.y, spawn: frame, end: frame + ITEM_LIFE * FPS, taken: false};
       items.push(item);
       itemLocs.set(item.id, s.loc);
@@ -334,13 +360,13 @@ function run() {
     const liveItem = items.find((i) => !i.taken && frame >= i.spawn && frame < i.end);
 
     // Player.
-    const visible = enemies.filter((e) => e.alive && onScreen(e));
+    const visible = enemies.filter((e) => e.alive && onScreen(net.world, e));
     const target = visible.length
       ? visible.reduce((a, b) => (Math.hypot(a.x - player.x, a.y - player.y) <= Math.hypot(b.x - player.x, b.y - player.y) ? a : b))
       : null;
     const targetDist = target ? Math.hypot(target.x - player.x, target.y - player.y) : Infinity;
     let goal: Loc | null = null;
-    if (frame >= INTRO_FRAMES - 30) {
+    if (frame >= introFrames - 30) {
       if (liveItem) goal = itemLocs.get(liveItem.id)!;
       else if (target && targetDist > 210) goal = target.loc;
       else if (!target) goal = holdLoc;
@@ -369,12 +395,12 @@ function run() {
       if (!e.alive) continue;
       const spec = SPEC[e.kind as EnemyKind];
       const d = Math.hypot(player.x - e.x, player.y - e.y);
-      const engaged = onScreen(e, 30) && d < spec.range * 0.8;
+      const engaged = onScreen(net.world, e, 30) && d < spec.range * 0.8;
       drive(e, engaged ? null : player.loc, spec.speed);
       const aimE = leadAngle(e, player, SHELL_SPEED);
       e.turret = turnToward(e.turret, d < spec.range * 1.3 ? aimE : e.heading, spec.turretTurn * DT);
       e.reload -= DT;
-      if (onScreen(e, 20) && d < spec.range && Math.abs(wrap(aimE - e.turret)) < 0.12 && e.reload <= 0 && clearFrame < 0) {
+      if (onScreen(net.world, e, 20) && d < spec.range && Math.abs(wrap(aimE - e.turret)) < 0.12 && e.reload <= 0 && clearFrame < 0) {
         fire(e, frame, [e.turret], 'enemy');
         e.reload = spec.reload * (0.85 + rand() * 0.3);
       }
@@ -409,7 +435,7 @@ function run() {
         hits.push({frame, x: nx, y: ny, target: 'player'});
       }
       const life = b.owner === 'player' ? BULLET_LIFE : SHELL_LIFE;
-      if (!spent && frame - b.born < life * FPS && nx > -60 && nx < WORLD + 60 && ny > -60 && ny < WORLD + 60) {
+      if (!spent && frame - b.born < life * FPS && nx > -60 && nx < net.world + 60 && ny > -60 && ny < net.world + 60) {
         kept.push({...b, x: nx, y: ny});
       }
     }
@@ -441,13 +467,35 @@ function run() {
       kills: kills.length,
     });
 
-    if (clearFrame >= 0 && frame >= clearFrame + OUTRO_SECONDS * FPS) break;
+    if (clearFrame >= 0 && frame >= clearFrame + outroSeconds * FPS) break;
   }
   if (clearFrame < 0) throw new Error('The level never finishes: some enemies survive. Retune the waves or the player.');
   return {ticks, shots, hits, kills, arrivals, items, clearFrame};
 }
 
-const result = run();
+const DEFAULT_NETWORK: RoadNetwork = {
+  world: WORLD,
+  nodes: NODES,
+  edges: EDGES,
+  adj: ADJ,
+  nodeDist: NODE_DIST,
+  entries: ENTRIES,
+  middleEdges: MIDDLE_EDGES,
+  pointAt,
+  nodeToLoc,
+  locDist,
+  locate,
+  onMap,
+};
+
+const result = simulateLevel({
+  network: DEFAULT_NETWORK,
+  waves: WAVES,
+  items: ITEM_SCHEDULE,
+  startLoc: locate({x: 500, y: 965}, (e) => NODES[e.b].entry === 'bottom' && Math.abs(NODES[e.b].x - 500) < 1),
+  holdLoc: locate({x: 500, y: 760}, onMap),
+  seed: 2026,
+});
 
 export const TICKS: readonly Tick[] = result.ticks;
 export const SHOTS: readonly Shot[] = result.shots;
@@ -465,13 +513,13 @@ export const POWER_FRAMES = POWER_SECONDS * FPS;
 const lerp = (a: number, b: number, u: number) => a + (b - a) * u;
 const lerpAngle = (a: number, b: number, u: number) => a + wrap(b - a) * u;
 
-/** The game state at a (possibly fractional) frame, blending neighbouring ticks for motion blur. */
-export function stateAt(frame: number): Tick {
-  const f = Math.max(0, Math.min(TICKS.length - 1, frame));
+/** The game state at a (possibly fractional) frame from any tick list, blending neighbouring ticks for motion blur. */
+export function stateAtFrom(ticks: readonly Tick[], frame: number): Tick {
+  const f = Math.max(0, Math.min(ticks.length - 1, frame));
   const i = Math.floor(f);
   const u = f - i;
-  const a = TICKS[i];
-  const b = TICKS[Math.min(TICKS.length - 1, i + 1)];
+  const a = ticks[i];
+  const b = ticks[Math.min(ticks.length - 1, i + 1)];
   if (u === 0 || a === b) return a;
   const nextUnit = new Map(b.units.map((x) => [x.id, x]));
   const nextBullet = new Map(b.bullets.map((x) => [x.id, x]));
@@ -495,3 +543,6 @@ export function stateAt(frame: number): Tick {
     }),
   };
 }
+
+/** The game state at a (possibly fractional) frame, blending neighbouring ticks for motion blur. */
+export const stateAt = (frame: number): Tick => stateAtFrom(TICKS, frame);

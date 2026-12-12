@@ -45,7 +45,7 @@ A sprite sheet is a still set, `stills/<date>-<slug>-sprites/`, with the usual `
 The game keeps its own copy of the rendered sheet, since the toolkit doesn't commit renders.
 
 - Copy the chosen `sheet-<format>.png` into the game's assets.
-- Next to it, record where it came from: the toolkit commit, still set, page and format, and that it's code-rendered.
+- Next to it, record where it came from: the toolkit commit, still set, page and format, SHA-256 checksum, that it's code-rendered, and its license ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), with attribution to `bzdrone` and a link to this repository and the license).
 - Read the layout (cell size, columns, rows, heading order) from the still set's README. In Godot terms the grid is `hframes` × `vframes`.
 - When the art changes, re-render, copy again, and update the record.
 
@@ -57,6 +57,7 @@ The game keeps its own copy of the rendered sheet, since the toolkit doesn't com
 - **Lighting:** what turns with the part and what doesn't.
 - **Choices made,** including what's left out (animation frames, effects).
 - **Feedback,** quoted, round by round.
+- **Assets and licenses:** external assets (if any), and the license of the rendered sheets ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)) and source code ([MIT](../LICENSE)).
 
 ## Lessons so far
 

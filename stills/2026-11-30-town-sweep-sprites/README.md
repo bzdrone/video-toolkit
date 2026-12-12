@@ -60,3 +60,7 @@ Every cell is square, with the sprite's pivot at its centre. A game can read the
 ## Feedback
 
 None yet.
+
+## Assets and licenses
+
+No external assets: everything is drawn in code. The rendered sprite sheets are licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (credit `bzdrone`, link to this repository and the license, and indicate changes); the source code is [MIT](../../LICENSE).

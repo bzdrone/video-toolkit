@@ -1,13 +1,15 @@
 // Explosions, scorch marks, hit sparks, items, score pop-ups and incoming-enemy
 // warnings, all in world units and driven by the simulation's event log.
+// Promoted from videos/2026-11-22-town-sweep/art/Effects.tsx when the two-town
+// tour video needed the same combat effects.
 
 import type {FC} from 'react';
-import {hash, range} from '../../../lib/random';
-import {FONT, FONT_WEIGHT} from '../../../lib/text';
-import {ITEM_BADGE_POINTS, ITEM_LOOK, ItemIcon} from '../../../lib/topdown/items';
-import type {Arrival, Hit, Item, Kill} from '../../../lib/town-sweep/sim';
-import {ITEM_SCORE} from '../../../lib/town-sweep/sim';
-import {WORLD} from '../../../lib/town-sweep/town';
+import {hash, range} from '../random';
+import {FONT, FONT_WEIGHT} from '../text';
+import {ITEM_BADGE_POINTS, ITEM_LOOK, ItemIcon} from '../topdown/items';
+import type {Arrival, Hit, Item, Kill} from './sim';
+import {ITEM_SCORE} from './sim';
+import {WORLD} from './town';
 
 /** Gradients used by the effects. */
 export const EffectDefs: FC = () => (

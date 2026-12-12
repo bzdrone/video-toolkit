@@ -49,3 +49,7 @@ Light comes from the top left (`SUN = {0.55, 0.75}`), matching the unit sprite s
 ## Feedback
 
 None yet.
+
+## Assets and licenses
+
+No external assets: everything is drawn in code. The rendered sprite sheets are licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (credit `bzdrone`, link to this repository and the license, and indicate changes); the source code is [MIT](../../LICENSE).

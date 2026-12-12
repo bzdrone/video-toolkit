@@ -24,3 +24,7 @@ Town Sweep's synth score loop and victory fanfare exported directly from `lib/to
 - `musicLoop()` tiles 16 bars twice (`51.20 s`), applies `reverb()`, and slices out the second 16-bar half so reverb and note tails carry seamlessly across the bar-15 → bar-0 loop seam.
 - The previs intro bars (`0..1`) were omitted from the gameplay loop so looping back to beat 0 stays locked to the main beat; the G-major fanfare (`winFanfare()`) stays a separate `5.20 s` one-shot cue triggered on clearing the level.
 - Default `gain` (`0.35` for the loop, `0.55` for the fanfare) is balanced below the `0.30..0.85` SFX range so shots and explosions cut cleanly above the music.
+
+## Assets and licenses
+
+No external samples or generative audio models: all cues are synthesized in code. The exported WAV clips are licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (credit `bzdrone`, link to this repository and the license, and indicate changes); the source code is [MIT](../../LICENSE).

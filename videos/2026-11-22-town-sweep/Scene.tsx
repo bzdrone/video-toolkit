@@ -3,9 +3,9 @@
 
 import type {FC} from 'react';
 import type {FrameProps} from '../../lib/video';
-import {EffectDefs, Explosion, HitSpark, IncomingWarning, ItemView, Scorch, ScorePopup, itemPopupText} from './art/Effects';
+import {EffectDefs, Explosion, HitSpark, IncomingWarning, ItemView, Scorch, ScorePopup, itemPopupText} from '../../lib/town-sweep/Effects';
 import {Fountain, Town, TownDefs} from './art/Town';
-import {BulletView, UnitView, WreckView} from './art/Units';
+import {BulletView, UnitView, WreckView} from '../../lib/town-sweep/Units';
 import {Cards, HudDefs, Panels, layoutFor} from '../../lib/town-sweep/Hud';
 import {ARRIVALS, HITS, ITEMS, KILLS, stateAt} from '../../lib/town-sweep/sim';
 import {WORLD} from '../../lib/town-sweep/town';

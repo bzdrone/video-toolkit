@@ -44,8 +44,6 @@ The game, its HUD and its soundtrack live in `lib/town-sweep/` because [Town swe
 |---|---|
 | `video.tsx` | Entry point: formats, length (from the simulation), frame, soundtrack |
 | `art/Town.tsx` | The town from above (serialized to SVG once and reused) and the fountain; its buildings, trees and parked cars come from `lib/topdown/town.tsx` |
-| `art/Units.tsx` | Player tank, enemy buggies and tanks, wrecks, projectiles |
-| `art/Effects.tsx` | Explosions, scorch marks, sparks, items, score pop-ups, incoming-enemy warnings |
 | `Scene.tsx` | Composes one frame |
 
 Shared with Town sweep 3D, in `lib/town-sweep/`:
@@ -54,7 +52,9 @@ Shared with Town sweep 3D, in `lib/town-sweep/`:
 |---|---|
 | `timeline.ts` | Frame rate, tempo (150 BPM, 12 frames per beat), intro and outro lengths |
 | `town.ts` | The map: road grid with a roundabout, the road graph and shortest paths, and the seeded blocks (buildings, parks, car parks, plaza) |
-| `sim.ts` | The game: waves, items, AI, projectiles, scoring; snapshots and event log; item colours and names |
+| `sim.ts` | The game: waves, items, AI, projectiles, scoring; snapshots and event log; item colours and names; reusable `simulateLevel()` |
+| `Units.tsx` | Player tank, enemy buggies and tanks, wrecks and projectiles (promoted when Town sweep: World Tour needed them) |
+| `Effects.tsx` | Explosions, scorch marks, sparks, items, score pop-ups and incoming warnings (promoted alongside `Units.tsx`) |
 | `Hud.tsx` | Per-format layout, score and status panels, level intro, wave banners, level-clear tally |
 | `audio.ts` | Sound effects, the score and the mix |
 

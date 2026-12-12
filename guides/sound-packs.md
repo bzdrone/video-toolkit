@@ -39,7 +39,7 @@ A sound pack lives in `sounds/<date>-<slug>/`, with a `pack.ts` and a `README.md
 The game keeps its own copy of the rendered WAVs, since the toolkit doesn't commit renders.
 
 - Copy the needed `<clip>.wav` files into the game's audio asset directory.
-- Next to them, record where they came from: the toolkit commit, sound pack folder, command (`npm run sfx -- <pack>`), format (`44.1 kHz, 16-bit mono PCM WAV`), per-file SHA-256 checksums, suggested gains, and license.
+- Next to them, record where they came from: the toolkit commit, sound pack folder, command (`npm run sfx -- <pack>`), format (`44.1 kHz, 16-bit mono PCM WAV`), per-file SHA-256 checksums, suggested gains, and license ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), with attribution to `bzdrone` and a link to this repository and the license).
 - When an effect changes, re-render, copy again, and update the checksums.
 
 ## The sound pack's README
@@ -49,3 +49,4 @@ The game keeps its own copy of the rendered WAVs, since the toolkit doesn't comm
 - **Clips table:** filename, role (`shot` or `loop`), duration, suggested gain, and description.
 - **Verification:** companion video soundtrack SHA-256 match and any level/tail notes.
 - **Choices made:** gains carried over, any variations split or deferred.
+- **Assets and licenses:** synthesis provenance and the license of the exported WAVs ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)) and source code ([MIT](../LICENSE)).

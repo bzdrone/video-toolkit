@@ -32,3 +32,7 @@ Synthesized arcade sound effects exported directly from `lib/town-sweep/audio.ts
 - Suggested gains carry straight over from `lib/town-sweep/audio.ts` (`soundtrack()`).
 - `boom` and `big-boom` keep the exact fixed seeds (`410` and `420`) and scales (`1.8, 0.8` and `2.4, 1.15`) from the previs mixdown.
 - `engine-loop.wav` is exported alongside the one-shots for completeness; looping playback and pitch modulation are straightforward to wire when a game adds engine audio.
+
+## Assets and licenses
+
+No external samples or generative audio models: all sound effects are synthesized in code. The exported WAV clips are licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (credit `bzdrone`, link to this repository and the license, and indicate changes); the source code is [MIT](../../LICENSE).

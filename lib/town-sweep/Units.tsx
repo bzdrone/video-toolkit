@@ -1,12 +1,13 @@
 // Top-down units as Town sweep draws them: vehicles with their shadow,
 // recoil, muzzle flash, hit flash and health pips, plus wrecks and bullets.
-// The vehicle parts themselves are shared in lib/topdown/vehicles.tsx (also
-// used by the Town sweep sprite sheets).
+// Promoted from videos/2026-11-22-town-sweep/art/Units.tsx when the two-town
+// tour video needed the same unit rendering. The vehicle parts themselves live
+// in lib/topdown/vehicles.tsx (also used by the Town sweep sprite sheets).
 
 import type {FC} from 'react';
-import {BuggyBody, BuggyGun, PALETTE, TankHull, TankTurret, deg, shadowOffset} from '../../../lib/topdown/vehicles';
-import type {BulletSnap, EnemyKind, UnitSnap} from '../../../lib/town-sweep/sim';
-import {SPEC, UNIT_SCALE} from '../../../lib/town-sweep/sim';
+import {BuggyBody, BuggyGun, PALETTE, TankHull, TankTurret, deg, shadowOffset} from '../topdown/vehicles';
+import type {BulletSnap, EnemyKind, UnitSnap} from './sim';
+import {SPEC, UNIT_SCALE} from './sim';
 
 /** Brief white flash when hit, a muzzle flash when firing. */
 const hitFlash = (frame: number, lastHit: number) => {
