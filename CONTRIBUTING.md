@@ -15,7 +15,7 @@ Using AI agents is at your own risk. Agents act with your permissions: they can 
 - **Style and sound:** for example "detailed models", "include sound and music".
 - **Anything that must be shown:** the moments the video exists for.
 
-The two current briefs are good examples; each video's README quotes its own. The battle video's started as:
+The existing briefs are good examples; each video's README quotes its own. The battle video's started as:
 
 > A side-scrolling game with two bases far apart. The player's team pushes left to right; the base builds tanks and squads of soldiers; the player flies a helicopter. Show the player about to win: tanks on the ground, the gunship in the air, destroying the enemy base.
 

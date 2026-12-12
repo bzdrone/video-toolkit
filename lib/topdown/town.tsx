@@ -119,16 +119,33 @@ export const BuildingView: FC<{b: Building}> = ({b}) => {
   }
   // Hip roof: four slopes meeting at a short ridge.
   const inset = Math.min(w, h) / 2;
-  const [rx0, ry0, rx1, ry1] = alongX ? [x + inset, y + h / 2, x + w - inset, y + h / 2] : [x + w / 2, y + inset, x + w / 2, y + h - inset];
+  if (alongX) {
+    const [rx0, ry0, rx1, ry1] = [x + inset, y + h / 2, x + w - inset, y + h / 2];
+    return (
+      <g>
+        <polygon points={`${x},${y} ${x + w},${y} ${rx1},${ry1} ${rx0},${ry0}`} fill={light} />
+        <polygon points={`${x},${y} ${rx0},${ry0} ${x},${y + h}`} fill={shade(color, 0.05)} />
+        <polygon points={`${x + w},${y} ${x + w},${y + h} ${rx1},${ry1}`} fill={dark} />
+        <polygon points={`${x},${y + h} ${rx0},${ry0} ${rx1},${ry1} ${x + w},${y + h}`} fill={shade(color, -0.18)} />
+        <line x1={x} y1={y} x2={rx0} y2={ry0} stroke={shade(color, 0.3)} strokeWidth={1} />
+        <line x1={x + w} y1={y} x2={rx1} y2={ry1} stroke={shade(color, 0.3)} strokeWidth={1} />
+        <line x1={x} y1={y + h} x2={rx0} y2={ry0} stroke={edge} strokeOpacity={0.6} strokeWidth={1} />
+        <line x1={x + w} y1={y + h} x2={rx1} y2={ry1} stroke={edge} strokeOpacity={0.6} strokeWidth={1} />
+        <line x1={rx0} y1={ry0} x2={rx1} y2={ry1} stroke={shade(color, 0.35)} strokeWidth={2} />
+        <rect x={x} y={y} width={w} height={h} fill="none" stroke={edge} strokeWidth={1.5} />
+      </g>
+    );
+  }
+  const [rx0, ry0, rx1, ry1] = [x + w / 2, y + inset, x + w / 2, y + h - inset];
   return (
     <g>
-      <polygon points={`${x},${y} ${x + w},${y} ${rx1},${ry1} ${rx0},${ry0}`} fill={light} />
-      <polygon points={`${x},${y} ${rx0},${ry0} ${x},${y + h}`} fill={shade(color, 0.05)} />
-      <polygon points={`${x + w},${y} ${x + w},${y + h} ${rx1},${ry1}`} fill={dark} />
-      <polygon points={`${x},${y + h} ${rx0},${ry0} ${rx1},${ry1} ${x + w},${y + h}`} fill={shade(color, -0.18)} />
+      <polygon points={`${x},${y} ${x + w},${y} ${rx0},${ry0}`} fill={light} />
+      <polygon points={`${x},${y} ${rx0},${ry0} ${rx1},${ry1} ${x},${y + h}`} fill={shade(color, 0.05)} />
+      <polygon points={`${x + w},${y} ${x + w},${y + h} ${rx1},${ry1} ${rx0},${ry0}`} fill={dark} />
+      <polygon points={`${x},${y + h} ${rx1},${ry1} ${x + w},${y + h}`} fill={shade(color, -0.18)} />
       <line x1={x} y1={y} x2={rx0} y2={ry0} stroke={shade(color, 0.3)} strokeWidth={1} />
-      <line x1={x + w} y1={y} x2={rx1} y2={ry1} stroke={shade(color, 0.3)} strokeWidth={1} />
-      <line x1={x} y1={y + h} x2={rx0} y2={ry0} stroke={edge} strokeOpacity={0.6} strokeWidth={1} />
+      <line x1={x + w} y1={y} x2={rx0} y2={ry0} stroke={shade(color, 0.3)} strokeWidth={1} />
+      <line x1={x} y1={y + h} x2={rx1} y2={ry1} stroke={edge} strokeOpacity={0.6} strokeWidth={1} />
       <line x1={x + w} y1={y + h} x2={rx1} y2={ry1} stroke={edge} strokeOpacity={0.6} strokeWidth={1} />
       <line x1={rx0} y1={ry0} x2={rx1} y2={ry1} stroke={shade(color, 0.35)} strokeWidth={2} />
       <rect x={x} y={y} width={w} height={h} fill="none" stroke={edge} strokeWidth={1.5} />

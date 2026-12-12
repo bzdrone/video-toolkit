@@ -6,7 +6,7 @@ A 3D version is a new view of a game that has already been designed, so it doesn
 
 ## Before building
 
-Settle these with the person. The two conversions so far set the defaults:
+Settle these with the person. The conversions so far set the defaults:
 
 | Question | Default | Town sweep 3D | Command Seat 3D |
 |---|---|---|---|
@@ -82,7 +82,7 @@ A model sheet (Command Seat 3D's `--sheet` mode, saved as `models.jpg`) helps th
 
 ## Shared and not shared
 
-[`lib/3d/`](../lib/3d/README.md) holds the build runner, the Blender helpers, the Godot frame loop, the projection, and the fire and smoke shaders. When you change it, prove the three 3D videos unchanged by hashing their key frames and models before and after (its README says how).
+[`lib/3d/`](../lib/3d/README.md) holds the build runner, the Blender helpers, the Godot frame loop, the projection, and the fire and smoke shaders. When you change it, prove all four 3D videos unchanged by hashing their key frames and models before and after (its README says how).
 
 Still in the videos, to move when a second video needs them: Command Seat 3D's toon, outline and cut-out shaders and palette-named materials, Wheels Up 3D's skid and cloud shaders, and each video's camera springs (Command Seat 3D's and Wheels Up 3D's are written differently).
 

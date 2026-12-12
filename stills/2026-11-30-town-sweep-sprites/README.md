@@ -59,7 +59,8 @@ Every cell is square, with the sprite's pivot at its centre. A game can read the
 
 ## Feedback
 
-None yet.
+- Chose `tank48` (74 × 74 cells, 48 px tank hull) for 720×480 top-down play; `tank32` blurred the treads and shrank the buggy's gun to a stub.
+- Later added the `repair` icon in row 6, column 3 (`0732161`).
 
 ## Assets and licenses
 

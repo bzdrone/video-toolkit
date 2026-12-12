@@ -1,6 +1,6 @@
 # lib/3d
 
-The pipeline shared by the 3D videos ([Town sweep 3D](../../videos/2026-11-23-town-sweep-3d/), [Command Seat 3D](../../videos/2026-11-24-command-seat-3d/), [Wheels Up 3D](../../videos/2026-12-02-wheels-up-3d/)). TypeScript writes the scene as JSON, Blender builds the models from Python, and Godot plays the scene back to PNG frames, which the video's frame component draws with its HUD over them. How to make a 3D video is in the [3D previs guide](../../guides/3d-previs.md).
+The pipeline shared by the 3D videos ([Town sweep 3D](../../videos/2026-11-23-town-sweep-3d/), [Command Seat 3D](../../videos/2026-11-24-command-seat-3d/), [Wheels Up 3D](../../videos/2026-12-02-wheels-up-3d/), [Time to Spare 3D](../../videos/2026-12-09-time-to-spare-3d/)). TypeScript writes the scene as JSON, Blender builds the models from Python, and Godot plays the scene back to PNG frames, which the video's frame component draws with its HUD over them. How to make a 3D video is in the [3D previs guide](../../guides/3d-previs.md).
 
 | File | Role |
 |---|---|
@@ -22,6 +22,6 @@ Godot only loads scripts from inside its project, so `build3d` copies `lib/3d/go
 
 ## Changing it
 
-Check all three videos: rebuild representative Godot frames and the `.glb` models before and after, then compare hashes on the same machine. Render the matching finished frames with `npm run frame` and compare those too. The editable `.blend` files and Command Seat 3D's `terrain.glb` can differ across unchanged builds, so use the rendered frame comparison for those cases.
+Check all four 3D videos: rebuild representative Godot frames and the `.glb` models before and after, then compare hashes on the same machine. Render the matching finished frames with `npm run frame` and compare those too. The editable `.blend` files and Command Seat 3D's `terrain.glb` can differ across unchanged builds, so use the rendered frame comparison for those cases.
 
 What stays in each video: its `world.ts` (heights, poses, the camera and its springs), `export.ts`, the models themselves, its effects, and shaders only it uses (Command Seat 3D's toon, outline and cut-out shaders, Wheels Up 3D's skid and cloud shaders).

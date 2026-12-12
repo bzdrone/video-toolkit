@@ -115,11 +115,15 @@ lib/                     the toolkit, shared by every video
   sheet.tsx              sheet pages for stills: notebook-paper background, heading, grid, captions
   otter/                 the otter host (characters/otter-host): figure, outfits, expressions, poses, props, tee prints
   explainer/             the host explaining at a chalkboard: script format, scene and soundtrack
+  3d/                    the Blender + Godot 3D previs pipeline: runner, projection, Blender kit, Godot frame loop and shaders
   topdown/               top-down art for sandbox games in the Town sweep look: vehicles, items, cars, a rally car, a jet, people,
-                         buildings, trees, pines and rocks; an in-game explosion; a cell-cached world for large maps
-  render/                CLIs (videos and stills), worker pool, SVG cleanup and rasterizing
-  town-sweep/            Town sweep's game (simulation, town, HUD, soundtrack), shared by its 2D and 3D videos
+                         buildings, trees, pines and rocks, European canal pieces, Main Street USA landmarks; an in-game explosion;
+                         a cell-cached world for large maps
+  render/                CLIs (videos, stills, sound packs), worker pool, SVG cleanup and rasterizing
+  town-sweep/            Town sweep's game (simulation, road network, town, units, effects, HUD, soundtrack), shared across its 2D, 3D and tour videos
   command-seat/          Command Seat's game (script, terrain layout, HUD, posters, palette, soundtrack), shared by its 2D and 3D videos
+  wheels-up/             Wheels Up's game (world, route timeline, camera, HUD, cards, soundtrack), shared by its 2D and 3D videos
+  time-to-spare/         Time to Spare's game (stages, camera, cards, service-park shop, HUD, palette, soundtrack), shared by its 2D and 3D videos
 characters/<name>/       design briefs for recurring characters, such as hosts
 shows/<name>/            episode formats: the structure, set and segments a series repeats
 site/                    the video log: a static website built from the videos
