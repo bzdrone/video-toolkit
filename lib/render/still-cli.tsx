@@ -67,7 +67,7 @@ async function main() {
   for (const page of pages.length ? pages : Object.keys(still.pages)) {
     const Page = still.pages[page];
     for (const format of formats.length ? formats : Object.keys(still.formats)) {
-      const f = still.formats[format];
+      const f = still.pageSize?.(page, format) ?? still.formats[format];
       const width = Math.round(f.width * scale);
       const height = Math.round(f.height * scale);
       const svg = sanitize(renderToStaticMarkup(<Page width={width} height={height} />));

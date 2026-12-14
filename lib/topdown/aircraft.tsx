@@ -21,6 +21,27 @@ const OUTLINE =
 export const JetShadow: FC<{opacity?: number}> = ({opacity = 0.32}) => <path d={OUTLINE} fill="#000" fillOpacity={opacity} />;
 
 /**
+ * The afterburner behind the nozzle: a hot core inside an orange plume, in
+ * the jet's frame (nose at +x). `burner` (0..1) sets its length and strength,
+ * `frame` flickers it. The jet draws it under its body.
+ */
+export const Afterburner: FC<{frame: number; burner: number}> = ({frame, burner}) => {
+  if (burner <= 0.01) return null;
+  const flick = 0.85 + 0.15 * Math.sin(frame * 2.9) + 0.08 * Math.sin(frame * 7.3);
+  const flame = burner * (34 + 10 * flick);
+  return (
+    <g>
+      <path d={`M-60 -6 Q${-60 - flame * 0.6} -9 ${-60 - flame * 1.2} 0 Q${-60 - flame * 0.6} 9 -60 6 Z`} fill="#ff8a2a" fillOpacity={0.55 * burner} />
+      <path d={`M-60 -4.5 Q${-60 - flame * 0.45} -6 ${-60 - flame * 0.85} 0 Q${-60 - flame * 0.45} 6 -60 4.5 Z`} fill="#ffd36a" fillOpacity={0.85 * burner} />
+      <path d={`M-60 -2.5 Q${-60 - flame * 0.25} -3 ${-60 - flame * 0.5} 0 Q${-60 - flame * 0.25} 3 -60 2.5 Z`} fill="#fffbe8" fillOpacity={burner} />
+      {[0, 1, 2].map((k) => (
+        <ellipse key={k} cx={-64 - k * flame * 0.22} cy={0} rx={2.2} ry={3.2} fill="#ffffff" fillOpacity={0.45 * burner} />
+      ))}
+    </g>
+  );
+};
+
+/**
  * A single-seat, twin-tailed jet fighter. `burner` (0..1) lights the
  * afterburner, `canopy` (0..1) opens the canopy, `bank` (-1..1) rolls it
  * (squashing the wings and shading the low side), `frame` flickers the flame
@@ -36,22 +57,10 @@ export const Jet: FC<{frame: number; burner?: number; canopy?: number; bank?: nu
 }) => {
   const roll = Math.cos(bank * 1.25);
   const lowSide = bank > 0 ? 1 : -1;
-  const flick = 0.85 + 0.15 * Math.sin(frame * 2.9) + 0.08 * Math.sin(frame * 7.3);
-  const flame = burner * (34 + 10 * flick);
   const blink = Math.floor(frame / 12) % 3 === 0;
   return (
     <g>
-      {/* Afterburner: a hot core inside an orange plume. */}
-      {burner > 0.01 && (
-        <g>
-          <path d={`M-60 -6 Q${-60 - flame * 0.6} -9 ${-60 - flame * 1.2} 0 Q${-60 - flame * 0.6} 9 -60 6 Z`} fill="#ff8a2a" fillOpacity={0.55 * burner} />
-          <path d={`M-60 -4.5 Q${-60 - flame * 0.45} -6 ${-60 - flame * 0.85} 0 Q${-60 - flame * 0.45} 6 -60 4.5 Z`} fill="#ffd36a" fillOpacity={0.85 * burner} />
-          <path d={`M-60 -2.5 Q${-60 - flame * 0.25} -3 ${-60 - flame * 0.5} 0 Q${-60 - flame * 0.25} 3 -60 2.5 Z`} fill="#fffbe8" fillOpacity={burner} />
-          {[0, 1, 2].map((k) => (
-            <ellipse key={k} cx={-64 - k * flame * 0.22} cy={0} rx={2.2} ry={3.2} fill="#ffffff" fillOpacity={0.45 * burner} />
-          ))}
-        </g>
-      )}
+      <Afterburner frame={frame} burner={burner} />
       <g transform={`scale(1 ${roll})`}>
         <path d={OUTLINE} fill={look.body} stroke={look.dark} strokeWidth={1.4} strokeLinejoin="round" />
         {/* The low wing in shade when banking. */}

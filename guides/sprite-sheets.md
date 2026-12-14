@@ -16,7 +16,7 @@ From the video's own components, never redrawn. A still set may not import from 
 
 A sprite sheet is a still set, `stills/<date>-<slug>-sprites/`, with the usual `still.tsx` and README.
 
-- **Pages:** `sheet`, the file games load, on a transparent background; and `preview`, the same cells over a background from the video, with the cell grid drawn, for judging. Add pages if one sheet gets too large.
+- **Pages:** `sheet`, the file games load, on a transparent background; and `preview`, the same cells over a background from the video, with the cell grid drawn, for judging. Add pages if one sheet gets too large, or if parts differ so much in size that one cell would waste most of a sheet. Pages can then differ in size within a format: give the still a `pageSize` (see `lib/still.ts`). Use one target scale per format, and document the actual scale on each page if rounding cell sizes changes it.
 - **Formats:** one per size being compared, named after something a person can picture (`tank48`: the tank is 48 pixels long). Compare sizes at the game's own pixel density, not the video's.
 - **Rendered sheets aren't committed here,** as with every still set. They're rebuilt from the code.
 
@@ -26,6 +26,7 @@ A sprite sheet is a still set, `stills/<date>-<slug>-sprites/`, with the usual `
 - **Size the cell from the largest part,** shadow included. Compute the radius every part fits within, in world units, and scale it; don't guess.
 - **Columns are headings** for parts that turn: a fixed count (16 to start), column 0 facing right, turning clockwise (screen coordinates, y down). Write the formula from heading to column in the README.
 - **Rows are parts.** Parts that turn independently, such as a tank's hull and turret, get separate rows and share a pivot, so the game draws both at the vehicle's position.
+- **Wrap large parts.** When a row of every heading would be too wide, a part's headings can wrap over several rows. Then describe the layout as frames: frame *n* is state `floor(n / frames)`, at column `n mod columns`, row `floor(n / columns)`, which is also the frame number Godot uses.
 - **Upright items** (pickups, icons) fill one column each and don't turn.
 - **Transparent background.** The toolkit's renderer leaves anything undrawn transparent and writes RGBA PNGs, so no green screen or keying is needed.
 
@@ -66,6 +67,13 @@ From the Town sweep sheets:
 - Measure the largest part with its shadow before choosing a cell. The tank hull and shadow reach about 34.5 world units from the pivot.
 - At 32 pixels the tank still reads, but the treads blur and the buggy's gun shrinks to a stub. Detail needs about 48 pixels for a vehicle drawn at this level of detail.
 - Moving the art to `lib/` changed nothing in the video: the reference frames' hashes matched.
+
+From the Wheels Up sheets:
+
+- A jet beside cars needs a cell five times larger, so the jet has its own sheet, wrapped to 16 columns.
+- Let a script measure the reach: render each state in every heading at a large scale and find the farthest drawn pixel. The jet reached 66.2 world units, and a cell sized at 67 still showed antialiased pixels on its edges at two sizes; leave a pixel or so to spare.
+- Parts with no shadow or lit side (an afterburner flame) can be drawn once facing right and turned by the game, which saves a very wide sheet.
+- An effect drawn for a video can be too big to be a sprite: the explosion's shock ring alone spans about 16 car lengths. Sheets of effects need designing for the game.
 
 ## Still open
 

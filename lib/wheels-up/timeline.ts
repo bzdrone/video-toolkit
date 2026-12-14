@@ -251,13 +251,16 @@ export const altitude = (f: number) => {
   return 1 - (1 - u) ** 2.2;
 };
 
+/** The largest bank the jet takes in a turn (-1..1, as `Jet` takes it). */
+export const MAX_BANK = 0.65;
+
 export type JetPose = Pose & {alt: number; bank: number; burner: number; canopy: number; pilot: boolean};
 
 export function jetPose(f: number): JetPose {
   const p = jetRoute.at(jetDist(f));
   const v = jetSpeed(f);
   // Bank into the turn: curvature times speed squared, eased.
-  const bank = Math.max(-0.65, Math.min(0.65, p.curve * v * v * 0.9)) * Math.min(1, altitude(f) * 3);
+  const bank = Math.max(-MAX_BANK, Math.min(MAX_BANK, p.curve * v * v * 0.9)) * Math.min(1, altitude(f) * 3);
   return {
     x: p.x,
     y: p.y,

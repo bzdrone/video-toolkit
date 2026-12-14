@@ -94,6 +94,7 @@ The game itself lives in `lib/wheels-up/`, shared with [Wheels Up 3D](../2026-12
 | `skids.ts` | Where and when tyres leave skid marks |
 | `camera.ts` | The following camera and screen shake (the sound's distances use it too) |
 | `palette.ts` | The ground, base and coast colours |
+| `looks.ts` | How the jet is drawn at height (its scale and its shadow's offset) and the driver's look |
 | `Hud.tsx` | Name plate, heat meter, alert banner, speed and altitude, minimap, GET IN prompt, caption; the map drawing |
 | `Cards.tsx` | Title and end cards, hazard-stripe wipes |
 | `audio.ts` | The score, the effects and the mix |
@@ -111,7 +112,13 @@ Added to `lib/topdown/`, for sandbox games in the Town sweep look:
 
 Moved to `lib/wheels-up/` when [Wheels Up 3D](../2026-12-02-wheels-up-3d/) replayed the game: the map, routes, script, camera, sound, HUD and cards, plus the skid marks (from `art/Effects.tsx`) and the palette (from `art/World.tsx`). This video renders exactly as before: 15 key frames (0 to 1400) and the soundtrack were hashed before and after, and all match.
 
+Moved to `lib/` when the [Wheels Up sprite sheets](../../stills/2026-12-12-wheels-up-sprites/) drew this video's vehicles: the jet's height and the driver's look (from `art/Vehicles.tsx`, now `lib/wheels-up/looks.ts`), the jet's largest bank (`MAX_BANK` in `timeline.ts`), and the afterburner, split out of the jet as `Afterburner` in `lib/topdown/aircraft.tsx`. Before-and-after hashes matched for all 18 sampled key frames (0 to 1440) and for the soundtrack.
+
 Promoted when [Time to Spare](../2026-12-09-time-to-spare/) needed them: the routes (now `lib/route.ts`), the cell-cached world (`lib/topdown/cells.tsx`) and the explosion (`lib/topdown/explosion.tsx`). This video renders exactly as before: 15 key frames (0 to 1400) and the soundtrack were hashed before and after, and all match.
+
+## Sound packs
+
+The [effects pack](../../sounds/2026-12-13-wheels-up-sfx/) exports the engine, pursuit, boarding, jet and card sounds. The [music pack](../../sounds/2026-12-13-wheels-up-music/) includes the score without effects, three 120 BPM loops and title, escape and retry cues.
 
 ## Assets and licenses
 

@@ -9,11 +9,7 @@ import {Jet, JetShadow} from '../../../lib/topdown/aircraft';
 import {Person} from '../../../lib/topdown/people';
 import {BLAST, T, driver, jetPose, pose, type Mover} from '../../../lib/wheels-up/timeline';
 import {FUEL_TRUCK} from '../../../lib/wheels-up/world';
-
-/** Shadow offset per unit of height, matching the buildings' sun. */
-const SUN = {x: 0.55, y: 0.75};
-/** The jet's shadow falls this far away at cruising height. */
-const JET_SHADOW_REACH = 420;
+import {DRIVER, jetScale, jetShadow} from '../../../lib/wheels-up/looks';
 
 const live = (m: Mover, f: number) => f >= m.from && f <= m.to;
 
@@ -46,16 +42,13 @@ export const FuelTruckView: FC<{frame: number}> = ({frame}) => (
 /** The jet's shadow on the ground: offset by height, fading as it climbs. */
 export const JetGroundShadow: FC<{frame: number}> = ({frame}) => {
   const j = jetPose(frame);
-  const h = 6 + j.alt * JET_SHADOW_REACH;
+  const sh = jetShadow(j.alt, j.bank);
   return (
-    <g transform={`translate(${j.x + SUN.x * h} ${j.y + SUN.y * h}) rotate(${deg(j.heading)}) scale(1 ${Math.cos(j.bank * 1.25)})`}>
-      <JetShadow opacity={0.32 * (1 - j.alt * 0.55)} />
+    <g transform={`translate(${j.x + sh.x} ${j.y + sh.y}) rotate(${deg(j.heading)}) scale(1 ${sh.squash})`}>
+      <JetShadow opacity={sh.opacity} />
     </g>
   );
 };
-
-/** Scale of the jet as it climbs towards the camera. */
-export const jetScale = (alt: number) => 1 + alt * 1.15;
 
 export const JetView: FC<{frame: number}> = ({frame}) => {
   const j = jetPose(frame);
@@ -70,8 +63,8 @@ export const DriverView: FC<{frame: number}> = ({frame}) => {
   const d = driver(frame);
   if (!d) return null;
   return (
-    <g transform={`translate(${d.x} ${d.y}) rotate(${deg(d.heading)}) scale(1.8)`}>
-      <Person shirt="#e9e4d4" hair="#2a1d14" stride={d.stride} />
+    <g transform={`translate(${d.x} ${d.y}) rotate(${deg(d.heading)}) scale(${DRIVER.scale})`}>
+      <Person shirt={DRIVER.shirt} hair={DRIVER.hair} stride={d.stride} />
     </g>
   );
 };

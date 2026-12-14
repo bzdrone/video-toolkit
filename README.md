@@ -66,6 +66,8 @@ npm run frame -- battle-victory 360,780 vertical # PNGs of single frames
 npm run audio -- battle-victory                  # soundtrack from a video in videos/
 npm run sfx:list                                 # list sound packs
 npm run sfx -- town-sweep-sfx                    # export a sound pack's WAVs + preview.wav
+npm run sfx -- wheels-up-sfx                     # engine, pursuit, boarding and flight effects
+npm run sfx -- wheels-up-music                   # score, gameplay loops and stingers
 npm run stills                                   # list still sets
 npm run still -- otter-host-sheets poses wide    # a still set's pages as PNGs (all pages and formats by default)
 npm run site                                     # build the video log -> out/site/
@@ -122,7 +124,8 @@ lib/                     the toolkit, shared by every video
   render/                CLIs (videos, stills, sound packs), worker pool, SVG cleanup and rasterizing
   town-sweep/            Town sweep's game (simulation, road network, town, units, effects, HUD, soundtrack), shared across its 2D, 3D and tour videos
   command-seat/          Command Seat's game (script, terrain layout, HUD, posters, palette, soundtrack), shared by its 2D and 3D videos
-  wheels-up/             Wheels Up's game (world, route timeline, camera, HUD, cards, soundtrack), shared by its 2D and 3D videos
+  wheels-up/             Wheels Up's game (world, route timeline, camera, HUD, cards, soundtrack, how the jet and driver are drawn),
+                         shared by its 2D and 3D videos, sprite sheets and sound packs
   time-to-spare/         Time to Spare's game (stages, camera, cards, service-park shop, HUD, palette, soundtrack), shared by its 2D and 3D videos
 characters/<name>/       design briefs for recurring characters, such as hosts
 shows/<name>/            episode formats: the structure, set and segments a series repeats

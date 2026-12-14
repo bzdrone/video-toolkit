@@ -16,6 +16,12 @@ export type Still = {
   pages: Record<string, FC<PageProps>>;
   /** One to three sentences of Markdown describing the set. */
   summary: string;
+  /**
+   * Optional: a page's size in a format, for sets whose pages differ in size,
+   * such as sprite sheets with different cell sizes. Without it, every page
+   * is the format's size.
+   */
+  pageSize?: (page: string, format: string) => Format;
 };
 
 export const defineStill = (still: Still): Still => still;
