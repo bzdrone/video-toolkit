@@ -19,6 +19,8 @@ So far every video is code-rendered. See [AI-ASSISTANCE.md](AI-ASSISTANCE.md) fo
 
 | | Video | Kind | Formats |
 |---|---|---|---|
+| <a href="videos/2026-12-21-boy-band-builder/"><img src="videos/2026-12-21-boy-band-builder/thumb.jpg" width="240" alt="Choosing Quiet and Wise on Latch’s personality screen"></a> | **[Boy Band Brawl: Pick Your Persona](videos/2026-12-21-boy-band-builder/)** (2026-12-21)<br>Choose a role, two traits and an offstage habit. The kill feed tells both sides of the rematch. | Code-rendered | wide |
+| <a href="videos/2026-12-21-boy-band-brawl/"><img src="videos/2026-12-21-boy-band-brawl/thumb.jpg" width="240" alt="Latch and Zip face off with identical foam poppers"></a> | **[Boy Band Brawl: Afterparty Tag](videos/2026-12-21-boy-band-brawl/)** (2026-12-21)<br>Two rival bands are tied 2–2. Producer Latch and dance lead Zip trade foam shots on a light-up rehearsal stage. | Code-rendered | wide |
 | <a href="videos/2026-12-12-town-sweep-tour/"><img src="videos/2026-12-12-town-sweep-tour/thumb.jpg" width="240" alt="Town sweep: World Tour: the blue player tank crosses an arched stone bridge over a turquoise canal lined with barges and European gable rowhouses while trading fire with an enemy tank, with score and status panels"></a> | **[Town sweep: World Tour](videos/2026-12-12-town-sweep-tour/)** (2026-12-12)<br>A two-town Town sweep gameplay previs across a European Canal City and Main Street USA | Code-rendered | wide |
 | <a href="videos/2026-12-09-time-to-spare-3d/"><img src="videos/2026-12-09-time-to-spare-3d/thumb.jpg" width="240" alt="Time to Spare 3D: a fuel truck explodes beside a snowy road as the rally car on spiked tyres heads for a frozen lake, with the stage clock, speedometer, tyre badge and minimap"></a> | **[Time to Spare 3D](videos/2026-12-09-time-to-spare-3d/)** (2026-12-09)<br>Time to Spare replayed in 3D from a chase camera that drifts so the tyres show: models built in Blender, a toy-town look rendered in Godot | Code-rendered | wide |
 | <a href="videos/2026-12-09-time-to-spare/"><img src="videos/2026-12-09-time-to-spare/thumb.jpg" width="240" alt="Time to Spare: a white rally car on spiked tyres racing across a snowy stage past a fuel truck exploding, with the stage clock, speedometer, tyre badge and minimap"></a> | **[Time to Spare](videos/2026-12-09-time-to-spare/)** (2026-12-09)<br>A previs for a top-down rally game against the clock, inspired by a late-1980s arcade racer the person can't name: the wrong tyres on ice, then spiked tyres bought with banked seconds | Code-rendered | wide |
@@ -45,7 +47,7 @@ Open `renders/2026-11-22-town-sweep/frames/wide-330.png`: a frame from the middl
 
 ### Full setup
 
-Rendering whole videos also needs ffmpeg on `PATH`. A full 2D render takes about a minute per format on a desktop. Start with a named 2D video such as Battle victory: `npm run render` without a name selects the newest video, which is currently a 3D project and needs its Blender/Godot frames built first. See the [3D previs guide](guides/3d-previs.md) and the selected video's README for that setup.
+Rendering whole videos also needs ffmpeg on `PATH`. A full 2D render takes about a minute per format on a desktop. Start with a named 2D video such as Battle victory. `npm run render` without a name selects the newest video. For 3D videos, build the Blender/Godot frames first; see the [3D previs guide](guides/3d-previs.md) and the selected video's README.
 
 | Platform | Install ffmpeg |
 |---|---|
